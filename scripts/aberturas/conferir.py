@@ -147,6 +147,8 @@ def check(comment, engine):
         words = len(f"{texts.get('text', '')} {texts.get('care', '')}".split())
         if words > 75:
             problems.append(f"{language}: texto com {words} palavras (máximo 75)")
+        if words < 25:
+            problems.append(f"{language}: texto com {words} palavras (mínimo 25)")
     for field in ("care", "more"):
         if bool((comment.get("pt") or {}).get(field)) != bool((comment.get("en") or {}).get(field)):
             problems.append(f"'{field}' só em um idioma")
