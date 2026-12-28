@@ -7,6 +7,8 @@ for f in sorted(glob.glob('textos/lotes/*.json')):
     if [c['line'] for c in w]!=[c['line'] for c in q]: bad+=1;print('LANCES DIFERENTES',b,len(w),len(q))
     for c in w:
         if set(c)-{'line','pt','en','facts','lines','arrows','squares','principle','trap'}: print('campo estranho',b,c['line'],set(c))
+        for k in ('text','care','more'):
+            if bool(c['pt'].get(k))!=bool(c['en'].get(k)): print('só em um idioma:',k,b,c['line'])
         seen[c['pt']['text']].append(b+' '+c['line'])
 for t,k in seen.items():
     if len(k)>1: print('repetido',k)
