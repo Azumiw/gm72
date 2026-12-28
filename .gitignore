@@ -1,0 +1,14 @@
+# Dependências e resultados de build
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+instalador/
+
+# O Stockfish tem cerca de 100 MB: é baixado por "npm run stockfish"
+src-tauri/binaries/
+
+# Arquivos locais
+*.log
+.DS_Store
+Thumbs.db

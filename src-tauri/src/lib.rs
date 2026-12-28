@@ -1,0 +1,43 @@
+//! gm72: analisador de partidas de xadrez.
+
+mod analysis;
+mod commands;
+mod engine;
+mod history;
+mod pgn;
+mod settings;
+
+use tauri::{Manager, RunEvent};
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let data_folder = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&data_folder)?;
+            app.manage(commands::AppState::new(data_folder));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::get_settings,
+            commands::save_settings,
+            commands::import_text,
+            commands::import_file,
+            commands::open_game,
+            commands::analyze_game,
+            commands::cancel_analysis,
+            commands::try_move,
+            commands::describe_line,
+            commands::evaluate_line,
+            commands::list_history,
+            commands::open_from_history,
+            commands::delete_from_history,
+        ])
+        .build(tauri::generate_context!())
+        .expect("não foi possível iniciar o gm72")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                app.state::<commands::AppState>().shut_down();
+            }
+        });
+}

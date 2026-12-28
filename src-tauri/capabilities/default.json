@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "A interface só fala com os nossos comandos; não recebe acesso a arquivos nem ao sistema.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
