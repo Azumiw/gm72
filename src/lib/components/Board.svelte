@@ -5,6 +5,7 @@
   import type { Key } from '@lichess-org/chessground/types';
   import { onMount } from 'svelte';
   import { classIconSvg } from '../classIcons';
+  import { bendKnightArrows } from '../knightArrow';
   import { analysis } from '../stores/analysis.svelte';
   import PromotionPicker from './PromotionPicker.svelte';
 
@@ -12,6 +13,7 @@
   let ground = $state.raw<Api>();
 
   onMount(() => {
+    const stopBending = bendKnightArrows(element);
     ground = Chessground(element, {
       animation: { duration: 180 },
       highlight: { lastMove: true, check: true },
@@ -32,7 +34,10 @@
         events: { after: (from, to) => void analysis.movePiece(from, to) },
       },
     });
-    return () => ground?.destroy();
+    return () => {
+      stopBending();
+      ground?.destroy();
+    };
   });
 
   /** Seta do melhor lance (ou do que está sob o mouse no painel) e ícone da classificação do lance jogado. */

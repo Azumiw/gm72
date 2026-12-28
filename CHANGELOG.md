@@ -1,5 +1,9 @@
 # Mudanças
 
+## Ainda não publicado
+
+- A seta do cavalo agora faz um L, tanto nas sugestões quanto nas setas desenhadas com o botão direito.
+
 ## 0.1.0 (28/12/2026)
 
 Primeira versão.
