@@ -12,3 +12,6 @@ src-tauri/binaries/
 *.log
 .DS_Store
 Thumbs.db
+
+# Partidas do Lichess e resultados intermediários do material de aberturas
+dados-aberturas/
