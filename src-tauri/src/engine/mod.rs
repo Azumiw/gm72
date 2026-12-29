@@ -2,7 +2,8 @@
 //!
 //! - `process`: abre, vigia e encerra o programa;
 //! - `uci`: entende as linhas que ele escreve;
-//! - este arquivo: mantém um único processo e o reabre se ele falhar.
+//! - este arquivo: mantém um único processo, o reabre se ele falhar e o
+//!   encerra quando fica sem uso.
 
 mod process;
 mod uci;
@@ -10,7 +11,8 @@ mod uci;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::time::{Duration, Instant};
 
 use shakmaty::Color;
 
@@ -19,6 +21,9 @@ use process::EngineProcess;
 
 /// Avaliações guardadas na sessão. Cada uma ocupa cerca de 1 KB.
 const CACHE_LIMIT: usize = 20_000;
+/// Parado, o Stockfish ainda ocupa centenas de MB. Depois deste tempo sem uso ele
+/// é encerrado; abrir de novo leva menos de meio segundo.
+const IDLE_LIMIT: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EngineOptions {
@@ -60,9 +65,19 @@ impl CancelToken {
     }
 }
 
+/// O lugar do único processo do motor.
+#[derive(Default)]
+struct Slot {
+    process: Option<EngineProcess>,
+    last_used: Option<Instant>,
+    /// Se já há uma thread esperando para encerrar o motor sem uso.
+    watched: bool,
+}
+
 pub struct Engine {
     executable: PathBuf,
-    process: Mutex<Option<EngineProcess>>,
+    idle_limit: Duration,
+    process: Arc<Mutex<Slot>>,
     current_job: Mutex<CancelToken>,
     cache: Mutex<HashMap<SearchRequest, PositionEvaluation>>,
 }
@@ -74,7 +89,13 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl Engine {
     pub fn new(executable: PathBuf) -> Self {
-        Self { executable, process: Mutex::new(None), current_job: Mutex::default(), cache: Mutex::default() }
+        Self {
+            executable,
+            idle_limit: IDLE_LIMIT,
+            process: Arc::default(),
+            current_job: Mutex::default(),
+            cache: Mutex::default(),
+        }
     }
 
     /// Começa um trabalho novo, cancelando o anterior: só o último pedido importa.
@@ -108,6 +129,12 @@ impl Engine {
         if matches!(result, Err(EngineError::Died | EngineError::NotResponding)) {
             result = self.evaluate_once(&mut slot, request, options, cancel);
         }
+        slot.last_used = Some(Instant::now());
+        if slot.process.is_some() && !slot.watched {
+            slot.watched = true;
+            let (process, limit) = (Arc::downgrade(&self.process), self.idle_limit);
+            std::thread::spawn(move || stop_when_idle(&process, limit));
+        }
         drop(slot);
 
         if let Ok(evaluation) = &result {
@@ -122,19 +149,19 @@ impl Engine {
 
     fn evaluate_once(
         &self,
-        slot: &mut Option<EngineProcess>,
+        slot: &mut Slot,
         request: &SearchRequest,
         options: EngineOptions,
         cancel: &CancelToken,
     ) -> Result<PositionEvaluation, EngineError> {
-        let mut process = match slot.take() {
+        let mut process = match slot.process.take() {
             Some(process) => process,
             None => EngineProcess::start(&self.executable)?,
         };
         let result = process.configure(options).and_then(|()| process.search(request, cancel));
         // Depois de uma falha o processo é descartado (e encerrado) aqui.
         if matches!(result, Ok(_) | Err(EngineError::Cancelled)) {
-            *slot = Some(process);
+            slot.process = Some(process);
         }
         result
     }
@@ -142,7 +169,26 @@ impl Engine {
     /// Encerra o motor. Chamado ao fechar o app.
     pub fn shut_down(&self) {
         self.cancel_current_job();
-        lock(&self.process).take();
+        lock(&self.process).process.take();
+    }
+}
+
+/// Espera o motor ficar `limit` sem uso e o encerra. Durante uma busca o cadeado
+/// está ocupado, então ela nunca é interrompida. A referência é fraca para esta
+/// espera não manter o motor aberto depois que o `Engine` deixa de existir.
+fn stop_when_idle(slot: &Weak<Mutex<Slot>>, limit: Duration) {
+    let mut wait = limit;
+    loop {
+        std::thread::sleep(wait);
+        let Some(slot) = slot.upgrade() else { return };
+        let mut slot = lock(&slot);
+        let idle = slot.last_used.map_or(limit, |last_used| last_used.elapsed());
+        if slot.process.is_none() || idle >= limit {
+            slot.process = None;
+            slot.watched = false;
+            return;
+        }
+        wait = limit - idle;
     }
 }
 
@@ -161,8 +207,6 @@ pub fn find_executable() -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use std::time::{Duration, Instant};
-
     use shakmaty::fen::Fen;
     use shakmaty::{CastlingMode, Chess, Position};
 
@@ -184,7 +228,7 @@ mod tests {
     }
 
     fn process_id(engine: &Engine) -> u32 {
-        lock(&engine.process).as_ref().unwrap().id()
+        lock(&engine.process).process.as_ref().unwrap().id()
     }
 
     fn is_running(id: u32) -> bool {
@@ -253,9 +297,38 @@ mod tests {
         let token = CancelToken::default();
         engine.evaluate(&request(START, 10_000), OPTIONS, &token).unwrap();
         let first = process_id(&engine);
-        lock(&engine.process).as_mut().unwrap().kill_for_test();
+        lock(&engine.process).process.as_mut().unwrap().kill_for_test();
         engine.evaluate(&request(START, 20_000), OPTIONS, &token).unwrap();
         assert_ne!(process_id(&engine), first);
+    }
+
+    #[test]
+    fn stops_the_engine_when_idle_and_starts_it_again() {
+        let mut engine = engine();
+        engine.idle_limit = Duration::from_secs(1);
+        let token = CancelToken::default();
+
+        // Uma busca mais longa que o limite não pode ser interrompida no meio.
+        let started = Instant::now();
+        engine.evaluate(&request(START, 3_000_000), OPTIONS, &token).unwrap();
+        assert!(started.elapsed() > engine.idle_limit, "a busca foi curta demais para este teste");
+        let first = process_id(&engine);
+
+        // Usar o motor adia o desligamento.
+        for nodes in 1..=4 {
+            std::thread::sleep(Duration::from_millis(500));
+            engine.evaluate(&request(START, 1_000 * nodes), OPTIONS, &token).unwrap();
+        }
+        assert_eq!(process_id(&engine), first, "o motor foi desligado durante o uso");
+
+        std::thread::sleep(Duration::from_millis(2_500));
+        assert!(!is_running(first), "o Stockfish continuou aberto sem uso");
+
+        // O próximo pedido abre outro, que também é desligado.
+        engine.evaluate(&request(START, 20_000), OPTIONS, &token).unwrap();
+        let second = process_id(&engine);
+        std::thread::sleep(Duration::from_millis(2_500));
+        assert!(!is_running(second), "o segundo Stockfish continuou aberto sem uso");
     }
 
     #[test]
