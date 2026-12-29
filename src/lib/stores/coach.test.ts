@@ -144,3 +144,11 @@ test('não interrompe a análise de uma partida', async () => {
   expect(api.cancelAnalysis).not.toHaveBeenCalled();
   analyzing.mockRestore();
 });
+
+test('a aula só conta como vista ao chegar ao fim passo a passo', () => {
+  coach.goTo(steps.length - 1);
+  expect(api.finishLesson).not.toHaveBeenCalled();
+  coach.previous();
+  coach.next();
+  expect(vi.mocked(api.finishLesson).mock.calls).toEqual([['x', 'black', 'main']]);
+});

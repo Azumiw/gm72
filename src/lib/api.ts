@@ -269,6 +269,32 @@ export interface Judgement {
   better: Move | null;
 }
 
+export interface TrainingResult {
+  finished_at: number;
+  hits: number;
+  total: number;
+}
+
+export interface OpeningProgress {
+  /** Capítulos vistos até o fim. */
+  lessons: string[];
+  training_count: number;
+  /** Os últimos treinos, do mais antigo para o mais novo. */
+  trainings: TrainingResult[];
+  /** O começo comparado com agora, de 0 a 1. `null` enquanto há poucos treinos. */
+  trend: { before: number; now: number; compared: number; direction: 'up' | 'steady' | 'down' } | null;
+  missing_to_compare: number;
+  /** Posições em que a pessoa ainda erra. */
+  review: { line: string[]; move: Move; name: LocalText | null; missed: number; seen: number }[];
+}
+
+/** Um lance da pessoa no treino. */
+export interface TrainingAnswer {
+  /** Lances até a posição em que ela jogou, em UCI. */
+  line: string[];
+  first_try: boolean;
+}
+
 export const getSettings = () => invoke<SettingsView>('get_settings');
 export const saveSettings = (settings: Settings) => invoke<SettingsView>('save_settings', { settings });
 
@@ -308,3 +334,15 @@ export const studyPosition = (opening: string, side: Color, moves: string[]) =>
 export const trainingReply = (opening: string, side: Color, moves: string[], level: Level) =>
   invoke<string | null>('training_reply', { opening, side, moves, level });
 export const judgeMove = (moves: string[]) => invoke<Judgement>('judge_move', { moves });
+
+export const getProgress = (opening: string, side: Color) =>
+  invoke<OpeningProgress>('get_progress', { opening, side });
+export const finishLesson = (opening: string, side: Color, chapter: string) =>
+  invoke<void>('finish_lesson', { opening, side, chapter });
+export const saveTraining = (
+  opening: string,
+  side: Color,
+  level: Level,
+  review: boolean,
+  answers: TrainingAnswer[],
+) => invoke<void>('save_training', { opening, side, level, review, answers });

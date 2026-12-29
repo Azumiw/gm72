@@ -3,6 +3,7 @@
 use serde::Serialize;
 use serde_json::{Value, json};
 
+use crate::database::DatabaseError;
 use crate::engine::EngineError;
 use crate::history::HistoryError;
 use crate::pgn::PgnError;
@@ -38,6 +39,16 @@ impl From<EngineError> for CommandError {
             EngineError::NotResponding => "engine_not_responding",
             EngineError::Cancelled => "cancelled",
         })
+    }
+}
+
+/// O histórico tem o próprio erro; este é o do progresso nas aberturas.
+impl From<DatabaseError> for CommandError {
+    fn from(error: DatabaseError) -> Self {
+        match error {
+            DatabaseError::NewerVersion => Self::new("progress_newer_version"),
+            DatabaseError::Failed(detail) => Self::with_detail("progress_failed", detail),
+        }
     }
 }
 

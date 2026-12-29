@@ -1,6 +1,6 @@
 // Estado do Treinador: a pessoa joga a abertura e o adversário responde sorteando.
 import * as api from '../api';
-import type { Color, CommandError, Judgement, Level, Move, StudyView } from '../api';
+import type { Color, CommandError, Judgement, Level, Move, StudyView, TrainingAnswer } from '../api';
 import { toCommandError } from '../errors';
 import { analysis } from './analysis.svelte';
 import { coach } from './coach.svelte';
@@ -34,6 +34,8 @@ class TrainerStore {
   total = $state(0);
   /** Lances que a pessoa não achou de primeira. */
   missed = $state.raw<Move[]>([]);
+  /** A posição de onde a revisão parte, ou `null` num treino completo. */
+  reviewing = $state.raw<string[] | null>(null);
   flipped = $state(false);
   thinking = $state(false);
   engineBusy = $state(false);
@@ -46,18 +48,23 @@ class TrainerStore {
   taught = $derived(this.current?.next.find((choice) => choice.mine)?.move ?? null);
   canMove = $derived(this.phase === 'mine' && this.peek === null);
 
+  /** O que será salvo no fim do treino. */
+  #answers: TrainingAnswer[] = [];
   /** Errou ou pediu ajuda neste lance: ele não conta como acerto de primeira. */
   #stumbled = false;
   /** Identifica o pedido mais recente; respostas de pedidos antigos são ignoradas. */
   #request = 0;
 
-  async start(opening: string, side: Color): Promise<void> {
-    const moves = coach.openings.find((candidate) => candidate.id === opening)?.start;
+  /** Com `from`, treina só a partir daquela posição. */
+  async start(opening: string, side: Color, from: string[] | null = null): Promise<void> {
+    const moves = from ?? coach.openings.find((candidate) => candidate.id === opening)?.start;
     if (!moves) return;
     const request = this.#newRequest();
     this.right = this.attempt = this.peek = null;
     this.hits = this.total = 0;
     this.missed = [];
+    this.#answers = [];
+    this.reviewing = from;
     this.error = null;
     this.side = side;
     this.flipped = side === 'black';
@@ -82,10 +89,7 @@ class TrainerStore {
     this.#stumbled = false;
     const opening = this.opening;
     const following = view.next[0];
-    if (!opening || !following) {
-      this.phase = 'done';
-      return;
-    }
+    if (!opening || !following) return this.#finish();
     if (following.mine) {
       this.phase = 'mine';
       return;
@@ -94,12 +98,17 @@ class TrainerStore {
     const moves = uciOf(view);
     const [reply] = await Promise.all([api.trainingReply(opening, this.side, moves, this.level), pause(REPLY_DELAY)]);
     if (request !== this.#request) return;
-    if (!reply) {
-      this.phase = 'done';
-      return;
-    }
+    if (!reply) return this.#finish();
     const after = await api.studyPosition(opening, this.side, [...moves, reply]);
     if (request === this.#request) await this.#continueFrom(after, request);
+  }
+
+  async #finish(): Promise<void> {
+    this.phase = 'done';
+    const answers = this.#answers;
+    if (!this.opening || answers.length === 0) return;
+    this.#answers = [];
+    await api.saveTraining(this.opening, this.side, this.level, this.reviewing !== null, answers);
   }
 
   /** Chamado quando a pessoa move uma peça no tabuleiro. */
@@ -123,6 +132,7 @@ class TrainerStore {
       if (current.next.some((choice) => choice.move.uci === tried.uci)) {
         this.total++;
         if (!this.#stumbled) this.hits++;
+        this.#answers.push({ line: moves, first_try: !this.#stumbled });
         this.right = view;
         await this.#continueFrom(view, request);
         return;

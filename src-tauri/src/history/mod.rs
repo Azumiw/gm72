@@ -9,10 +9,10 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 
 use crate::analysis::{Line, PositionEvaluation, fen_of, game_accuracies};
+use crate::database::{self, DatabaseError};
 use crate::pgn::Game;
 use crate::settings::Quality;
 
-/// Cada item leva o banco para a versão seguinte (guardada em `user_version`).
 /// Para mudar o esquema, acrescente um item; nunca altere os que já existem.
 const MIGRATIONS: &[&str] = &["
     CREATE TABLE games (
@@ -40,6 +40,15 @@ pub enum HistoryError {
     NewerVersion,
     NotFound,
     Database(String),
+}
+
+impl From<DatabaseError> for HistoryError {
+    fn from(error: DatabaseError) -> Self {
+        match error {
+            DatabaseError::NewerVersion => Self::NewerVersion,
+            DatabaseError::Failed(detail) => Self::Database(detail),
+        }
+    }
 }
 
 impl From<rusqlite::Error> for HistoryError {
@@ -87,22 +96,8 @@ impl History {
         Self::prepare(Connection::open(path)?)
     }
 
-    fn prepare(mut connection: Connection) -> Result<Self, HistoryError> {
-        // Se dois gm72 estiverem abertos, um espera o outro terminar de gravar.
-        connection.busy_timeout(std::time::Duration::from_secs(5))?;
-        let version: usize =
-            connection.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))? as usize;
-        if version > MIGRATIONS.len() {
-            return Err(HistoryError::NewerVersion);
-        }
-        for (index, migration) in MIGRATIONS.iter().enumerate().skip(version) {
-            // Tudo ou nada: uma falha no meio não deixa o banco pela metade.
-            let transaction = connection.transaction()?;
-            transaction.execute_batch(migration)?;
-            transaction.pragma_update(None, "user_version", (index + 1) as i64)?;
-            transaction.commit()?;
-        }
-        Ok(Self { connection })
+    fn prepare(connection: Connection) -> Result<Self, HistoryError> {
+        Ok(Self { connection: database::prepare(connection, MIGRATIONS)? })
     }
 
     /// Salva a análise. Se a partida já existir, a análise nova substitui a antiga.

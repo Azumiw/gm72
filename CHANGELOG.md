@@ -4,6 +4,7 @@
 
 - Nova aba Aberturas, com o Coach: 19 aulas da Defesa Escandinava, 10 de pretas e 9 de brancas. O coach explica cada lance, faz perguntas que se respondem movendo a peça e mostra erros comuns e armadilhas. Um lance fora da aula é julgado pelo Stockfish.
 - Treinador, na mesma aba: você joga a abertura e o adversário responde como jogadores iniciantes ou intermediários respondem. Ele explica os erros, dá dicas e mostra no fim o que rever.
+- Evolução, na mesma aba: o app lembra as aulas vistas e os treinos terminados, compara o começo com agora e lista as posições para rever, que podem ser treinadas direto dali.
 - Sons ao mover e capturar peças, que podem ser desligados em Configurações.
 - O Stockfish agora é desligado depois de 30 segundos sem uso e volta sozinho quando é preciso. Antes ele ficava ocupando centenas de MB de memória até o app ser fechado.
 - Com o tabuleiro girado, as letras e os números das casas voltaram a aparecer: eles tinham a mesma cor da casa.

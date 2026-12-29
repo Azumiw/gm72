@@ -33,7 +33,7 @@ pub fn list_openings() -> Vec<OpeningSummary> {
         .collect()
 }
 
-fn find(id: &str) -> CommandResult<&'static Opening> {
+pub(super) fn find(id: &str) -> CommandResult<&'static Opening> {
     openings::find(id).ok_or_else(|| CommandError::new("invalid_line"))
 }
 

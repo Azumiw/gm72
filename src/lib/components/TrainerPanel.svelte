@@ -3,6 +3,7 @@
   import { describeError } from '../errors';
   import { formatSan, inLanguage, t } from '../i18n/index.svelte';
   import { describeMove, describeSituation } from '../moveText';
+  import { coach } from '../stores/coach.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
   import CommentParagraph from './CommentParagraph.svelte';
@@ -22,6 +23,11 @@
     if (!evaluation) return '';
     return describeSituation(evaluation.situation, evaluation.score.kind === 'mate' ? Math.abs(evaluation.score.value) : 0);
   });
+
+  function showProgress(): void {
+    coach.mode = 'progress';
+    trainer.leave();
+  }
 
   let explanation: HTMLElement;
   $effect(() => {
@@ -88,9 +94,15 @@
         {:else}
           <p>{t('trainer.perfect')}</p>
         {/if}
-        <button class="button primary main" onclick={() => void trainer.start(trainer.opening!, trainer.side)}>
-          {t('trainer.again')}
-        </button>
+        <div class="buttons">
+          <button
+            class="button primary main"
+            onclick={() => void trainer.start(trainer.opening!, trainer.side, trainer.reviewing)}
+          >
+            {t('trainer.again')}
+          </button>
+          <button class="button main" onclick={showProgress}>{t('trainer.see_progress')}</button>
+        </div>
       {:else if trainer.phase === 'theirs'}
         <p class="muted">{t('trainer.waiting')}</p>
       {:else}
@@ -195,6 +207,12 @@
     flex: none;
     padding: 6px 10px;
     font-size: 14px;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .main {

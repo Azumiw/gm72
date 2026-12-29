@@ -1,16 +1,33 @@
 <script lang="ts">
+  import type { OpeningSummary } from '../api';
   import { describeError } from '../errors';
   import { inLanguage, t } from '../i18n/index.svelte';
   import { coach } from '../stores/coach.svelte';
   import CoachScreen from './CoachScreen.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import PieceIcon from './PieceIcon.svelte';
+  import { progress } from '../stores/progress.svelte';
+  import ProgressPanel from './ProgressPanel.svelte';
   import TrainerScreen from './TrainerScreen.svelte';
   import TrainerSetup from './TrainerSetup.svelte';
 
-  let mode = $state<'coach' | 'trainer'>('coach');
-
   void coach.load();
+
+  $effect(() => {
+    // Ao voltar de uma aula ou de um treino, o progresso pode ter mudado.
+    if (coach.lesson || trainer.opening) return;
+    for (const opening of coach.openings) void progress.load(opening.id, coach.side);
+  });
+
+  /** Como cada capítulo aparece na lista. Sem o progresso, nada é marcado. */
+  function chapterMark(opening: OpeningSummary, index: number): 'seen' | 'start_here' | 'next_here' | null {
+    const seen = progress.of(opening.id, coach.side)?.lessons;
+    if (!seen) return null;
+    const chapters = opening[coach.side];
+    if (seen.includes(chapters[index]!.id)) return 'seen';
+    if (index !== chapters.findIndex((chapter) => !seen.includes(chapter.id))) return null;
+    return index === 0 ? 'start_here' : 'next_here';
+  }
 </script>
 
 {#if coach.lesson}
@@ -38,20 +55,23 @@
         {/each}
       </div>
       <div class="modes" role="tablist" aria-label={t('openings.mode')}>
-        {#each ['coach', 'trainer'] as const as option (option)}
-          <button role="tab" aria-selected={mode === option} onclick={() => (mode = option)}>{t(`openings.${option}`)}</button>
+        {#each ['coach', 'trainer', 'progress'] as const as option (option)}
+          <button role="tab" aria-selected={coach.mode === option} onclick={() => (coach.mode = option)}>{t(`openings.${option}`)}</button>
         {/each}
       </div>
-      {#if mode === 'trainer'}
+      {#if coach.mode === 'trainer'}
         <TrainerSetup opening={opening.id} />
+      {:else if coach.mode === 'progress'}
+        <ProgressPanel opening={opening.id} lessonCount={opening[coach.side].length} />
       {:else}
         <ol>
           {#each opening[coach.side] as chapter, index (chapter.id)}
+            {const mark = $derived(chapterMark(opening, index))}
             <li>
               <button onclick={() => void coach.open(opening.id, chapter.id)}>
                 <span class="number numbers">{index + 1}</span>
                 <span class="chapter">{inLanguage(chapter.name)}</span>
-                {#if index === 0}<span class="start">{t('openings.start_here')}</span>{/if}
+                {#if mark}<span class={['mark', { seen: mark === 'seen' }]}>{t(`openings.${mark}`)}</span>{/if}
               </button>
             </li>
           {/each}
@@ -128,10 +148,16 @@
     text-align: right;
   }
 
-  .start {
+  .mark {
     margin-left: auto;
     color: var(--accent);
     font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .mark.seen {
+    color: var(--text-muted);
+    font-weight: 400;
   }
 
   .note {

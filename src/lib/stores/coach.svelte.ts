@@ -23,6 +23,8 @@ const uciOf = (view: StudyView): string[] => view.moves.map((move) => move.uci);
 class CoachStore {
   openings = $state.raw<OpeningSummary[]>([]);
   side = $state<Color>('black');
+  /** A aba aberta na tela de Aberturas. */
+  mode = $state<'coach' | 'trainer' | 'progress'>('coach');
   lesson = $state.raw<Lesson | null>(null);
   step = $state(0);
   branch = $state.raw<Branch | null>(null);
@@ -88,7 +90,18 @@ class CoachStore {
   goTo(step: number): void {
     if (!this.lesson) return;
     this.#leave();
-    this.step = Math.max(0, Math.min(step, this.lesson.steps.length - 1));
+    const last = this.lesson.steps.length - 1;
+    // Só conta como vista a aula que chegou ao fim passo a passo, sem pular.
+    if (step === last && this.step === last - 1) void this.#finish(this.lesson);
+    this.step = Math.max(0, Math.min(step, last));
+  }
+
+  async #finish(lesson: Lesson): Promise<void> {
+    try {
+      await api.finishLesson(lesson.opening, lesson.side, lesson.chapter);
+    } catch (thrown) {
+      if (lesson === this.lesson) this.error = toCommandError(thrown);
+    }
   }
 
   next(): void {

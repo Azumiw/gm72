@@ -106,3 +106,40 @@ test('ver um lance da explicação não muda o treino', async () => {
   expect(line()).toBe(EXPLAINED);
   expect(trainer.phase).toBe('wrong');
 });
+
+test('o fim do treino salva cada resposta uma vez', async () => {
+  trainer.showHint();
+  await play('d8', 'd5');
+  expect(api.saveTraining).not.toHaveBeenCalled();
+  await play('d5', 'a5');
+  const answers = [
+    { line: ['e2e4', 'd7d5', 'e4d5'], first_try: false },
+    { line: ['e2e4', 'd7d5', 'e4d5', 'd8d5', 'b1c3'], first_try: true },
+  ];
+  expect(vi.mocked(api.saveTraining).mock.calls).toEqual([['x', 'black', 'beginner', false, answers]]);
+});
+
+test('a revisão começa na posição pedida e é salva como revisão', async () => {
+  const from = ['e2e4', 'd7d5', 'e4d5', 'd8d5', 'b1c3'];
+  void trainer.start('x', 'black', from);
+  await vi.runAllTimersAsync();
+  expect(line()).toBe(from.join(' '));
+  expect(trainer.phase).toBe('mine');
+  await play('d5', 'a5');
+  expect(api.saveTraining).toHaveBeenCalledWith('x', 'black', 'beginner', true, [{ line: from, first_try: true }]);
+});
+
+test('sair antes do fim não salva o treino', async () => {
+  await play('d8', 'd5');
+  trainer.leave();
+  await vi.runAllTimersAsync();
+  expect(api.saveTraining).not.toHaveBeenCalled();
+});
+
+test('se não der para salvar, o fim do treino aparece com o aviso', async () => {
+  vi.mocked(api.saveTraining).mockRejectedValueOnce({ code: 'progress_failed' });
+  await play('d8', 'd5');
+  await play('d5', 'a5');
+  expect(trainer.phase).toBe('done');
+  expect(trainer.error?.code).toBe('progress_failed');
+});

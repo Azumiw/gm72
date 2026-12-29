@@ -50,6 +50,14 @@ impl Side {
             Side::Black => Color::Black,
         }
     }
+
+    /// Como é guardado no progresso.
+    pub fn name(self) -> &'static str {
+        match self {
+            Side::White => "white",
+            Side::Black => "black",
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]

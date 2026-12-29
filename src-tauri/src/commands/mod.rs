@@ -3,6 +3,7 @@
 
 mod error;
 pub mod openings;
+pub mod progress;
 
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -17,9 +18,11 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::analysis::{self, EvaluationView, GameView, Line, MoveView, PositionView};
+use crate::database::DatabaseError;
 use crate::engine::{self, Engine};
 use crate::history::{History, HistoryEntry, HistoryError, SavedGame};
 use crate::pgn::{self, GameSummary};
+use crate::progress::Progress as OpeningProgress;
 use crate::settings::{Hardware, Language, MIN_HASH_MB, Quality, Settings, language_for_locale};
 use error::CommandError;
 
@@ -36,6 +39,8 @@ pub struct AppState {
     settings_path: PathBuf,
     history: Mutex<Option<History>>,
     history_path: PathBuf,
+    progress: Mutex<Option<OpeningProgress>>,
+    progress_path: PathBuf,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -52,6 +57,8 @@ impl AppState {
             settings_path,
             history: Mutex::new(None),
             history_path: data_folder.join("history.db"),
+            progress: Mutex::new(None),
+            progress_path: data_folder.join("progress.db"),
         }
     }
 
@@ -69,6 +76,21 @@ impl AppState {
         };
         let result = action(&history);
         *slot = Some(history);
+        Ok(result?)
+    }
+
+    /// Como `with_history`, para o banco do progresso nas aberturas.
+    fn with_progress<T>(
+        &self,
+        action: impl FnOnce(&mut OpeningProgress) -> Result<T, DatabaseError>,
+    ) -> CommandResult<T> {
+        let mut slot = lock(&self.progress);
+        let mut progress = match slot.take() {
+            Some(progress) => progress,
+            None => OpeningProgress::open(&self.progress_path)?,
+        };
+        let result = action(&mut progress);
+        *slot = Some(progress);
         Ok(result?)
     }
 }

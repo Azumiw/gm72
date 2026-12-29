@@ -2,10 +2,12 @@
 
 mod analysis;
 mod commands;
+mod database;
 mod engine;
 mod history;
 mod openings;
 mod pgn;
+mod progress;
 mod settings;
 
 use tauri::{Manager, RunEvent};
@@ -38,6 +40,9 @@ pub fn run() {
             commands::openings::study_position,
             commands::openings::training_reply,
             commands::openings::judge_move,
+            commands::progress::get_progress,
+            commands::progress::finish_lesson,
+            commands::progress::save_training,
         ])
         .build(tauri::generate_context!())
         .expect("não foi possível iniciar o gm72")

@@ -152,6 +152,16 @@ pub fn study_with(
     })
 }
 
+/// Identifica a posição depois de `moves`. Ordens diferentes de lances que chegam
+/// ao mesmo lugar dão o mesmo resultado.
+pub fn position_key(moves: &[String]) -> Option<String> {
+    let mut position = Chess::default();
+    for uci in moves {
+        position = position.clone().play(parse(&position, uci)?).ok()?;
+    }
+    Some(key_of(&position))
+}
+
 pub fn parse(position: &Chess, uci: &str) -> Option<Move> {
     uci.parse::<UciMove>().ok()?.to_move(position).ok()
 }

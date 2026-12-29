@@ -17,6 +17,16 @@ pub enum Level {
     Intermediate,
 }
 
+impl Level {
+    /// Como é guardado no progresso.
+    pub fn name(self) -> &'static str {
+        match self {
+            Level::Beginner => "beginner",
+            Level::Intermediate => "intermediate",
+        }
+    }
+}
+
 /// Sorteia a resposta do adversário depois de `moves`, em UCI.
 /// `None` quando a linha acabou, é a vez da pessoa ou os lances são impossíveis.
 pub fn reply(opening: &Opening, side: Side, moves: &[String], level: Level) -> Option<String> {
