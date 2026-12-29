@@ -31,6 +31,14 @@
   --class-inaccuracy: #c79317;
   --class-mistake: #d9742b;
   --class-blunder: #cf3a35;
+  /* O mesmo tom de "bom", escuro o bastante para texto branco pequeno. */
+  --class-good-dark: #47747a;
+  --on-class: #fff;
+  --on-inaccuracy: #201700;
+
+  --caution: #f0b64a;
+  --detour: #2d4256;
+  --detour-line: #5b8db8;
 
   --radius: 8px;
   color-scheme: dark;

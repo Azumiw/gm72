@@ -67,7 +67,16 @@
   </div>
 
   {#if analysis.game?.summary}<AdvantageGraph />{/if}
-  <NavigationButtons />
+  <NavigationButtons
+    atStart={!analysis.testLine && analysis.ply === 0}
+    atEnd={analysis.testLine
+      ? analysis.testLine.index === analysis.testLine.moves.length
+      : analysis.ply === (analysis.game?.moves.length ?? 0)}
+    onfirst={() => analysis.first()}
+    onprevious={() => analysis.previous()}
+    onnext={() => analysis.next()}
+    onlast={() => analysis.last()}
+  />
 </aside>
 
 <style>

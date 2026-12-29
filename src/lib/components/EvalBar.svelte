@@ -1,15 +1,20 @@
 <script lang="ts">
   import type { Evaluation } from '../api';
   import { formatScore, t } from '../i18n/index.svelte';
-  import { analysis } from '../stores/analysis.svelte';
 
-  // Enquanto a posição nova é avaliada, a barra fica no último valor em vez de
-  // pular para o meio e voltar.
+  interface Props {
+    evaluation: Evaluation | null;
+    flipped: boolean;
+    /** Enquanto a posição nova é avaliada, mantém o último valor em vez de
+        pular para o meio e voltar. */
+    keepLast: boolean;
+  }
+  let { evaluation, flipped, keepLast }: Props = $props();
+
   let shown = $state.raw<Evaluation | null>(null);
   $effect(() => {
-    const evaluation = analysis.position?.evaluation;
     if (evaluation) shown = evaluation;
-    else if (!analysis.testLine) shown = null;
+    else if (!keepLast) shown = null;
   });
 
   const whitePercent = $derived(shown?.white_win_percent ?? 50);
@@ -18,7 +23,7 @@
 </script>
 
 <div
-  class={['bar numbers', { flipped: analysis.flipped }]}
+  class={['bar numbers', { flipped }]}
   role="img"
   aria-label="{t('eval.bar')}: {shown ? formatScore(shown.score) : '–'}"
   title={shown ? formatScore(shown.score) : ''}

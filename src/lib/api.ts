@@ -172,6 +172,97 @@ export interface TestLine {
   positions: Position[];
 }
 
+// ---------- Aberturas ----------
+
+/** Um texto do material de aberturas, que vem do Rust nos dois idiomas. */
+export interface LocalText {
+  pt: string;
+  en: string;
+}
+
+export interface ChapterSummary {
+  id: string;
+  name: LocalText;
+  move_count: number;
+}
+
+export interface OpeningSummary {
+  id: string;
+  name: LocalText;
+  white: ChapterSummary[];
+  black: ChapterSummary[];
+}
+
+export type Verdict = 'taught' | 'trap' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
+
+export interface Choice {
+  move: Move;
+  /** É a vez de quem está aprendendo. */
+  mine: boolean;
+  verdict: Verdict;
+  /** Parte das partidas em que o lance aparece, de 0 a 1. */
+  beginners: number;
+  club: number;
+}
+
+/** Um pedaço de frase: texto comum ou um lance que se pode ver no tabuleiro. */
+export type Segment = { kind: 'plain'; text: string } | { kind: 'mention'; move: Move; path: string[] };
+
+export interface CommentText {
+  text: Segment[];
+  care: Segment[] | null;
+  more: Segment[] | null;
+}
+
+export interface Comment {
+  pt: CommentText;
+  en: CommentText;
+  arrows: [from: string, to: string][];
+  squares: string[];
+  principle: 'development' | 'queen_time' | 'king_safety' | 'center' | null;
+}
+
+export interface StudyView {
+  /** Todos os lances desde o início da partida. */
+  moves: Move[];
+  position: Position;
+  name: LocalText | null;
+  /** Explicação do último lance. */
+  comment: Comment | null;
+  choice: Choice | null;
+  /** Os outros lances explicados no lugar do último. */
+  instead: Choice[];
+  /** Os lances que têm continuação a partir daqui. */
+  next: Choice[];
+}
+
+export type LessonStep = { view: StudyView } & (
+  | { kind: 'intro'; text: LocalText[] }
+  | { kind: 'ask'; question: LocalText; answer: string }
+  | { kind: 'move' }
+  | { kind: 'detour'; entry: Choice; base: number }
+  | { kind: 'back' }
+  | { kind: 'end'; ideas: LocalText[]; setup: LocalText; plan: LocalText }
+);
+
+export interface Lesson {
+  opening: string;
+  side: Color;
+  chapter: string;
+  name: LocalText;
+  steps: LessonStep[];
+  /** Quantos lances definem a abertura e não são estudados. */
+  start_ply: number;
+}
+
+/** O que o Stockfish acha de um lance que não está no material. */
+export interface Judgement {
+  verdict: Verdict;
+  evaluation: Evaluation;
+  reply: Move | null;
+  better: Move | null;
+}
+
 export const getSettings = () => invoke<SettingsView>('get_settings');
 export const saveSettings = (settings: Settings) => invoke<SettingsView>('save_settings', { settings });
 
@@ -201,3 +292,10 @@ export const evaluateLine = (startFen: string | null, moves: string[]) =>
 export const listHistory = (player: string) => invoke<HistoryEntry[]>('list_history', { player });
 export const openFromHistory = (id: number) => invoke<OpenedGame>('open_from_history', { id });
 export const deleteFromHistory = (id: number) => invoke<void>('delete_from_history', { id });
+
+export const listOpenings = () => invoke<OpeningSummary[]>('list_openings');
+export const openLesson = (opening: string, side: Color, chapter: string) =>
+  invoke<Lesson>('open_lesson', { opening, side, chapter });
+export const studyPosition = (opening: string, side: Color, moves: string[]) =>
+  invoke<StudyView>('study_position', { opening, side, moves });
+export const judgeMove = (moves: string[]) => invoke<Judgement>('judge_move', { moves });

@@ -1,12 +1,17 @@
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
-  import { analysis } from '../stores/analysis.svelte';
 
-  const total = $derived(analysis.game?.moves.length ?? 0);
-  const atStart = $derived(!analysis.testLine && analysis.ply === 0);
-  const atEnd = $derived(
-    analysis.testLine ? analysis.testLine.index === analysis.testLine.moves.length : analysis.ply === total,
-  );
+  interface Props {
+    /** Sem eles, os botões falam dos lances da partida. */
+    labels?: { first: string; previous: string; next: string; last: string };
+    atStart: boolean;
+    atEnd: boolean;
+    onfirst: () => void;
+    onprevious: () => void;
+    onnext: () => void;
+    onlast: () => void;
+  }
+  let { labels, atStart, atEnd, onfirst, onprevious, onnext, onlast }: Props = $props();
 </script>
 
 {#snippet control(label: string, path: string, action: () => void, disabled: boolean)}
@@ -16,10 +21,10 @@
 {/snippet}
 
 <div class="controls">
-  {@render control(t('move.first'), 'M6 5v14M18 5l-8 7 8 7', () => analysis.first(), atStart)}
-  {@render control(t('move.previous'), 'M15 5l-8 7 8 7', () => analysis.previous(), atStart)}
-  {@render control(t('move.next'), 'M9 5l8 7-8 7', () => analysis.next(), atEnd)}
-  {@render control(t('move.last'), 'M18 5v14M6 5l8 7-8 7', () => analysis.last(), atEnd)}
+  {@render control(labels?.first ?? t('move.first'), 'M6 5v14M18 5l-8 7 8 7', onfirst, atStart)}
+  {@render control(labels?.previous ?? t('move.previous'), 'M15 5l-8 7 8 7', onprevious, atStart)}
+  {@render control(labels?.next ?? t('move.next'), 'M9 5l8 7-8 7', onnext, atEnd)}
+  {@render control(labels?.last ?? t('move.last'), 'M18 5v14M6 5l8 7-8 7', onlast, atEnd)}
 </div>
 
 <style>

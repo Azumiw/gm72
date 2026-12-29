@@ -2,6 +2,8 @@
 
 ## Ainda não publicado
 
+- Nova aba Aberturas, com o Coach: 19 aulas da Defesa Escandinava, 10 de pretas e 9 de brancas. O coach explica cada lance, faz perguntas que se respondem movendo a peça e mostra erros comuns e armadilhas. Um lance fora da aula é julgado pelo Stockfish.
+- Com o tabuleiro girado, as letras e os números das casas voltaram a aparecer: eles tinham a mesma cor da casa.
 - A seta do cavalo agora faz um L, tanto nas sugestões quanto nas setas desenhadas com o botão direito.
 
 ## 0.1.0 (28/12/2026)

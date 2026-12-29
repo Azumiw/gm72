@@ -4,7 +4,7 @@ import type { CommandError, Settings, SettingsView } from '../api';
 import { toCommandError } from '../errors';
 import { setLanguage } from '../i18n/index.svelte';
 
-export type Tab = 'new' | 'game' | 'history' | 'settings';
+export type Tab = 'new' | 'game' | 'openings' | 'history' | 'settings';
 
 class AppStore {
   settings = $state.raw<SettingsView | null>(null);

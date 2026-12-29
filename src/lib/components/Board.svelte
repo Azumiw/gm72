@@ -4,10 +4,27 @@
   import type { DrawShape } from '@lichess-org/chessground/draw';
   import type { Key } from '@lichess-org/chessground/types';
   import { onMount } from 'svelte';
-  import { classIconSvg } from '../classIcons';
+  import type { Position } from '../api';
   import { bendKnightArrows } from '../knightArrow';
-  import { analysis } from '../stores/analysis.svelte';
   import PromotionPicker from './PromotionPicker.svelte';
+
+  interface Props {
+    position: Position | null;
+    lastMove: { from: string; to: string } | null;
+    flipped: boolean;
+    canMove: boolean;
+    /** Setas e ícones desenhados sobre as casas. */
+    shapes: DrawShape[];
+    /** Muda quando o tabuleiro precisa desfazer um movimento recusado. */
+    revision: number;
+    /** Um peão chegou ao fim e espera a escolha da peça. */
+    promoting: boolean;
+    onmove: (from: string, to: string) => void;
+    onpromote: (piece: string) => void;
+    oncancelpromotion: () => void;
+  }
+  let { position, lastMove, flipped, canMove, shapes, revision, promoting, onmove, onpromote, oncancelpromotion }: Props =
+    $props();
 
   let element: HTMLElement;
   let ground = $state.raw<Api>();
@@ -31,7 +48,7 @@
       },
       movable: {
         free: false,
-        events: { after: (from, to) => void analysis.movePiece(from, to) },
+        events: { after: (from, to) => onmove(from, to) },
       },
     });
     return () => {
@@ -40,54 +57,30 @@
     };
   });
 
-  /** Seta do melhor lance (ou do que está sob o mouse no painel) e ícone da classificação do lance jogado. */
-  function shapes(): DrawShape[] {
-    const result: DrawShape[] = [];
-    const preview = analysis.preview?.position === analysis.position ? analysis.preview?.move : undefined;
-    const arrow = preview ?? analysis.position?.evaluation?.lines[0]?.moves[0];
-    if (arrow) result.push({ orig: arrow.from as Key, dest: arrow.to as Key, brush: 'best' });
-
-    const played = analysis.testLine ? null : analysis.game?.moves[analysis.ply - 1];
-    if (played?.class) {
-      // Na coluna e na linha da borda o ícone entra um pouco, para não ser cortado.
-      const lastFile = analysis.flipped ? 'a' : 'h';
-      const topRank = analysis.flipped ? '1' : '8';
-      const x = played.to[0] === lastFile ? 58 : 72;
-      const y = played.to[1] === topRank ? 2 : -14;
-      result.push({
-        orig: played.to as Key,
-        customSvg: { html: `<g transform="translate(${x} ${y}) scale(.42)">${classIconSvg(played.class)}</g>` },
-      });
-    }
-    return result;
-  }
-
   $effect(() => {
-    const position = analysis.position;
     // Lido para o efeito rodar de novo quando um movimento precisa ser desfeito.
-    void analysis.boardRevision;
+    void revision;
     if (!ground || !position) return;
-    const lastMove = analysis.lastMove;
     ground.set({
       fen: position.fen,
-      orientation: analysis.flipped ? 'black' : 'white',
+      orientation: flipped ? 'black' : 'white',
       turnColor: position.turn,
       check: position.check,
       lastMove: lastMove ? [lastMove.from as Key, lastMove.to as Key] : [],
       movable: {
-        color: analysis.isAnalyzing ? undefined : position.turn,
+        color: canMove ? position.turn : undefined,
         dests: new Map(Object.entries(position.destinations)) as Map<Key, Key[]>,
       },
     });
   });
 
   // Separado, para passar o mouse nas sugestões não mexer nas peças.
-  $effect(() => ground?.setAutoShapes(shapes()));
+  $effect(() => ground?.setAutoShapes(shapes));
 </script>
 
 <div class="wrapper">
   <div class="board" bind:this={element}></div>
-  {#if analysis.promotion}<PromotionPicker />{/if}
+  {#if promoting && position}<PromotionPicker color={position.turn} onchoose={onpromote} oncancel={oncancelpromotion} />{/if}
 </div>
 
 <style>
@@ -153,17 +146,19 @@
     text-transform: lowercase;
   }
 
+  /* A letra tem a cor contrária à da casa. Girar o tabuleiro troca as cores
+     das casas da borda, então as regras se invertem. */
   .wrapper :global(.orientation-white .ranks coord:nth-child(odd)),
   .wrapper :global(.orientation-white .files coord:nth-child(odd)),
-  .wrapper :global(.orientation-black .ranks coord:nth-child(odd)),
-  .wrapper :global(.orientation-black .files coord:nth-child(odd)) {
+  .wrapper :global(.orientation-black .ranks coord:nth-child(even)),
+  .wrapper :global(.orientation-black .files coord:nth-child(even)) {
     color: var(--square-light);
   }
 
   .wrapper :global(.orientation-white .ranks coord:nth-child(even)),
   .wrapper :global(.orientation-white .files coord:nth-child(even)),
-  .wrapper :global(.orientation-black .ranks coord:nth-child(even)),
-  .wrapper :global(.orientation-black .files coord:nth-child(even)) {
+  .wrapper :global(.orientation-black .ranks coord:nth-child(odd)),
+  .wrapper :global(.orientation-black .files coord:nth-child(odd)) {
     color: var(--square-dark);
   }
 </style>

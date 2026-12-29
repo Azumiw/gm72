@@ -2,12 +2,13 @@
   import AnalysisScreen from './lib/components/AnalysisScreen.svelte';
   import HistoryScreen from './lib/components/HistoryScreen.svelte';
   import ImportScreen from './lib/components/ImportScreen.svelte';
+  import OpeningsScreen from './lib/components/OpeningsScreen.svelte';
   import SettingsScreen from './lib/components/SettingsScreen.svelte';
   import { t } from './lib/i18n/index.svelte';
   import { analysis } from './lib/stores/analysis.svelte';
   import { app, type Tab } from './lib/stores/app.svelte';
 
-  const TABS: Tab[] = ['new', 'game', 'history', 'settings'];
+  const TABS: Tab[] = ['new', 'game', 'openings', 'history', 'settings'];
 </script>
 
 <div class="app">
@@ -30,6 +31,8 @@
     <div class="import" hidden={app.tab !== 'new'}><ImportScreen /></div>
     {#if app.tab === 'game' && analysis.game}
       <AnalysisScreen />
+    {:else if app.tab === 'openings'}
+      <OpeningsScreen />
     {:else if app.tab === 'history'}
       <HistoryScreen />
     {:else if app.tab === 'settings'}

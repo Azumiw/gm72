@@ -1,6 +1,8 @@
 <script lang="ts">
+  import type { Color } from '../api';
   import { t } from '../i18n/index.svelte';
-  import { analysis } from '../stores/analysis.svelte';
+
+  let { color, onchoose, oncancel }: { color: Color; onchoose: (piece: string) => void; oncancel: () => void } = $props();
 
   const PIECES = [
     { role: 'queen', letter: 'q' },
@@ -11,11 +13,6 @@
 
   let first = $state<HTMLButtonElement>();
   $effect(() => first?.focus());
-
-  function choose(letter: string) {
-    const pending = analysis.promotion;
-    if (pending) void analysis.movePiece(pending.from, pending.to, letter);
-  }
 </script>
 
 <div class="overlay" role="dialog" aria-label={t('board.promotion')}>
@@ -25,17 +22,17 @@
     <div class="pieces cg-wrap">
       {#each PIECES as { role, letter }, index (role)}
         {#if index === 0}
-          <button bind:this={first} onclick={() => choose(letter)} aria-label={t(`piece.${role}`)} title={t(`piece.${role}`)}>
-            <piece class="{role} {analysis.position?.turn}"></piece>
+          <button bind:this={first} onclick={() => onchoose(letter)} aria-label={t(`piece.${role}`)} title={t(`piece.${role}`)}>
+            <piece class="{role} {color}"></piece>
           </button>
         {:else}
-          <button onclick={() => choose(letter)} aria-label={t(`piece.${role}`)} title={t(`piece.${role}`)}>
-            <piece class="{role} {analysis.position?.turn}"></piece>
+          <button onclick={() => onchoose(letter)} aria-label={t(`piece.${role}`)} title={t(`piece.${role}`)}>
+            <piece class="{role} {color}"></piece>
           </button>
         {/if}
       {/each}
     </div>
-    <button class="button" onclick={() => analysis.cancelPromotion()}>{t('common.cancel')}</button>
+    <button class="button" onclick={oncancel}>{t('common.cancel')}</button>
   </div>
 </div>
 

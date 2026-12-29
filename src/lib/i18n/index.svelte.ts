@@ -24,6 +24,11 @@ export function t(key: TextKey, values: Record<string, string | number> = {}): s
   );
 }
 
+/** A versão no idioma atual de algo que já vem nos dois, como o material de aberturas. */
+export function inLanguage<T>(value: { pt: T; en: T }): T {
+  return current.language === 'pt-BR' ? value.pt : value.en;
+}
+
 export function isTextKey(key: string): key is TextKey {
   return key in ptBR;
 }
@@ -38,6 +43,11 @@ export function formatNumber(value: number, decimals: number): string {
 /** Precisão com uma casa, ou travessão quando a cor não jogou. */
 export function formatAccuracy(value: number | null): string {
   return value === null ? '–' : formatNumber(value, 1);
+}
+
+/** Parte de um total: 0.23 vira "23%". */
+export function formatShare(share: number): string {
+  return new Intl.NumberFormat(current.language, { style: 'percent' }).format(share);
 }
 
 /** Avaliação com sinal: "+2,9", "−0,4", "M3", "−M3", "1-0". */
