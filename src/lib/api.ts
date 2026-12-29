@@ -138,6 +138,7 @@ export interface Settings {
   threads: number | null;
   hash_mb: number | null;
   engine_details: boolean;
+  sounds: boolean;
 }
 
 export interface SettingsView {
@@ -189,9 +190,14 @@ export interface ChapterSummary {
 export interface OpeningSummary {
   id: string;
   name: LocalText;
+  /** Lances que definem a abertura, em UCI. */
+  start: string[];
   white: ChapterSummary[];
   black: ChapterSummary[];
 }
+
+/** Muda só a frequência das respostas do adversário no Treinador. */
+export type Level = 'beginner' | 'intermediate';
 
 export type Verdict = 'taught' | 'trap' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
 
@@ -298,4 +304,7 @@ export const openLesson = (opening: string, side: Color, chapter: string) =>
   invoke<Lesson>('open_lesson', { opening, side, chapter });
 export const studyPosition = (opening: string, side: Color, moves: string[]) =>
   invoke<StudyView>('study_position', { opening, side, moves });
+/** `null` quando a linha acabou. */
+export const trainingReply = (opening: string, side: Color, moves: string[], level: Level) =>
+  invoke<string | null>('training_reply', { opening, side, moves, level });
 export const judgeMove = (moves: string[]) => invoke<Judgement>('judge_move', { moves });

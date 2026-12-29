@@ -4,7 +4,7 @@
   import { inLanguage, t } from '../i18n/index.svelte';
   import CommentParagraph from './CommentParagraph.svelte';
 
-  let { comment }: { comment: Comment } = $props();
+  let { comment, onmention }: { comment: Comment; onmention: (path: string[]) => void } = $props();
 
   const text = $derived(inLanguage(comment));
   let expanded = $state(false);
@@ -24,18 +24,18 @@
   });
 </script>
 
-<CommentParagraph segments={text.text} />
+<CommentParagraph segments={text.text} {onmention} />
 {#if text.care}
   <div class="care">
     <h3>{t('coach.care')}</h3>
-    <CommentParagraph segments={text.care} />
+    <CommentParagraph segments={text.care} {onmention} />
   </div>
 {/if}
 {#if comment.principle}
   <p class="principle"><strong>{t('coach.principle')}.</strong> {t(`coach.principle_${comment.principle}`)}</p>
 {/if}
 {#if text.more}
-  {#if expanded}<CommentParagraph segments={text.more} />{/if}
+  {#if expanded}<CommentParagraph segments={text.more} {onmention} />{/if}
   <button class="more" aria-expanded={expanded} onclick={toggle} bind:this={button}>
     {t(expanded ? 'coach.less' : 'coach.more')}
   </button>

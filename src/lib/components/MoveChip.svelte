@@ -2,7 +2,7 @@
   import type { Move, Verdict } from '../api';
   import { t } from '../i18n/index.svelte';
   import { describeMove } from '../moveText';
-  import { coach } from '../stores/coach.svelte';
+  import { preview } from '../stores/preview.svelte';
   import ClassIcon from './ClassIcon.svelte';
   import PieceIcon from './PieceIcon.svelte';
 
@@ -33,8 +33,8 @@
   aria-label={words}
   title={words}
   {onclick}
-  onmouseenter={() => (coach.preview = { from: move.from, to: move.to })}
-  onmouseleave={() => (coach.preview = null)}
+  onmouseenter={() => (preview.arrow = { from: move.from, to: move.to })}
+  onmouseleave={() => (preview.arrow = null)}
 >
   <PieceIcon piece={move.piece} color={move.black ? 'black' : 'white'} />
   <span>{target}</span>

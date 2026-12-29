@@ -3,6 +3,8 @@
   import type { Key } from '@lichess-org/chessground/types';
   import { inLanguage, t } from '../i18n/index.svelte';
   import { coach } from '../stores/coach.svelte';
+  import { preview } from '../stores/preview.svelte';
+  import BackButton from './BackButton.svelte';
   import Board from './Board.svelte';
   import BoardLayout from './BoardLayout.svelte';
   import CoachPanel from './CoachPanel.svelte';
@@ -28,7 +30,7 @@
 
   /** As setas e casas do comentário ou, com o mouse sobre um lance, só a dele. */
   const shapes = $derived.by((): DrawShape[] => {
-    if (coach.preview) return [{ orig: coach.preview.from as Key, dest: coach.preview.to as Key, brush: 'best' }];
+    if (preview.arrow) return [{ orig: preview.arrow.from as Key, dest: preview.arrow.to as Key, brush: 'best' }];
     const kind = coach.branch ? 'move' : coach.current?.kind;
     const comment = coach.view?.comment;
     // Na pergunta, as setas entregariam a resposta ou falariam do lance anterior.
@@ -44,9 +46,7 @@
 
 <BoardLayout>
   {#snippet top()}
-    <button class="chapters" onclick={() => coach.close()}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7" /></svg>{t('coach.chapters')}
-    </button>
+    <BackButton label={t('coach.chapters')} onclick={() => coach.close()} />
     <span class="name">{coach.lesson ? inLanguage(coach.lesson.name) : ''}</span>
     <span class="step numbers">{t('coach.step', { step: coach.step + 1, total })}</span>
   {/snippet}
@@ -78,32 +78,6 @@
 </BoardLayout>
 
 <style>
-  .chapters {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
-    margin-left: -6px;
-    padding: 4px 8px 4px 4px;
-    border-radius: var(--radius);
-    color: var(--text-muted);
-    font-weight: 600;
-  }
-
-  .chapters:hover {
-    background: var(--panel-raised);
-    color: var(--text);
-  }
-
-  svg {
-    width: 17px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
   .name,
   .variation {
     overflow: hidden;

@@ -7,12 +7,14 @@ use tauri::{AppHandle, Manager};
 use super::{AppState, CommandResult, lock, read_line, run_in_background};
 use crate::analysis::{self, EvaluationView, MoveView};
 use crate::commands::error::CommandError;
-use crate::openings::{self, ChapterSummary, LessonView, Opening, Side, StudyView, Text, Verdict};
+use crate::openings::{self, ChapterSummary, LessonView, Level, Opening, Side, StudyView, Text, Verdict};
 
 #[derive(Serialize)]
 pub struct OpeningSummary {
     id: &'static str,
     name: &'static Text,
+    /// Lances que definem a abertura, em UCI.
+    start: &'static [String],
     white: Vec<ChapterSummary>,
     black: Vec<ChapterSummary>,
 }
@@ -24,6 +26,7 @@ pub fn list_openings() -> Vec<OpeningSummary> {
         .map(|opening| OpeningSummary {
             id: &opening.id,
             name: &opening.name,
+            start: &opening.start,
             white: openings::chapter_summaries(opening, Side::White),
             black: openings::chapter_summaries(opening, Side::Black),
         })
@@ -43,6 +46,17 @@ pub fn open_lesson(opening: String, side: Side, chapter: String) -> CommandResul
 #[tauri::command(async)]
 pub fn study_position(opening: String, side: Side, moves: Vec<String>) -> CommandResult<StudyView> {
     openings::study(find(&opening)?, side, &moves).ok_or_else(|| CommandError::new("invalid_line"))
+}
+
+/// A resposta do adversário no Treinador. `None` quando a linha acabou.
+#[tauri::command(async)]
+pub fn training_reply(
+    opening: String,
+    side: Side,
+    moves: Vec<String>,
+    level: Level,
+) -> CommandResult<Option<String>> {
+    Ok(openings::reply(find(&opening)?, side, &moves, level))
 }
 
 /// O que o Stockfish acha de um lance que não está no material.

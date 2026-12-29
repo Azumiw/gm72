@@ -39,7 +39,7 @@ pub enum Language {
 }
 
 /// `None` em threads e memória significa "o recomendado para este PC".
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub language: Language,
@@ -48,6 +48,21 @@ pub struct Settings {
     pub hash_mb: Option<u32>,
     /// Números e sequências do motor à mostra, para quem já sabe lê-los.
     pub engine_details: bool,
+    /// Som ao mover e capturar peças.
+    pub sounds: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            language: Language::default(),
+            quality: Quality::default(),
+            threads: None,
+            hash_mb: None,
+            engine_details: false,
+            sounds: true,
+        }
+    }
 }
 
 /// O que este PC tem, para os valores recomendados e os limites da tela.
@@ -162,6 +177,7 @@ mod tests {
             threads: Some(3),
             hash_mb: None,
             engine_details: true,
+            sounds: false,
         };
         settings.save(&path).unwrap();
         settings.save(&path).unwrap();

@@ -2,14 +2,17 @@
 //!
 //! - `material`: o arquivo com posições, explicações e aulas;
 //! - `study`: uma posição do estudo, com a explicação do último lance;
-//! - `lesson`: a aula do Coach, passo a passo.
+//! - `lesson`: a aula do Coach, passo a passo;
+//! - `training`: o adversário do Treinador.
 //!
 //! O material é gerado uma vez por `scripts/aberturas` e vai dentro do programa.
 
 mod lesson;
 mod material;
 mod study;
+mod training;
 
 pub use lesson::{ChapterSummary, LessonView, chapter_summaries, lesson};
 pub use material::{Opening, Side, Text, find, openings};
 pub use study::{StudyView, Verdict, study};
+pub use training::{Level, reply};

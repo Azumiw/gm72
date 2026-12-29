@@ -3,6 +3,7 @@ import * as api from '../api';
 import type { Color, CommandError, Judgement, Lesson, LessonStep, OpeningSummary, StudyView } from '../api';
 import { toCommandError } from '../errors';
 import { analysis } from './analysis.svelte';
+import { preview } from './preview.svelte';
 
 /** Lances que a pessoa quis ver ou jogar, saindo do passo atual da aula. */
 interface Branch {
@@ -35,8 +36,6 @@ class CoachStore {
   promotion = $state.raw<{ from: string; to: string } | null>(null);
   /** Aumenta quando o tabuleiro precisa desfazer um movimento recusado. */
   boardRevision = $state(0);
-  /** Lance sob o mouse no texto, mostrado como seta. */
-  preview = $state.raw<{ from: string; to: string } | null>(null);
 
   current = $derived<LessonStep | null>(this.lesson?.steps[this.step] ?? null);
   view = $derived<StudyView | null>(this.branch?.view ?? this.current?.view ?? null);
@@ -147,7 +146,7 @@ class CoachStore {
     this.engineBusy = false;
     this.solved = false;
     this.promotion = null;
-    this.preview = null;
+    preview.arrow = null;
     this.error = null;
   }
 

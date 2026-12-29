@@ -29,4 +29,4 @@ O gm72 é distribuído sob a licença GPL-3.0-or-later (veja `LICENSE`).
 
 ## Desenhos do gm72
 
-- O ícone do programa e os ícones de classificação foram feitos para o projeto, sob a mesma licença dele.
+- O ícone do programa, os ícones de classificação e os sons das peças foram feitos para o projeto, sob a mesma licença dele.

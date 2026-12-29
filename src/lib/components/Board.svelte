@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import type { Position } from '../api';
   import { bendKnightArrows } from '../knightArrow';
+  import { play, soundBetween } from '../sounds';
   import PromotionPicker from './PromotionPicker.svelte';
 
   interface Props {
@@ -72,6 +73,15 @@
         dests: new Map(Object.entries(position.destinations)) as Map<Key, Key[]>,
       },
     });
+  });
+
+  // Não é estado: só guarda de onde a posição veio. A primeira aparece em silêncio.
+  let heard: string | null = null;
+  $effect(() => {
+    if (!position) return;
+    const sound = heard && soundBetween(heard, position.fen);
+    heard = position.fen;
+    if (sound) play(sound);
   });
 
   // Separado, para passar o mouse nas sugestões não mexer nas peças.

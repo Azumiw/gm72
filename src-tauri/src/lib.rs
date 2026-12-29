@@ -36,6 +36,7 @@ pub fn run() {
             commands::openings::list_openings,
             commands::openings::open_lesson,
             commands::openings::study_position,
+            commands::openings::training_reply,
             commands::openings::judge_move,
         ])
         .build(tauri::generate_context!())

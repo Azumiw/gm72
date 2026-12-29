@@ -4,6 +4,7 @@
   import { formatSan, formatShare, inLanguage, t } from '../i18n/index.svelte';
   import { describeMove, describeSituation } from '../moveText';
   import { coach } from '../stores/coach.svelte';
+  import { trainer } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
   import MoveChip from './MoveChip.svelte';
   import NavigationButtons from './NavigationButtons.svelte';
@@ -36,6 +37,13 @@
   const continuations = $derived(coach.branch ? (view?.next ?? []) : []);
   const startPly = $derived(coach.lesson?.start_ply ?? 0);
   const branchStart = $derived(step?.kind === 'detour' ? step.base : null);
+
+  /** Depois do último capítulo, o caminho natural é treinar. */
+  function practice() {
+    const { lesson, side } = coach;
+    coach.close();
+    if (lesson) void trainer.start(lesson.opening, side);
+  }
 
   let explanation: HTMLElement;
   let line = $state<HTMLElement>();
@@ -94,6 +102,9 @@
             {t('coach.next_chapter')}
           </button>
         {/if}
+        {#if !coach.nextChapter}
+          <button class="button primary" onclick={practice}>{t('trainer.start')}</button>
+        {/if}
         <button class="button" onclick={() => coach.goTo(0)}>{t('coach.repeat')}</button>
       </div>
     {:else if view && lastMove}
@@ -103,7 +114,7 @@
         <p class="muted">{t('coach.detour_why', { share: formatShare(step.entry.beginners) })}</p>
       {/if}
       {#if view.comment}
-        <CoachComment comment={view.comment} />
+        <CoachComment comment={view.comment} onmention={(path) => coach.showMention(path)} />
       {:else}
         <p class="muted">{t('coach.outside')}</p>
         {#if coach.engineBusy}
