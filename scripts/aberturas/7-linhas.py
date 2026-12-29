@@ -92,11 +92,11 @@ for name in names:
             if loss > (LEARNER_LIMIT if mine else OPPONENT_LIMIT):
                 best = min((e for e in evals.values() if e["rank"] is not None), key=lambda e: e["rank"])
                 found.append({"batch": name, "line": comment["line"], "sequence": text, "move": board.san(move),
-                              "by": "learner" if mine else "opponent", "loss": round(loss, 1),
+                              "by": "learner" if mine else "opponent", "said": next((t for t in re.split(r"(?<=[.!?:]) ", " ".join(str(v) for v in comment["pt"].values())) if f"[{board.san(move)}]" in t), ""), "loss": round(loss, 1),
                               "white_eval_after": evals[move.uci()]["cp"] / 100,
                               "best": board.variation_san([chess.Move.from_uci(u) for u in best["pv"][:6]])})
 if engine.process:
     engine.process.quit()
 for f in found:
-    print(f"{f['batch']} | {f['line']} | sequence: {f['sequence']} | {f['by']} plays {f['move']}, loses {f['loss']} (White eval after: {f['white_eval_after']:+.1f}) | Stockfish: {f['best']}")
+    print(f"{f['batch']} | {f['line']} | sequence: {f['sequence']} | {f['by']} plays {f['move']}, loses {f['loss']} (White eval after: {f['white_eval_after']:+.1f}) | Stockfish: {f['best']} | {f['said']}")
 print(f"{len(names)} lotes, {count} lances avaliados; para revisar: {sum(f['by'] == 'learner' for f in found)} do aluno, {sum(f['by'] == 'opponent' for f in found)} do adversário")
