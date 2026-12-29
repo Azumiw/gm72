@@ -56,6 +56,23 @@ def moves_of(comment):
             board.push(move)
 
 
+def confirm(engine, board, move, evals):
+    """A busca rápida às vezes erra por pouco: olha melhor a posição depois do lance."""
+    after = board.copy(stack=False)
+    after.push(move)
+    if after.is_game_over():
+        return tree.judge(evals, board.turn)[move.uci()]
+    quick, tree.NODES = tree.NODES, 2_000_000
+    try:
+        replies = engine.evaluate(after)
+    finally:
+        tree.NODES = quick
+    sign = 1 if board.turn == chess.WHITE else -1
+    best_reply = next(e for e in replies.values() if e["rank"] == 0)
+    best = max(tree.win_percent(sign * e["cp"]) for e in evals.values())
+    return max(0, best - tree.win_percent(sign * best_reply["cp"]))
+
+
 engine, found, count = LineEngine(), [], 0
 folder = tree.DATA / "textos/lotes"
 names = sys.argv[1:] or sorted(f.stem for f in folder.glob("*.json"))
@@ -70,6 +87,8 @@ for name in names:
             evals = engine.evaluate(board, [move.uci()])
             loss = tree.judge(evals, board.turn)[move.uci()]
             mine = board.turn == learner
+            if (LEARNER_LIMIT if mine else OPPONENT_LIMIT) < loss < 20:
+                loss = confirm(engine, board, move, evals)
             if loss > (LEARNER_LIMIT if mine else OPPONENT_LIMIT):
                 best = min((e for e in evals.values() if e["rank"] is not None), key=lambda e: e["rank"])
                 found.append({"batch": name, "line": comment["line"], "sequence": text, "move": board.san(move),
