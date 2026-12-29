@@ -3,8 +3,9 @@
 Uso: python scripts/aberturas/7-linhas.py [lote ...]     (sem nomes: todos os escritos)
 
 O verificador garante que os lances são legais; este programa vê se são bons.
-Só conta o que o leitor vê: os lances entre colchetes. As outras sequências são
-provas dos fatos e não aparecem no app.
+Conta o que o leitor vê: os lances entre colchetes e os lances do aluno ditos por
+extenso ("o bispo pode ir a f4"), reconhecidos pela casa de destino. As outras
+sequências são provas dos fatos e não aparecem no app.
 Um lance ruim pode estar certo no texto ("não capture"), por isso o resultado é
 uma lista para revisar, e não um erro.
 """
@@ -79,24 +80,27 @@ names = sys.argv[1:] or sorted(f.stem for f in folder.glob("*.json"))
 for name in names:
     learner = chess.BLACK if name.startswith("pretas") else chess.WHITE
     for comment in json.loads((folder / f"{name}.json").read_text(encoding="utf8")):
-        cited = set(re.findall(r"\[([^\]]+)\]", " ".join(str(v) for v in comment["pt"].values())))
+        prose = " ".join(str(v) for v in comment["pt"].values())
+        cited = set(re.findall(r"\[([^\]]+)\]", prose))
         for text, board, move in moves_of(comment):
-            if board.san(move) not in cited:
+            mine = board.turn == learner
+            square = chess.square_name(move.to_square)
+            bracketed = board.san(move) in cited
+            if not bracketed and not (mine and re.search(rf"\b{square}\b", re.sub(r"\[[^\]]+\]", "", prose))):
                 continue
             count += 1
             evals = engine.evaluate(board, [move.uci()])
             loss = tree.judge(evals, board.turn)[move.uci()]
-            mine = board.turn == learner
             if (LEARNER_LIMIT if mine else OPPONENT_LIMIT) < loss < 20:
                 loss = confirm(engine, board, move, evals)
             if loss > (LEARNER_LIMIT if mine else OPPONENT_LIMIT):
                 best = min((e for e in evals.values() if e["rank"] is not None), key=lambda e: e["rank"])
                 found.append({"batch": name, "line": comment["line"], "sequence": text, "move": board.san(move),
-                              "by": "learner" if mine else "opponent", "said": next((t for t in re.split(r"(?<=[.!?:]) ", " ".join(str(v) for v in comment["pt"].values())) if f"[{board.san(move)}]" in t), ""), "loss": round(loss, 1),
+                              "by": "learner" if mine else "opponent", "said": next((t for t in re.split(r"(?<=[.!?:]) ", " ".join(str(v) for v in comment["pt"].values())) if (f"[{board.san(move)}]" if bracketed else square) in t), ""), "loss": round(loss, 1),
                               "white_eval_after": evals[move.uci()]["cp"] / 100,
                               "best": board.variation_san([chess.Move.from_uci(u) for u in best["pv"][:6]])})
 if engine.process:
     engine.process.quit()
 for f in found:
-    print(f"{f['batch']} | {f['line']} | sequence: {f['sequence']} | {f['by']} plays {f['move']}, loses {f['loss']} (White eval after: {f['white_eval_after']:+.1f}) | Stockfish: {f['best']} | {f['said']}")
+    print(f"{f['batch']} | {f['line']} | sequence: {f['sequence']} | {f['by']}{'' if f"[{f['move']}]" in f['said'] else ' (in words)'} plays {f['move']}, loses {f['loss']} (White eval after: {f['white_eval_after']:+.1f}) | Stockfish: {f['best']} | {f['said']}")
 print(f"{len(names)} lotes, {count} lances avaliados; para revisar: {sum(f['by'] == 'learner' for f in found)} do aluno, {sum(f['by'] == 'opponent' for f in found)} do adversário")
