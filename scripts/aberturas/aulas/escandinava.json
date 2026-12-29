@@ -1,0 +1,476 @@
+{
+  "id": "scandinavian",
+  "name": ["Defesa Escandinava", "Scandinavian Defense"],
+  "start": "e4 d5",
+  "sides": {
+    "black": [
+      {
+        "id": "main",
+        "name": ["Linha principal: a dama em a5", "Main line: the queen on a5"],
+        "line": "exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Bd2 e6 O-O Nbd7",
+        "intro": [
+          ["As brancas começaram com o peão no centro, e você respondeu desafiando esse peão na hora. Essa é a Defesa Escandinava.", "White started with a pawn in the center, and you challenged that pawn right away. This is the Scandinavian Defense."],
+          ["As pretas querem abrir o centro cedo e tirar as peças por caminhos fáceis, quase sempre na mesma ordem.", "Black wants to open the center early and bring the pieces out along easy paths, almost always in the same order."],
+          ["As brancas querem atacar a sua dama enquanto tiram as peças, para sair na frente.", "White wants to attack your queen while bringing pieces out, to get ahead."]
+        ],
+        "asks": {
+          "Qa5": ["O cavalo branco está atacando a sua dama. Para onde você iria?", "The white knight is attacking your queen. Where would you go?"],
+          "Bf5": ["Você quer tirar o bispo de c8 e também jogar com o peão de e7. O que vem primeiro?", "You want to bring out the bishop on c8 and also move the pawn on e7. What comes first?"]
+        },
+        "detours": [
+          {
+            "line": "exd5 Qxd5 Nc3 | Qe6+ Be2",
+            "notes": {"Be2": ["O bispo entra na frente do rei, e o xeque acabou. As brancas ganharam um lance de desenvolvimento, e a sua dama ficou no caminho do bispo de c8 e do peão de e7. O xeque não perde o jogo, mas ajuda o outro lado.", "The bishop steps in front of the king, and the check is over. White gained a developing move, and your queen now stands in the way of the bishop on c8 and the pawn on e7. The check does not lose the game, but it helps the other side."]}
+          },
+          {
+            "line": "exd5 Qxd5 Nc3 | Qc6 Bb5 Qxb5 Nxb5",
+            "notes": {
+              "Qxb5": ["A dama captura o bispo. É o melhor que as pretas têm, mas ela não vai sobreviver.", "The queen takes the bishop. It is the best Black has, but she will not survive."],
+              "Nxb5": ["O cavalo captura a dama. Resultado: você perdeu 9 pontos e ganhou 3. É por isso que a dama não pode ir para c6.", "The knight takes the queen. Result: you lost 9 points and won 3. That is why the queen cannot go to c6."]
+            }
+          }
+        ],
+        "ideas": [
+          ["Depois que a dama chega a a5, deixe-a em paz e traga as outras peças.", "Once the queen reaches a5, leave her alone and bring out the other pieces."],
+          ["O peão em c6 abre a volta da dama para casa.", "The pawn on c6 opens the queen's way home."],
+          ["O bispo de c8 sai antes do peão de e7 andar.", "The bishop on c8 comes out before the pawn on e7 moves."]
+        ],
+        "setup": ["Dama em a5, cavalos em f6 e d7, bispo em f5, peões em c6 e e6. Só falta tirar o bispo de f8.", "Queen on a5, knights on f6 and d7, bishop on f5, pawns on c6 and e6. Only the bishop on f8 still has to come out."],
+        "plan": ["Tire o bispo de f8 e faça o roque. Se incomodarem a sua dama, ela volta para c7. Depois disso, procure o momento de desafiar o peão de d4 com o avanço do peão de c6 ou de e6.", "Bring out the bishop on f8 and castle. If they bother your queen, she goes back to c7. After that, look for the moment to challenge the pawn on d4 by pushing the c6 or e6 pawn."]
+      },
+      {
+        "id": "quiet",
+        "name": ["Brancas jogam com calma", "White plays quietly"],
+        "line": "exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 Be2 Bf5 O-O e6 d3 c6 Bd2 Qc7",
+        "intro": [
+          ["Aqui as brancas não ocupam o centro com o peão em d4. Elas tiram as peças, fazem o roque e esperam.", "Here White does not take the center with a pawn on d4. White brings pieces out, castles and waits."],
+          ["Você usa a mesma montagem da linha principal. A novidade é a hora certa de recuar a dama.", "You use the same setup as in the main line. What is new is the right moment to step back with the queen."]
+        ],
+        "asks": {
+          "Bf5": ["As brancas jogaram um lance calmo. Qual peça sua deve sair antes que um peão feche o caminho dela?", "White played a quiet move. Which of your pieces should come out before a pawn closes its way?"],
+          "Qc7": ["O bispo de d2 está atrás do cavalo de c3, na linha da sua dama. O que você faz antes que o cavalo saia?", "The bishop on d2 stands behind the knight on c3, in line with your queen. What do you do before the knight moves away?"]
+        },
+        "detours": [
+          {
+            "line": "exd5 Qxd5 Nc3 Qa5 Nf3 | e5 Bc4",
+            "notes": {"Bc4": ["O bispo já mira f7, um peão que só o seu rei defende, e as brancas podem rocar no próximo lance. Você só tem a dama em jogo. Por isso os cavalos e os bispos vêm antes desse peão.", "The bishop already aims at f7, a pawn only your king guards, and White can castle next move. You only have the queen in play. That is why knights and bishops come before this pawn."]}
+          }
+        ],
+        "ideas": [
+          ["A mesma ordem funciona: cavalo em f6, bispo em f5, peão em e6 e peão em c6.", "The same order works: knight to f6, bishop to f5, pawn to e6 and pawn to c6."],
+          ["Bispo branco em d2 é o sinal para olhar a sua dama.", "A white bishop on d2 is the signal to look at your queen."],
+          ["Recuar a dama na hora certa não é perder tempo, é evitar um problema.", "Stepping back with the queen at the right time is not wasting a move, it avoids a problem."]
+        ],
+        "setup": ["Dama em c7, cavalo em f6, bispo em f5, peões em c6 e e6. Faltam o cavalo de b8 e o bispo de f8.", "Queen on c7, knight on f6, bishop on f5, pawns on c6 and e6. The knight on b8 and the bishop on f8 are next."],
+        "plan": ["Leve o bispo de f8 para d6, onde ele e a dama olham juntos para o peão de h2. Depois traga o cavalo para d7 e faça o roque.", "Bring the bishop from f8 to d6, where it looks at the pawn on h2 together with the queen. Then bring the knight to d7 and castle."]
+      },
+      {
+        "id": "bishop-c4",
+        "name": ["Bispo em c4 logo cedo", "An early bishop on c4"],
+        "line": "exd5 Qxd5 Nc3 Qa5 Bc4 Nf6 Nf3 Bf5 d3 c6 Bd2 Qc7 O-O e6",
+        "intro": [
+          ["As brancas põem o bispo em c4 e miram o peão de f7, que só o seu rei defende.", "White puts the bishop on c4 and aims at the pawn on f7, which only your king guards."],
+          ["Você não precisa se assustar. Dois lances naturais resolvem: o cavalo em f6 e, mais tarde, o peão em e6.", "There is no need to worry. Two natural moves solve it: the knight on f6 and, later, the pawn on e6."]
+        ],
+        "asks": {
+          "Nf6": ["O bispo mira f7, e a dama branca gostaria de ir a h5 para ajudar. Qual lance traz uma peça e impede isso?", "The bishop aims at f7, and the white queen would like to join in from h5. Which move brings out a piece and stops that?"],
+          "e6": ["O seu bispo já saiu. Como você fecha a diagonal do bispo de c4 até f7?", "Your bishop is already out. How do you close the diagonal from the bishop on c4 to f7?"]
+        },
+        "detours": [
+          {
+            "line": "exd5 Qxd5 Nc3 Qa5 Bc4 | e5 Qh5",
+            "notes": {"Qh5": ["A dama e o bispo atacam f7 juntos, e só o seu rei defende esse peão. A ameaça é capturar ali com xeque. Você ainda se defende, mas passa a correr atrás das brancas.", "Queen and bishop attack f7 together, and only your king guards that pawn. The threat is to capture there with check. You can still defend, but now you are the one reacting to White."]}
+          }
+        ],
+        "ideas": [
+          ["O cavalo em f6 vigia h5 e não deixa a dama branca entrar no ataque.", "The knight on f6 watches h5 and keeps the white queen out of the attack."],
+          ["O peão em e6 fecha a diagonal até f7, mas só depois que o bispo de c8 saiu.", "The pawn on e6 closes the diagonal to f7, but only after the bishop on c8 is out."],
+          ["Conte quantas peças brancas miram f7. Com duas, resolva na hora.", "Count how many white pieces aim at f7. With two, deal with it right away."]
+        ],
+        "setup": ["Dama em c7, cavalo em f6, bispo em f5, peões em c6 e e6. É a mesma montagem do capítulo anterior.", "Queen on c7, knight on f6, bishop on f5, pawns on c6 and e6. It is the same setup as in the previous chapter."],
+        "plan": ["Tire o bispo de f8, traga o cavalo de b8 para d7 e faça o roque. Se um cavalo branco for a h4 atacar o seu bispo, recue o bispo para g6.", "Bring out the bishop on f8, put the knight from b8 on d7 and castle. If a white knight goes to h4 to attack your bishop, step back to g6."]
+      },
+      {
+        "id": "pawn-gift",
+        "name": ["O peão oferecido em b4", "The pawn offered on b4"],
+        "line": "exd5 Qxd5 Nc3 Qa5 b4 Qxb4 Nb5 Qa5 Bc4 Nf6 Nf3 a6 Nbd4 c5",
+        "intro": [
+          ["As brancas oferecem um peão para atacar a sua dama e trazer as peças depressa.", "White offers a pawn to attack your queen and bring pieces out fast."],
+          ["Você pode aceitar. Só precisa conhecer uma armadilha em que a maioria dos iniciantes cai.", "You can accept it. You only need to know one trap that most beginners fall into."]
+        ],
+        "asks": {
+          "Qxb4": ["Um peão ataca a sua dama. O que você faz com ele?", "A pawn attacks your queen. What do you do about it?"],
+          "Nf6": ["O cavalo de b5 incomoda, e o bispo mira f7. Antes de expulsar o cavalo, qual peça você traz?", "The knight on b5 is annoying, and the bishop aims at f7. Before chasing the knight, which piece do you bring out?"]
+        },
+        "detours": [
+          {
+            "line": "exd5 Qxd5 Nc3 Qa5 b4 Qxb4 Nb5 Qa5 Bc4 | c6 Bxf7+ Kxf7 Qh5+ g6 Nd6+ exd6 Qxa5",
+            "notes": {
+              "Bxf7+": ["O bispo se entrega em f7 e dá xeque. Se o seu rei não capturar, você só perdeu um peão e o roque. Vamos ver o que acontece se ele capturar.", "The bishop gives itself up on f7 with check. If your king does not take, you only lost a pawn and the right to castle. Let's see what happens if he takes."],
+              "Kxf7": ["O rei captura o bispo e sai para o meio do tabuleiro. Parece bom, porque você ganhou 3 pontos.", "The king takes the bishop and steps out into the open. It looks good, because you won 3 points."],
+              "Qh5+": ["A dama dá xeque. Repare na fileira 5: a sua dama está em a5, a dama branca em h5, e o cavalo de b5 está entre as duas.", "The queen gives check. Look at the fifth rank: your queen is on a5, the white queen on h5, and the knight on b5 stands between them."],
+              "g6": ["Você tapa o xeque com o peão e ataca a dama branca. Parece que tudo se resolveu.", "You block the check with the pawn and attack the white queen. It looks as if everything is fine."],
+              "Nd6+": ["O cavalo sai da frente dando xeque. Agora a dama branca enxerga a sua, e você precisa cuidar do rei primeiro.", "The knight steps aside with check. Now the white queen sees yours, and you have to take care of your king first."],
+              "exd6": ["Você captura o cavalo. Era preciso responder ao xeque, e a sua dama ficou para trás.", "You take the knight. You had to answer the check, and your queen was left behind."],
+              "Qxa5": ["A dama branca captura a sua. Você ganhou um bispo e um cavalo, 6 pontos, e perdeu a dama, 9. É por isso que o seu cavalo vai para f6 primeiro: dali ele controla h5.", "The white queen takes yours. You won a bishop and a knight, 6 points, and lost the queen, 9. That is why your knight goes to f6 first: from there it controls h5."]
+            }
+          }
+        ],
+        "ideas": [
+          ["Aceite o peão: ele estava sem defesa.", "Take the pawn: nothing was defending it."],
+          ["A dama em a5 guarda o peão de c7, o alvo do cavalo de b5.", "The queen on a5 guards the pawn on c7, the target of the knight on b5."],
+          ["Primeiro o cavalo em f6, depois o peão em a6. Trocar essa ordem custa a dama.", "First the knight to f6, then the pawn to a6. Swapping that order costs you the queen."]
+        ],
+        "setup": ["Dama em a5, cavalo em f6, peões em a6 e c5, e um peão a mais. Faltam o cavalo de b8 e os dois bispos.", "Queen on a5, knight on f6, pawns on a6 and c5, and one extra pawn. The knight on b8 and both bishops still have to come out."],
+        "plan": ["Você está na frente no material, então não tenha pressa. Traga as peças que faltam, faça o roque e aceite trocas iguais: com menos peças, o peão a mais pesa mais.", "You are ahead in material, so there is no hurry. Bring out the remaining pieces, castle and accept even trades: with fewer pieces, the extra pawn matters more."]
+      },
+      {
+        "id": "knight-f3",
+        "name": ["Cavalo em f3 no terceiro lance", "Knight to f3 on move three"],
+        "line": "exd5 Qxd5 Nf3 Bg4 Be2 Nf6 O-O e6 Nc3 Qa5 d4 c6 Bd2 Nbd7",
+        "intro": [
+          ["As brancas trazem o outro cavalo e não atacam a sua dama. Ela pode ficar no centro por mais um tempo.", "White brings out the other knight and does not attack your queen. She can stay in the center a little longer."],
+          ["Você aproveita para tirar o bispo de c8 com um ataque ao cavalo.", "You use that to bring out the bishop on c8 with an attack on the knight."]
+        ],
+        "asks": {
+          "Bg4": ["Ninguém está atacando a sua dama. Qual peça pode sair e incomodar o cavalo de f3?", "Nobody is attacking your queen. Which piece can come out and bother the knight on f3?"],
+          "Qa5": ["Agora sim, o outro cavalo atacou a sua dama. Para onde ela vai?", "Now the other knight does attack your queen. Where does she go?"]
+        },
+        "detours": [
+          {
+            "line": "exd5 Qxd5 Nf3 | Qe6+ Be2",
+            "notes": {"Be2": ["O bispo fecha a coluna, e as brancas já podem fazer o roque. A sua dama ficou na frente do peão de e7 e do bispo de c8. Você deu um xeque, mas quem ganhou tempo foi o outro lado.", "The bishop closes the file, and White is ready to castle. Your queen now stands in front of the pawn on e7 and the bishop on c8. You gave a check, but the other side gained the time."]}
+          }
+        ],
+        "ideas": [
+          ["Se ninguém ataca a dama, ela não precisa sair.", "If nobody attacks the queen, she does not need to move."],
+          ["O bispo em g4 ataca o cavalo que está na frente da dama branca.", "The bishop on g4 attacks the knight that stands in front of the white queen."],
+          ["Quando o cavalo chegar a c3, a dama vai para a5, como na linha principal.", "When the knight reaches c3, the queen goes to a5, as in the main line."]
+        ],
+        "setup": ["Dama em a5, cavalos em f6 e d7, bispo em g4, peões em c6 e e6. Falta o bispo de f8.", "Queen on a5, knights on f6 and d7, bishop on g4, pawns on c6 and e6. The bishop on f8 is next."],
+        "plan": ["Tire o bispo de f8 e faça o roque. Fique atento ao cavalo de c3: quando ele sair, o bispo de d2 ataca a sua dama.", "Bring out the bishop on f8 and castle. Keep an eye on the knight on c3: when it leaves, the bishop on d2 attacks your queen."]
+      },
+      {
+        "id": "pawn-d4",
+        "name": ["Peão em d4 no terceiro lance", "Pawn to d4 on move three"],
+        "line": "exd5 Qxd5 d4 Nc6 Nf3 Bg4 Be2 O-O-O c3 e5 Be3 Nge7",
+        "intro": [
+          ["As brancas ocupam o centro antes de atacar a sua dama. Isso dá um alvo a você: o peão de d4.", "White takes the center before attacking your queen. That gives you a target: the pawn on d4."],
+          ["Neste capítulo, quase todo lance seu aumenta a pressão nesse peão.", "In this chapter almost every move of yours adds pressure on that pawn."]
+        ],
+        "asks": {
+          "Nc6": ["A sua dama já ataca d4. Qual peça pode entrar em jogo e atacar o mesmo peão?", "Your queen already attacks d4. Which piece can come out and attack the same pawn?"],
+          "O-O-O": ["Um só lance pode guardar o seu rei e pôr uma torre na coluna de d4. Qual é?", "One single move can tuck away your king and put a rook on the d-file. Which one?"]
+        },
+        "detours": [{"line": "exd5 Qxd5 d4 Nc6 | Nc3 Qxd4 Qxd4 Nxd4 Bd3"}],
+        "ideas": [
+          ["Escolha um alvo e some peças contra ele: dama, cavalo e torre miram d4.", "Pick a target and add pieces against it: queen, knight and rook aim at d4."],
+          ["O bispo em g4 ataca o cavalo que defende esse peão.", "The bishop on g4 attacks the knight that defends that pawn."],
+          ["O roque grande guarda o rei e já ativa a torre.", "Castling long tucks the king away and activates the rook at once."]
+        ],
+        "setup": ["Rei em c8, torre em d8, dama em d5, cavalos em c6 e e7, bispo em g4 e peão em e5. Falta o bispo de f8.", "King on c8, rook on d8, queen on d5, knights on c6 and e7, bishop on g4 and pawn on e5. The bishop on f8 is next."],
+        "plan": ["Continue pressionando d4. O cavalo de e7 pode ir a f5 para atacar o bispo de e3. Se um peão branco atacar a sua dama em c4, saia para a5 com xeque.", "Keep pressing d4. The knight on e7 can go to f5 to attack the bishop on e3. If a white pawn attacks your queen from c4, move her to a5 with check."]
+      },
+      {
+        "id": "push-e5",
+        "name": ["Brancas avançam para e5", "White pushes to e5"],
+        "line": "e5 Bf5 d4 e6 Bd3 Bxd3 Qxd3 c5 c3 Nc6 Nf3 Nge7 O-O Ng6",
+        "intro": [
+          ["Em vez de capturar, as brancas passam pelo seu peão. O jogo fica mais fechado e mais lento.", "Instead of capturing, White walks past your pawn. The game becomes more closed and slower."],
+          ["O peão de e5 parece forte, mas depende do peão de d4. É ali que você vai bater.", "The pawn on e5 looks strong, but it depends on the pawn on d4. That is where you strike."]
+        ],
+        "asks": {
+          "Bf5": ["Você quer apoiar d5 com o peão em e6. O que precisa sair antes disso?", "You want to support d5 with a pawn on e6. What has to come out before that?"],
+          "c5": ["O peão de d4 segura o de e5. Como você ataca essa base?", "The pawn on d4 holds up the one on e5. How do you attack that base?"]
+        },
+        "detours": [],
+        "ideas": [
+          ["O bispo de c8 sai antes do peão em e6, aqui também.", "The bishop on c8 comes out before the pawn goes to e6, here too."],
+          ["Ataque a base da corrente de peões, que é d4, e não a ponta.", "Attack the base of the pawn chain, which is d4, and not its tip."],
+          ["O peão branco em e5 tira f6 do seu cavalo, então ele sai por e7.", "The white pawn on e5 takes f6 away from your knight, so it comes out through e7."]
+        ],
+        "setup": ["Cavalos em c6 e g6, peões em c5, d5 e e6. Faltam o bispo de f8 e o roque.", "Knights on c6 and g6, pawns on c5, d5 and e6. The bishop on f8 and castling are next."],
+        "plan": ["Tire o bispo de f8 e faça o roque. A dama pode ir a b6 para olhar b2 e d4 ao mesmo tempo. Não capture em e5 enquanto o peão estiver bem defendido.", "Bring out the bishop on f8 and castle. The queen can go to b6 to look at b2 and d4 at once. Do not take on e5 while that pawn is well defended."]
+      },
+      {
+        "id": "knight-c3",
+        "name": ["Cavalo em c3 no segundo lance", "Knight to c3 on move two"],
+        "line": "Nc3 d4 Nce2 e5 d3 c5 f4 Nc6 Nf3 Bd6",
+        "intro": [
+          ["As brancas defendem o peão de e4 com o cavalo. Só que esse cavalo pode ser atacado por um peão.", "White defends the pawn on e4 with the knight. But a pawn can attack that knight."],
+          ["Você avança e ganha espaço no centro. Depois, a tarefa é sustentar o que conquistou.", "You push forward and gain space in the center. After that, the job is to hold what you gained."]
+        ],
+        "asks": {
+          "d4": ["O cavalo de c3 está ao alcance de um peão seu. Como você ganha tempo?", "The knight on c3 is within reach of one of your pawns. How do you gain time?"],
+          "Bd6": ["O peão de f4 e o cavalo de f3 atacam e5. Você tem só um defensor. Qual peça ajuda?", "The pawn on f4 and the knight on f3 attack e5. You have only one defender. Which piece helps?"]
+        },
+        "detours": [],
+        "ideas": [
+          ["Peão que ataca cavalo ganha tempo.", "A pawn that attacks a knight gains time."],
+          ["Peões lado a lado se ajudam: c5 apoia d4, e e5 também.", "Pawns side by side help each other: c5 supports d4, and so does e5."],
+          ["Conte atacantes e defensores de e5 a cada lance.", "Count attackers and defenders of e5 on every move."]
+        ],
+        "setup": ["Peões em c5, d4 e e5, cavalo em c6 e bispo em d6. Faltam o cavalo de g8, o bispo de c8 e o roque.", "Pawns on c5, d4 and e5, knight on c6 and bishop on d6. The knight on g8, the bishop on c8 and castling are next."],
+        "plan": ["Você tem mais espaço, e as peças brancas estão apertadas. Traga o cavalo de g8, faça o roque e mantenha e5 bem defendido.", "You have more space, and the white pieces are cramped. Bring out the knight on g8, castle and keep e5 well defended."]
+      },
+      {
+        "id": "gambit",
+        "name": ["Brancas deixam o peão de e4", "White leaves the pawn on e4"],
+        "line": "Nf3 dxe4 Ng5 Bf5 Nc3 Nf6 Bc4 e6 f3 exf3 Qxf3 Nc6",
+        "intro": [
+          ["As brancas trazem o cavalo e deixam o peão de e4 sem defesa. Você pode capturar.", "White brings out the knight and leaves the pawn on e4 undefended. You can take it."],
+          ["Em troca do peão, elas vão mirar f7. O segredo é fechar essa diagonal a tempo.", "In return for the pawn, White aims at f7. The key is to close that diagonal in time."]
+        ],
+        "asks": {
+          "dxe4": ["O peão de e4 ficou sem defesa. O que você faz?", "The pawn on e4 was left undefended. What do you do?"],
+          "e6": ["O bispo de c4 e o cavalo de g5 atacam f7 juntos. Qual lance de peão resolve?", "The bishop on c4 and the knight on g5 attack f7 together. Which pawn move solves it?"]
+        },
+        "detours": [{"line": "Nf3 dxe4 Ng5 Bf5 | Qe2 Nc6 Nc3 Nd4"}],
+        "ideas": [
+          ["Peão sem defesa no centro: confira se dá para capturar e capture.", "An undefended pawn in the center: check that it is safe, then take it."],
+          ["Defenda o peão ganho com lances que também trazem peças.", "Defend the pawn you won with moves that also bring out pieces."],
+          ["Bispo em c4 e cavalo em g5 juntos: feche com o peão em e6.", "Bishop on c4 and knight on g5 together: close the way with the pawn on e6."]
+        ],
+        "setup": ["Cavalos em c6 e f6, bispo em f5, peão em e6 e um peão a mais. Faltam o bispo de f8 e o roque.", "Knights on c6 and f6, bishop on f5, pawn on e6 and one extra pawn. The bishop on f8 and castling are next."],
+        "plan": ["Se as brancas jogarem devagar, salte com o cavalo para d4 e ataque a dama e o peão de c2. Depois guarde o rei e troque peças quando puder.", "If White plays slowly, jump with the knight to d4 and attack the queen and the pawn on c2. Then tuck away your king and trade pieces when you can."]
+      },
+      {
+        "id": "knight-f6",
+        "name": ["Outro caminho: cavalo em f6 antes da dama", "Another way: knight to f6 before the queen"],
+        "line": "exd5 Nf6 Nc3 Nxd5 Nxd5 Qxd5 Nf3 Bg4 Be2 Nc6 O-O O-O-O d3 e5",
+        "intro": [
+          ["Você não precisa recuperar o peão na hora. Pode trazer o cavalo primeiro e deixar a dama em casa.", "You do not have to win the pawn back at once. You can bring out the knight first and leave the queen at home."],
+          ["É a segunda opção da Escandinava. Aprenda a linha principal antes e volte aqui quando quiser variar.", "It is the second option in the Scandinavian. Learn the main line first and come back here when you want a change."]
+        ],
+        "asks": {
+          "Qxd5": ["As brancas trocaram os cavalos. Como você recupera a peça?", "White traded knights. How do you win the piece back?"],
+          "O-O-O": ["O caminho entre o seu rei e a torre de a8 está livre. O que dá para fazer?", "The way between your king and the rook on a8 is free. What can you do?"]
+        },
+        "detours": [],
+        "ideas": [
+          ["O peão de d5 não foge: você o recupera com o cavalo.", "The pawn on d5 does not run away: you win it back with the knight."],
+          ["Sem o cavalo branco de c3, a dama fica tranquila no centro.", "Without the white knight on c3, the queen is comfortable in the center."],
+          ["Bispo em g4, cavalo em c6 e roque grande: três lances que combinam.", "Bishop on g4, knight on c6 and castling long: three moves that fit together."]
+        ],
+        "setup": ["Rei em c8, torre em d8, dama em d5, cavalo em c6, bispo em g4 e peão em e5. Falta o bispo de f8.", "King on c8, rook on d8, queen on d5, knight on c6, bishop on g4 and pawn on e5. The bishop on f8 is next."],
+        "plan": ["Avance o peão de f7 para f5 quando estiver pronto e ganhe mais espaço. Se o seu bispo for atacado em g4, recue sem trocar à toa.", "Push the pawn from f7 to f5 when you are ready and gain more space. If your bishop on g4 is attacked, step back instead of trading for nothing."]
+      }
+    ],
+    "white": [
+      {
+        "id": "main",
+        "name": ["Linha principal: a dama em a5", "Main line: the queen on a5"],
+        "line": "exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 d4 c6 Bd2 Qc7 Bc4 Bf5 Ne5 e6",
+        "intro": [
+          ["As pretas responderam ao seu peão de e4 com um peão em d5. É a Defesa Escandinava.", "Black answered your pawn on e4 with a pawn on d5. This is the Scandinavian Defense."],
+          ["As pretas querem abrir o centro cedo e montar uma posição firme.", "Black wants to open the center early and build a solid position."],
+          ["Você quer atacar a dama delas enquanto tira as peças, para sair na frente.", "You want to attack Black's queen while bringing pieces out, to get ahead."]
+        ],
+        "asks": {
+          "Nc3": ["A dama preta saiu cedo e está no centro. Como você traz uma peça e ataca a dama ao mesmo tempo?", "The black queen came out early and stands in the center. How do you bring out a piece and attack her at the same time?"],
+          "Ne5": ["O bispo de c4 já mira f7. Qual peça pode se juntar a ele?", "The bishop on c4 already aims at f7. Which piece can join it?"]
+        },
+        "detours": [{"line": "exd5 Qxd5 Nc3 Qa5 Nf3 | e5 Bc4"}],
+        "ideas": [
+          ["Ataque a dama com um lance que já traz uma peça.", "Attack the queen with a move that also brings out a piece."],
+          ["O bispo em d2 livra o cavalo de c3 e cria uma surpresa contra a dama.", "The bishop on d2 frees the knight on c3 and sets up a surprise against the queen."],
+          ["Bispo em c4 e cavalo em e5 miram f7 juntos.", "Bishop on c4 and knight on e5 aim at f7 together."]
+        ],
+        "setup": ["Cavalos em c3 e e5, bispos em c4 e d2, peão em d4. Faltam a dama e o roque.", "Knights on c3 and e5, bishops on c4 and d2, pawn on d4. The queen and castling are next."],
+        "plan": ["Avance o peão para g4 e ataque o bispo de f5. Depois leve a dama para e2 e faça o roque grande, porque os peões do lado do rei terão avançado.", "Push the pawn to g4 and attack the bishop on f5. Then bring the queen to e2 and castle long, because the pawns on the king's side will have moved."]
+      },
+      {
+        "id": "queen-home",
+        "name": ["A dama volta para casa", "The queen goes home"],
+        "line": "exd5 Qxd5 Nc3 Qd8 Nf3 Nf6 d4 e6 Bc4 Be7 O-O O-O Re1 a6",
+        "intro": [
+          ["As pretas recuam a dama até d8. Ela fica segura, mas gastou dois lances para nada.", "Black pulls the queen back to d8. She is safe, but she spent two moves for nothing."],
+          ["Você não vai achar um ataque rápido aqui. A sua vantagem é o tempo: use cada lance para trazer uma peça.", "You will not find a quick attack here. Your advantage is time: use every move to bring out a piece."]
+        ],
+        "asks": {
+          "d4": ["Os seus dois cavalos já saíram. Como você ocupa o centro?", "Both your knights are out. How do you take the center?"],
+          "Re1": ["Os dois reis estão guardados. Qual peça sua pode ocupar uma coluna sem peões brancos?", "Both kings are tucked away. Which of your pieces can take a file with no white pawns?"]
+        },
+        "detours": [],
+        "ideas": [
+          ["Tempo é uma vantagem de verdade: você tem mais peças em jogo.", "Time is a real advantage: you have more pieces in play."],
+          ["Cavalos, peão em d4, bispo, roque e torre. Essa ordem serve para muitas aberturas.", "Knights, pawn to d4, bishop, castle and rook. That order works in many openings."],
+          ["Com o peão preto em e6, o ataque a f7 fica fechado. Jogue no centro.", "With the black pawn on e6, the attack on f7 is closed. Play in the center."]
+        ],
+        "setup": ["Cavalos em c3 e f3, bispo em c4, peão em d4, rei em g1 e torre em e1. Falta o bispo de c1.", "Knights on c3 and f3, bishop on c4, pawn on d4, king on g1 and rook on e1. The bishop on c1 is next."],
+        "plan": ["As pretas querem atacar o seu bispo com o peão em b5. Você pode segurar isso com o peão em a4 ou abrir o centro com o peão em d5. Depois ponha o bispo de c1 em jogo.", "Black wants to attack your bishop with a pawn on b5. You can stop that with a pawn on a4 or open the center with the pawn to d5. Then bring the bishop on c1 into play."]
+      },
+      {
+        "id": "check-e6",
+        "name": ["O xeque da dama em e6", "The queen check on e6"],
+        "line": "exd5 Qxd5 Nc3 Qe6+ Be2 Qg6 Nf3 Qxg2 Rg1 Qh3 d4 Nf6 Rg3 Qh5",
+        "intro": [
+          ["Muitos iniciantes dão este xeque. Ele não ameaça nada de sério e atrapalha as peças pretas.", "Many beginners give this check. It threatens nothing serious and gets in the way of Black's own pieces."],
+          ["Depois a dama costuma ir atrás do peão de g2. Você entrega o peão e ganha muito tempo.", "Then the queen often goes after the pawn on g2. You give up the pawn and gain a lot of time."]
+        ],
+        "asks": {
+          "Be2": ["O seu rei está em xeque. Qual lance tapa o xeque e ainda traz uma peça?", "Your king is in check. Which move blocks it and also brings out a piece?"],
+          "Rg1": ["A dama capturou em g2 e ataca a sua torre. Como você salva a torre e ataca a dama?", "The queen took on g2 and attacks your rook. How do you save the rook and attack the queen?"]
+        },
+        "detours": [
+          {"line": "exd5 Qxd5 Nc3 Qe6+ Be2 | Nc6 d4 Qg6 Nb5 Kd8"},
+          {
+            "line": "exd5 Qxd5 Nc3 Qe6+ Be2 Qg6 Nf3 Qxg2 Rg1 Qh3 | Ng5 Qxh2",
+            "notes": {"Qxh2": ["O cavalo era quem cuidava de h2. A dama captura mais um peão e já ataca a sua torre de g1. Antes de mover uma peça para atacar, veja o que ela estava defendendo.", "The knight was the one guarding h2. The queen takes another pawn and already attacks your rook on g1. Before you move a piece to attack, look at what it was defending."]}
+          }
+        ],
+        "ideas": [
+          ["Um xeque só é bom quando traz algum ganho. Este não traz.", "A check is only good when it gains something. This one does not."],
+          ["O bispo em e2 responde ao xeque e prepara o roque.", "The bishop on e2 answers the check and prepares castling."],
+          ["Um peão a menos vale a pena quando a dama inimiga gasta seis lances fugindo.", "Being a pawn down is worth it when the enemy queen spends six moves running."]
+        ],
+        "setup": ["Cavalos em c3 e f3, bispo em e2, torre em g3 e peão em d4. Você tem um peão a menos e mais peças em jogo.", "Knights on c3 and f3, bishop on e2, rook on g3 and pawn on d4. You are a pawn down with more pieces in play."],
+        "plan": ["Avance o peão para d5 e dificulte a saída das peças pretas. Depois leve o bispo de c1 a g5 e continue trazendo peças com ameaças.", "Push the pawn to d5 and make it harder for the black pieces to come out. Then bring the bishop from c1 to g5 and keep adding pieces with threats."]
+      },
+      {
+        "id": "check-e5",
+        "name": ["O xeque da dama em e5", "The queen check on e5"],
+        "line": "exd5 Qxd5 Nc3 Qe5+ Be2 Bg4 d4 Bxe2 Ngxe2 Qa5 O-O c6 Re1 Nf6",
+        "intro": [
+          ["Outro xeque muito comum entre iniciantes. A dama fica no meio do tabuleiro, fácil de atacar.", "Another very common check among beginners. The queen ends up in the middle of the board, easy to attack."],
+          ["Você tapa o xeque com o bispo e depois ataca a dama com um peão.", "You block the check with the bishop and then attack the queen with a pawn."]
+        ],
+        "asks": {
+          "Be2": ["A dama deu xeque pela coluna aberta. Qual peça você põe na frente do rei?", "The queen gave check along the open file. Which piece do you put in front of the king?"],
+          "d4": ["O bispo preto ataca o seu, mas a dama preta está exposta em e5. Como você ataca a dama?", "The black bishop attacks yours, but the black queen is exposed on e5. How do you attack her?"]
+        },
+        "detours": [
+          {
+            "line": "exd5 Qxd5 Nc3 Qe5+ Be2 Bg4 | Nf3 Bxf3 gxf3",
+            "notes": {
+              "Bxf3": ["O bispo captura o cavalo. O seu bispo de e2 não pode retomar, porque está cravado: atrás dele está o seu rei, na linha da dama.", "The bishop takes the knight. Your bishop on e2 cannot take back, because it is pinned: your king is behind it, in line with the queen."],
+              "gxf3": ["Só resta capturar com o peão. O material fica igual, mas os seus peões do lado do rei ficaram separados, e o rei perdeu o seu abrigo ali.", "All you can do is take with the pawn. Material is even, but your king-side pawns are split, and the king lost his shelter there."]
+            }
+          },
+          {"line": "exd5 Qxd5 Nc3 Qe5+ Be2 Bg4 d4 | Qe6 f3 Bf5 g4 Bg6"}
+        ],
+        "ideas": [
+          ["Dama no meio do tabuleiro é alvo: ataque-a com um peão.", "A queen in the middle of the board is a target: attack her with a pawn."],
+          ["Peça cravada não defende de verdade. O bispo de e2 não podia retomar em f3.", "A pinned piece does not really defend. The bishop on e2 could not take back on f3."],
+          ["O roque tira o seu rei das linhas da dama e solta o cavalo de c3.", "Castling takes your king off the queen's lines and frees the knight on c3."]
+        ],
+        "setup": ["Cavalos em c3 e e2, peão em d4, rei em g1 e torre em e1. Falta o bispo de c1.", "Knights on c3 and e2, pawn on d4, king on g1 and rook on e1. The bishop on c1 is next."],
+        "plan": ["Leve o cavalo de e2 para f4. A torre passa a atacar o peão de e7, com o rei preto logo atrás dele. Depois traga o bispo de c1.", "Move the knight from e2 to f4. The rook then attacks the pawn on e7, with the black king right behind it. Then bring out the bishop on c1."]
+      },
+      {
+        "id": "queen-d6",
+        "name": ["A dama em d6", "The queen on d6"],
+        "line": "exd5 Qxd5 Nc3 Qd6 Nf3 Nf6 d4 a6 g3 Bg4 Bf4 Qe6+ Be3",
+        "intro": [
+          ["De d6 a dama continua ativa e olha para d4 e h2. É uma das melhores escolhas das pretas.", "From d6 the queen stays active and looks at d4 and h2. It is one of Black's best choices."],
+          ["Você quer atacar a dama com o bispo em f4, mas antes precisa defender essa casa.", "You want to attack the queen with a bishop on f4, but first you need to defend that square."]
+        ],
+        "asks": {
+          "g3": ["Se o bispo fosse a f4 agora, a dama o capturaria. Qual lance de peão defende f4?", "If the bishop went to f4 now, the queen would take it. Which pawn move defends f4?"],
+          "Bf4": ["Agora f4 está defendida. Como você ataca a dama?", "Now f4 is defended. How do you attack the queen?"]
+        },
+        "detours": [],
+        "ideas": [
+          ["Antes de atacar a dama com uma peça, veja se a dama pode capturar essa peça.", "Before attacking the queen with a piece, check whether the queen can take it."],
+          ["O peão em g3 defende f4 e abre a casa g2 para o outro bispo.", "The pawn on g3 defends f4 and opens the square g2 for the other bishop."],
+          ["Se vier um xeque em e6, o bispo volta para e3 e tudo está seguro.", "If a check comes from e6, the bishop goes back to e3 and everything is safe."]
+        ],
+        "setup": ["Cavalos em c3 e f3, bispo em e3, peões em d4 e g3. Faltam o bispo de f1 e o roque.", "Knights on c3 and f3, bishop on e3, pawns on d4 and g3. The bishop on f1 and castling are next."],
+        "plan": ["Leve o bispo de f1 para g2, onde ele defende o cavalo de f3, e faça o roque. Depois traga a torre para a coluna da dama preta.", "Bring the bishop from f1 to g2, where it defends the knight on f3, and castle. Then bring the rook to the black queen's file."]
+      },
+      {
+        "id": "knight-takes",
+        "name": ["Cavalo em f6, e o cavalo captura", "Knight to f6, and the knight takes"],
+        "line": "exd5 Nf6 d4 Nxd5 Nf3 Nc6 c4 Nf6 Nc3 e6 Be2 Bb4 O-O O-O",
+        "intro": [
+          ["As pretas deixam a dama em casa e atacam d5 com o cavalo.", "Black leaves the queen at home and attacks d5 with the knight."],
+          ["Você não luta por esse peão. Ocupa o centro e depois expulsa o cavalo com outro peão.", "You do not fight for that pawn. You take the center and later chase the knight away with another pawn."]
+        ],
+        "asks": {
+          "d4": ["O cavalo ataca o seu peão de d5. Em vez de segurar esse peão, como você ganha espaço?", "The knight attacks your pawn on d5. Instead of holding that pawn, how do you gain space?"],
+          "c4": ["O cavalo preto está no centro sem apoio de peões. Como você o expulsa?", "The black knight is in the center without any pawn support. How do you chase it away?"]
+        },
+        "detours": [{"line": "exd5 Nf6 d4 Nxd5 Nf3 Nc6 c4 | Ndb4 a3 Na6 d5 Ncb8"}],
+        "ideas": [
+          ["Não gaste lances para segurar o peão de d5.", "Do not spend moves holding the pawn on d5."],
+          ["O peão em c4 ataca o cavalo e ganha espaço no mesmo lance.", "The pawn on c4 attacks the knight and gains space in the same move."],
+          ["O roque responde ao bispo em b4, porque solta o cavalo de c3.", "Castling answers the bishop on b4, because it frees the knight on c3."]
+        ],
+        "setup": ["Peões em c4 e d4, cavalos em c3 e f3, bispo em e2 e rei em g1. Faltam o bispo de c1 e a dama.", "Pawns on c4 and d4, knights on c3 and f3, bishop on e2 and king on g1. The bishop on c1 and the queen are next."],
+        "plan": ["A dama em b3 ataca o bispo de b4 e defende o cavalo de c3. Depois traga o bispo de c1 e use o seu espaço maior no centro.", "The queen on b3 attacks the bishop on b4 and defends the knight on c3. Then bring out the bishop on c1 and use your extra space in the center."]
+      },
+      {
+        "id": "queen-takes-late",
+        "name": ["Cavalo em f6, e a dama captura", "Knight to f6, and the queen takes"],
+        "line": "exd5 Nf6 d4 Qxd5 Nc3 Qa5 Nf3 Bg4 h3 Bh5 g4 Bg6 Ne5 Nbd7",
+        "intro": [
+          ["As pretas esperaram um lance e só então capturaram com a dama. A ideia que você já conhece funciona de novo.", "Black waited one move and only then took with the queen. The idea you already know works again."],
+          ["Aqui você também aprende a perseguir um bispo que ataca o seu cavalo.", "Here you also learn how to chase a bishop that attacks your knight."]
+        ],
+        "asks": {
+          "Nc3": ["A dama voltou para d5. O que você faz?", "The queen is back on d5. What do you do?"],
+          "g4": ["O bispo recuou, mas ainda ataca o seu cavalo. Como você o incomoda de novo?", "The bishop stepped back, but it still attacks your knight. How do you bother it again?"]
+        },
+        "detours": [
+          {
+            "line": "exd5 Nf6 d4 Qxd5 Nc3 | Nc6 Nxd5 Nxd5",
+            "notes": {
+              "Nxd5": ["O cavalo captura a dama. São 9 pontos de uma vez. Sempre que o seu cavalo chegar a c3, confira se a dama preta saiu do ataque.", "The knight takes the queen. That is 9 points at once. Whenever your knight reaches c3, check whether the black queen stepped out of the attack."],
+              "Nxd5 2": ["As pretas recuperam um cavalo, 3 pontos. A conta continua muito boa para você: 9 contra 3.", "Black wins back a knight, 3 points. The count is still great for you: 9 against 3."]
+            }
+          },
+          {"line": "exd5 Nf6 d4 Qxd5 Nc3 Qa5 Nf3 Bg4 h3 | Qh5 hxg4 Qxh1 Qe2 c6"}
+        ],
+        "ideas": [
+          ["Dama em d5, cavalo em c3. É sempre a mesma resposta.", "Queen on d5, knight to c3. It is always the same answer."],
+          ["Um peão em h3 obriga o bispo a decidir: trocar ou recuar.", "A pawn on h3 forces the bishop to decide: trade or step back."],
+          ["Depois de avançar os peões do lado do rei, não faça o roque pequeno.", "After pushing the king-side pawns, do not castle short."]
+        ],
+        "setup": ["Cavalos em c3 e e5, peões em d4, g4 e h3. Faltam os dois bispos e a dama.", "Knights on c3 and e5, pawns on d4, g4 and h3. Both bishops and the queen are next."],
+        "plan": ["Leve o cavalo de e5 para c4 e ataque a dama. Depois tire os bispos e guarde o rei do lado da dama, com o roque grande.", "Move the knight from e5 to c4 and attack the queen. Then bring out the bishops and tuck your king away on the queen's side by castling long."]
+      },
+      {
+        "id": "bishop-g4",
+        "name": ["Cavalo em f6, e o bispo em g4", "Knight to f6, and the bishop on g4"],
+        "line": "exd5 Nf6 d4 Bg4 Be2 Bxe2 Nxe2 Nxd5 c4 Nf6 Qb3",
+        "intro": [
+          ["As pretas atacam a sua dama antes de recuperar o peão. Parece perigoso, mas uma peça no meio resolve.", "Black attacks your queen before winning the pawn back. It looks dangerous, but one piece in between solves it."],
+          ["Depois da troca de bispos, o peão de b7 fica sem o seu defensor. Guarde essa ideia.", "After the bishops are traded, the pawn on b7 loses its defender. Keep that idea in mind."]
+        ],
+        "asks": {
+          "Be2": ["O bispo preto ataca a sua dama. Como você a protege e ainda traz uma peça?", "The black bishop attacks your queen. How do you protect her and also bring out a piece?"],
+          "Qb3": ["O bispo que defendia b7 não está mais no tabuleiro. Como você aproveita?", "The bishop that defended b7 is off the board. How do you use that?"]
+        },
+        "detours": [],
+        "ideas": [
+          ["Bispo atacou a dama? Veja se uma peça sua pode entrar no meio.", "Did a bishop attack your queen? See whether one of your pieces can step in between."],
+          ["O peão em c4 expulsa o cavalo do centro, como no capítulo anterior.", "The pawn on c4 chases the knight out of the center, as in the previous chapter."],
+          ["Quando uma peça sai do tabuleiro, pergunte o que ela defendia.", "When a piece leaves the board, ask what it was defending."]
+        ],
+        "setup": ["Dama em b3, cavalo em e2, peões em c4 e d4. Faltam o roque, o cavalo de b1 e o bispo de c1.", "Queen on b3, knight on e2, pawns on c4 and d4. Castling, the knight on b1 and the bishop on c1 are next."],
+        "plan": ["Se as pretas esquecerem o peão de b7, capture. Se elas o defenderem, faça o roque e traga o cavalo para c3.", "If Black forgets the pawn on b7, take it. If Black defends it, castle and bring the knight to c3."]
+      },
+      {
+        "id": "pawn-c6",
+        "name": ["Cavalo em f6, e o peão em c6", "Knight to f6, and the pawn on c6"],
+        "line": "exd5 Nf6 d4 c6 dxc6 Nxc6 Nf3 Bg4 c3 e6 Be2 Bd6 O-O",
+        "intro": [
+          ["As pretas oferecem um peão de verdade para trazer as peças mais depressa.", "Black offers a real pawn to bring pieces out faster."],
+          ["Você aceita e joga com calma. Quem está com um peão a mais não precisa correr.", "You accept and play calmly. The side with an extra pawn does not need to rush."]
+        ],
+        "asks": {
+          "dxc6": ["O peão de c6 ataca o seu de d5. O que você faz?", "The pawn on c6 attacks yours on d5. What do you do?"],
+          "c3": ["O cavalo de c6 e o bispo de g4 pressionam d4. Como você reforça esse peão?", "The knight on c6 and the bishop on g4 put pressure on d4. How do you support that pawn?"]
+        },
+        "detours": [],
+        "ideas": [
+          ["Aceite o peão e devolva a pressão com lances calmos.", "Accept the pawn and answer the pressure with calm moves."],
+          ["O peão em c3 deixa d4 firme.", "The pawn on c3 makes d4 solid."],
+          ["Com material a mais, guarde o rei e troque peças.", "With extra material, tuck your king away and trade pieces."]
+        ],
+        "setup": ["Cavalo em f3, bispo em e2, peões em c3 e d4, rei em g1 e um peão a mais. Faltam o cavalo de b1 e o bispo de c1.", "Knight on f3, bishop on e2, pawns on c3 and d4, king on g1 and one extra pawn. The knight on b1 and the bishop on c1 are next."],
+        "plan": ["Leve o cavalo de b1 para d2 e traga o bispo de c1. Troque peças quando for possível: no final, o peão a mais pode virar dama.", "Bring the knight from b1 to d2 and develop the bishop on c1. Trade pieces when you can: later on, the extra pawn may become a queen."]
+      }
+    ]
+  }
+}

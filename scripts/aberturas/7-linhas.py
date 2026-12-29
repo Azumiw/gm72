@@ -74,33 +74,38 @@ def confirm(engine, board, move, evals):
     return max(0, best - tree.win_percent(sign * best_reply["cp"]))
 
 
-engine, found, count = LineEngine(), [], 0
-folder = tree.DATA / "textos/lotes"
-names = sys.argv[1:] or sorted(f.stem for f in folder.glob("*.json"))
-for name in names:
-    learner = chess.BLACK if name.startswith("pretas") else chess.WHITE
-    for comment in json.loads((folder / f"{name}.json").read_text(encoding="utf8")):
-        prose = " ".join(str(v) for v in comment["pt"].values())
-        cited = set(re.findall(r"\[([^\]]+)\]", prose))
-        for text, board, move in moves_of(comment):
-            mine = board.turn == learner
-            square = chess.square_name(move.to_square)
-            bracketed = board.san(move) in cited
-            if not bracketed and not re.search(rf"\b{square}\b", re.sub(r"\[[^\]]+\]", "", prose)):
-                continue
-            count += 1
-            evals = engine.evaluate(board, [move.uci()])
-            loss = tree.judge(evals, board.turn)[move.uci()]
-            if (LEARNER_LIMIT if mine else OPPONENT_LIMIT) < loss < 20:
-                loss = confirm(engine, board, move, evals)
-            if loss > (LEARNER_LIMIT if mine else OPPONENT_LIMIT):
-                best = min((e for e in evals.values() if e["rank"] is not None), key=lambda e: e["rank"])
-                found.append({"batch": name, "line": comment["line"], "sequence": text, "move": board.san(move),
-                              "by": "learner" if mine else "opponent", "said": next((t for t in re.split(r"(?<=[.!?:]) ", " ".join(str(v) for v in comment["pt"].values())) if (f"[{board.san(move)}]" if bracketed else square) in t), ""), "loss": round(loss, 1),
-                              "white_eval_after": evals[move.uci()]["cp"] / 100,
-                              "best": board.variation_san([chess.Move.from_uci(u) for u in best["pv"][:6]])})
-if engine.process:
-    engine.process.quit()
-for f in found:
-    print(f"{f['batch']} | {f['line']} | sequence: {f['sequence']} | {f['by']}{'' if f"[{f['move']}]" in f['said'] else ' (in words)'} plays {f['move']}, loses {f['loss']} (White eval after: {f['white_eval_after']:+.1f}) | Stockfish: {f['best']} | {f['said']}")
-print(f"{len(names)} lotes, {count} lances avaliados; para revisar: {sum(f['by'] == 'learner' for f in found)} do aluno, {sum(f['by'] == 'opponent' for f in found)} do adversário")
+def main():
+    engine, found, count = LineEngine(), [], 0
+    folder = tree.DATA / "textos/lotes"
+    names = sys.argv[1:] or sorted(f.stem for f in folder.glob("*.json"))
+    for name in names:
+        learner = chess.BLACK if name.startswith("pretas") else chess.WHITE
+        for comment in json.loads((folder / f"{name}.json").read_text(encoding="utf8")):
+            prose = " ".join(str(v) for v in comment["pt"].values())
+            cited = set(re.findall(r"\[([^\]]+)\]", prose))
+            for text, board, move in moves_of(comment):
+                mine = board.turn == learner
+                square = chess.square_name(move.to_square)
+                bracketed = board.san(move) in cited
+                if not bracketed and not re.search(rf"\b{square}\b", re.sub(r"\[[^\]]+\]", "", prose)):
+                    continue
+                count += 1
+                evals = engine.evaluate(board, [move.uci()])
+                loss = tree.judge(evals, board.turn)[move.uci()]
+                if (LEARNER_LIMIT if mine else OPPONENT_LIMIT) < loss < 20:
+                    loss = confirm(engine, board, move, evals)
+                if loss > (LEARNER_LIMIT if mine else OPPONENT_LIMIT):
+                    best = min((e for e in evals.values() if e["rank"] is not None), key=lambda e: e["rank"])
+                    found.append({"batch": name, "line": comment["line"], "sequence": text, "move": board.san(move),
+                                  "by": "learner" if mine else "opponent", "said": next((t for t in re.split(r"(?<=[.!?:]) ", " ".join(str(v) for v in comment["pt"].values())) if (f"[{board.san(move)}]" if bracketed else square) in t), ""), "loss": round(loss, 1),
+                                  "white_eval_after": evals[move.uci()]["cp"] / 100,
+                                  "best": board.variation_san([chess.Move.from_uci(u) for u in best["pv"][:6]])})
+    if engine.process:
+        engine.process.quit()
+    for f in found:
+        print(f"{f['batch']} | {f['line']} | sequence: {f['sequence']} | {f['by']}{'' if f"[{f['move']}]" in f['said'] else ' (in words)'} plays {f['move']}, loses {f['loss']} (White eval after: {f['white_eval_after']:+.1f}) | Stockfish: {f['best']} | {f['said']}")
+    print(f"{len(names)} lotes, {count} lances avaliados; para revisar: {sum(f['by'] == 'learner' for f in found)} do aluno, {sum(f['by'] == 'opponent' for f in found)} do adversário")
+
+
+if __name__ == "__main__":
+    main()

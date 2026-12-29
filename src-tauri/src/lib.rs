@@ -4,6 +4,7 @@ mod analysis;
 mod commands;
 mod engine;
 mod history;
+mod openings;
 mod pgn;
 mod settings;
 
@@ -32,6 +33,10 @@ pub fn run() {
             commands::list_history,
             commands::open_from_history,
             commands::delete_from_history,
+            commands::openings::list_openings,
+            commands::openings::open_lesson,
+            commands::openings::study_position,
+            commands::openings::judge_move,
         ])
         .build(tauri::generate_context!())
         .expect("não foi possível iniciar o gm72")

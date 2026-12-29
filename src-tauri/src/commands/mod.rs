@@ -2,6 +2,7 @@
 //! chamada pela tela. Aqui só se combinam os outros módulos.
 
 mod error;
+pub mod openings;
 
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
