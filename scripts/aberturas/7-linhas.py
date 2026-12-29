@@ -3,7 +3,7 @@
 Uso: python scripts/aberturas/7-linhas.py [lote ...]     (sem nomes: todos os escritos)
 
 O verificador garante que os lances são legais; este programa vê se são bons.
-Conta o que o leitor vê: os lances entre colchetes e os lances do aluno ditos por
+Conta o que o leitor vê: os lances entre colchetes e os lances ditos por
 extenso ("o bispo pode ir a f4"), reconhecidos pela casa de destino. As outras
 sequências são provas dos fatos e não aparecem no app.
 Um lance ruim pode estar certo no texto ("não capture"), por isso o resultado é
@@ -86,7 +86,7 @@ for name in names:
             mine = board.turn == learner
             square = chess.square_name(move.to_square)
             bracketed = board.san(move) in cited
-            if not bracketed and not (mine and re.search(rf"\b{square}\b", re.sub(r"\[[^\]]+\]", "", prose))):
+            if not bracketed and not re.search(rf"\b{square}\b", re.sub(r"\[[^\]]+\]", "", prose)):
                 continue
             count += 1
             evals = engine.evaluate(board, [move.uci()])
