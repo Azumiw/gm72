@@ -1,5 +1,5 @@
 // Diz um lance em palavras ("Cavalo captura peão em e5"), para quem ainda não lê a notação.
-import type { EngineLine, Move, Piece, Situation } from './api';
+import type { Color, EngineLine, Move, Piece, Situation } from './api';
 import { t } from './i18n/index.svelte';
 
 const pieceInSentence = (piece: Piece) => t(`piece.${piece}`).toLowerCase();
@@ -24,6 +24,13 @@ export function describeMove(move: Move): string {
 export function describeSituation(situation: Situation, mateIn: number): string {
   const side = t(situation.white ? 'common.white' : 'common.black');
   return t(`situation.${situation.level}`, { side, moves: mateIn });
+}
+
+/** Como a abertura terminou para quem treinou. Cada resultado tem a sua mensagem. */
+export function openingResult({ level, white }: Situation, side: Color) {
+  if (level === 'balanced' || level === 'draw') return 'balanced';
+  if (white !== (side === 'white')) return level === 'slight' ? 'behind' : 'losing';
+  return level === 'slight' || level === 'clear' ? level : 'winning';
 }
 
 /** O que a sugestão vale perto da melhor: "Tão bom quanto", "Bem pior"… */

@@ -19,9 +19,9 @@
   }
 
   const shapes = $derived.by((): DrawShape[] => {
-    if (preview.arrow) return [{ orig: preview.arrow.from as Key, dest: preview.arrow.to as Key, brush: 'best' }];
-    if (trainer.phase === 'mine' && !trainer.peek && trainer.taught && trainer.hint > 0) {
-      const { from, to } = trainer.taught;
+    if (preview.shapes) return preview.shapes;
+    if (trainer.phase === 'mine' && !trainer.peek && trainer.suggested && trainer.hint > 0) {
+      const { from, to } = trainer.suggested;
       return [{ orig: from as Key, dest: trainer.hint > 1 ? (to as Key) : undefined, brush: 'best' }];
     }
     // As setas de um acerto poderiam entregar o próximo lance; as do erro explicam.
@@ -43,7 +43,7 @@
     <FlipButton onflip={() => (trainer.flipped = !trainer.flipped)} />
   {/snippet}
   {#snippet bar()}
-    <EvalBar evaluation={trainer.view?.position.evaluation ?? null} flipped={trainer.flipped} keepLast />
+    <EvalBar evaluation={trainer.evaluation} flipped={trainer.flipped} keepLast />
   {/snippet}
   {#snippet board()}
     <Board

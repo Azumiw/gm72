@@ -138,7 +138,8 @@ export interface Settings {
   threads: number | null;
   hash_mb: number | null;
   engine_details: boolean;
-  sounds: boolean;
+  /** Dos sons das peças: de 0 (mudo) a 10. */
+  volume: number;
 }
 
 export interface SettingsView {
@@ -206,6 +207,8 @@ export interface Choice {
   /** É a vez de quem está aprendendo. */
   mine: boolean;
   verdict: Verdict;
+  /** Ruim demais para o treino seguir. */
+  redo: boolean;
   /** Parte das partidas em que o lance aparece, de 0 a 1. */
   beginners: number;
   club: number;
@@ -264,6 +267,8 @@ export interface Lesson {
 /** O que o Stockfish acha de um lance que não está no material. */
 export interface Judgement {
   verdict: Verdict;
+  /** Ruim demais para o treino seguir. */
+  redo: boolean;
   evaluation: Evaluation;
   reply: Move | null;
   better: Move | null;
@@ -333,6 +338,9 @@ export const studyPosition = (opening: string, side: Color, moves: string[]) =>
 /** `null` quando a linha acabou. */
 export const trainingReply = (opening: string, side: Color, moves: string[], level: Level) =>
   invoke<string | null>('training_reply', { opening, side, moves, level });
+/** A resposta do Stockfish fora do material. `null` quando o treino chegou ao fim. */
+export const outsideReply = (moves: string[], level: Level) =>
+  invoke<string | null>('outside_reply', { moves, level });
 export const judgeMove = (moves: string[]) => invoke<Judgement>('judge_move', { moves });
 
 export const getProgress = (opening: string, side: Color) =>

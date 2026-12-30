@@ -8,6 +8,7 @@
   import CoachComment from './CoachComment.svelte';
   import MoveChip from './MoveChip.svelte';
   import NavigationButtons from './NavigationButtons.svelte';
+  import SquareText from './SquareText.svelte';
   import VerdictTag from './VerdictTag.svelte';
 
   const view = $derived(coach.view);
@@ -78,11 +79,11 @@
 
     {#if step?.kind === 'intro'}
       <h2>{t('coach.intro')}</h2>
-      {#each step.text as text (text.en)}<p>{inLanguage(text)}</p>{/each}
+      {#each step.text as text (text.en)}<p><SquareText text={inLanguage(text)} /></p>{/each}
       <p class="muted">{t('coach.intro_hint')}</p>
     {:else if step?.kind === 'ask'}
       <h2>{t('coach.your_turn')}</h2>
-      <p>{inLanguage(step.question)}</p>
+      <p><SquareText text={inLanguage(step.question)} /></p>
       <p class="hint">{t('coach.ask_hint')}</p>
       <button class="button answer" onclick={() => coach.next()}>{t('coach.show_answer')}</button>
     {:else if step?.kind === 'back' && lastMove}
@@ -91,11 +92,11 @@
       {@render heading(lastMove)}
     {:else if step?.kind === 'end'}
       <h2>{t('coach.end')}</h2>
-      <ol>{#each step.ideas as idea (idea.en)}<li>{inLanguage(idea)}</li>{/each}</ol>
+      <ol>{#each step.ideas as idea (idea.en)}<li><SquareText text={inLanguage(idea)} /></li>{/each}</ol>
       <h2>{t('coach.setup')}</h2>
-      <p>{inLanguage(step.setup)}</p>
+      <p><SquareText text={inLanguage(step.setup)} /></p>
       <h2>{t('coach.plan')}</h2>
-      <p>{inLanguage(step.plan)}</p>
+      <p><SquareText text={inLanguage(step.plan)} /></p>
       <div class="actions">
         {#if coach.nextChapter}
           <button class="button primary" onclick={() => void coach.open(coach.lesson!.opening, coach.nextChapter!.id)}>

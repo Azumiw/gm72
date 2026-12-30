@@ -30,7 +30,7 @@
 
   /** As setas e casas do comentário ou, com o mouse sobre um lance, só a dele. */
   const shapes = $derived.by((): DrawShape[] => {
-    if (preview.arrow) return [{ orig: preview.arrow.from as Key, dest: preview.arrow.to as Key, brush: 'best' }];
+    if (preview.shapes) return preview.shapes;
     const kind = coach.branch ? 'move' : coach.current?.kind;
     const comment = coach.view?.comment;
     // Na pergunta, as setas entregariam a resposta ou falariam do lance anterior.

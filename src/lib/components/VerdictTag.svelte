@@ -2,10 +2,11 @@
   import type { Verdict } from '../api';
   import { t } from '../i18n/index.svelte';
 
-  let { verdict }: { verdict: Verdict } = $props();
+  /** `label` troca o texto, sem mudar a cor. */
+  let { verdict, label }: { verdict: Verdict; label?: string } = $props();
 </script>
 
-<span class={verdict}>{t(`verdict.${verdict}`)}</span>
+<span class={verdict}>{label ?? t(`verdict.${verdict}`)}</span>
 
 <style>
   span {

@@ -1,7 +1,7 @@
 import { beforeAll, expect, test, vi } from 'vitest';
 import type { EngineLine, Move } from './api';
 import { setLanguage } from './i18n/index.svelte';
-import { describeComparison, describeMove, describeSituation } from './moveText';
+import { describeComparison, describeMove, describeSituation, openingResult } from './moveText';
 
 beforeAll(() => {
   vi.stubGlobal('document', { documentElement: { lang: '' } });
@@ -23,6 +23,14 @@ test('lances em palavras', () => {
   );
   expect(describeMove(move({ piece: 'king', castling: 'short', check: true }))).toBe('Roque pequeno, com xeque');
   expect(describeMove(move({ piece: 'pawn', to: 'a8', promotion: 'queen' }))).toBe('Peão para a8 e vira dama');
+});
+
+test('a mensagem do fim depende de quem treinou', () => {
+  expect(openingResult({ level: 'clear', white: false }, 'black')).toBe('clear');
+  expect(openingResult({ level: 'clear', white: true }, 'black')).toBe('losing');
+  expect(openingResult({ level: 'slight', white: true }, 'black')).toBe('behind');
+  expect(openingResult({ level: 'balanced', white: true }, 'black')).toBe('balanced');
+  expect(openingResult({ level: 'mate', white: true }, 'white')).toBe('winning');
 });
 
 test('situação e comparação em palavras', () => {

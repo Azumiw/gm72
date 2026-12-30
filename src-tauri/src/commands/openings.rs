@@ -8,6 +8,7 @@ use super::{AppState, CommandResult, lock, read_line, run_in_background};
 use crate::analysis::{self, EvaluationView, MoveView};
 use crate::commands::error::CommandError;
 use crate::openings::{self, ChapterSummary, LessonView, Level, Opening, Side, StudyView, Text, Verdict};
+use crate::settings::Quality;
 
 #[derive(Serialize)]
 pub struct OpeningSummary {
@@ -59,10 +60,36 @@ pub fn training_reply(
     Ok(openings::reply(find(&opening)?, side, &moves, level))
 }
 
+/// A resposta do adversário quando a pessoa saiu do material. `None` quando já se
+/// jogou o bastante ou a partida acabou.
+#[tauri::command]
+pub async fn outside_reply(
+    app: AppHandle,
+    moves: Vec<String>,
+    level: Level,
+) -> CommandResult<Option<String>> {
+    let line = read_line(None, &moves)?;
+    if !openings::replies_outside(moves.len()) {
+        return Ok(None);
+    }
+    let cancel = app.state::<AppState>().engine.begin_job();
+    run_in_background(move || {
+        let state = app.state::<AppState>();
+        let options = lock(&state.settings).engine_options(state.hardware);
+        // O adversário não precisa ser perfeito: a qualidade rápida já basta.
+        let evaluation = analysis::evaluate(&state.engine, &line, Quality::Fast.nodes(), options, &cancel)?;
+        let position = line.positions().pop().expect("há sempre a posição inicial");
+        Ok(openings::reply_outside(&evaluation, position.turn(), level))
+    })
+    .await
+}
+
 /// O que o Stockfish acha de um lance que não está no material.
 #[derive(Serialize)]
 pub struct Judgement {
     verdict: Verdict,
+    /// Ruim demais para o treino seguir.
+    redo: bool,
     /// A posição depois do lance.
     evaluation: EvaluationView,
     /// Resposta mais forte do outro lado.
@@ -93,13 +120,15 @@ pub async fn judge_move(app: AppHandle, moves: Vec<String>) -> CommandResult<Jud
             view.lines.into_iter().next().and_then(|line| line.moves.into_iter().next())
         };
         let best = first_move(&position_before, &value_before);
-        let verdict = if best.as_ref().is_some_and(|best| best.uci == played) {
-            Verdict::Good
+        let loss = if best.as_ref().is_some_and(|best| best.uci == played) {
+            0.0
         } else {
-            Verdict::from_loss(analysis::loss(value_before.score, value_after.score, position_before.turn()))
+            analysis::loss(value_before.score, value_after.score, position_before.turn())
         };
+        let verdict = Verdict::from_loss(loss);
         Ok(Judgement {
             verdict,
+            redo: Verdict::must_redo(loss),
             reply: first_move(&position_after, &value_after),
             better: best.filter(|_| verdict != Verdict::Good),
             evaluation: analysis::evaluation_view(&position_after, &value_after),

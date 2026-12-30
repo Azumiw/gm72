@@ -39,6 +39,7 @@ pub fn run() {
             commands::openings::open_lesson,
             commands::openings::study_position,
             commands::openings::training_reply,
+            commands::openings::outside_reply,
             commands::openings::judge_move,
             commands::progress::get_progress,
             commands::progress::finish_lesson,

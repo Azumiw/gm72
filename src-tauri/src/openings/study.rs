@@ -47,6 +47,11 @@ impl Verdict {
             MoveClass::Blunder => Verdict::Blunder,
         }
     }
+
+    /// No Treinador, só um lance que estraga a partida precisa ser refeito.
+    pub fn must_redo(loss: f64) -> bool {
+        Self::from_loss(loss) == Verdict::Blunder
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -56,6 +61,8 @@ pub struct ChoiceView {
     /// É a vez de quem está aprendendo.
     pub mine: bool,
     pub verdict: Verdict,
+    /// Ruim demais para o treino seguir. Uma armadilha leve, por exemplo, não é.
+    pub redo: bool,
     /// Parte das partidas em que aparece, de 0 a 1.
     pub beginners: f64,
     pub club: f64,
@@ -177,6 +184,7 @@ fn choices(node: &Node, position: &Chess, side: Side) -> Vec<ChoiceView> {
                 played: describe_and_play(&mut position.clone(), parse(position, uci)?),
                 mine,
                 verdict: verdict(node, uci, explained, mine),
+                redo: Verdict::must_redo(explained.loss / 100.0),
                 beginners: explained.share[0],
                 club: explained.share[1],
             })

@@ -159,7 +159,7 @@ class CoachStore {
     this.engineBusy = false;
     this.solved = false;
     this.promotion = null;
-    preview.arrow = null;
+    preview.clear();
     this.error = null;
   }
 

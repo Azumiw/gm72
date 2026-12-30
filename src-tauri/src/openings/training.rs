@@ -1,11 +1,18 @@
 //! O adversário do Treinador: responde como jogadores de verdade respondem.
+//! Fora do material não há estatística, e quem escolhe os lances é o Stockfish.
 
 use std::hash::{BuildHasher, RandomState};
 
 use serde::Deserialize;
+use shakmaty::Color;
 
 use super::material::{Opening, Side};
-use super::study::{ChoiceView, study};
+use super::study::{ChoiceView, Verdict, study};
+use crate::analysis::{self, PositionEvaluation};
+
+/// Fora do material, o treino para quando a partida chega ao tamanho das aulas:
+/// 7 lances de cada lado. O adversário não joga o último, para quem treina fechar a linha.
+const LAST_REPLY_PLY: usize = 13;
 
 /// Muda só a frequência das respostas do adversário.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -34,9 +41,38 @@ pub fn reply(opening: &Opening, side: Side, moves: &[String], level: Level) -> O
     if next.first()?.mine {
         return None;
     }
-    // O sorteio é só para variar o treino: o acaso da biblioteca padrão basta.
-    let roll = RandomState::new().hash_one(moves) as f64 / u64::MAX as f64;
-    pick(&next, level, roll).map(|choice| choice.played.uci.clone())
+    pick(&next, level, roll()).map(|choice| choice.played.uci.clone())
+}
+
+/// Um número de 0 a 1. É só para variar o treino: o acaso da biblioteca padrão basta.
+fn roll() -> f64 {
+    RandomState::new().hash_one(0) as f64 / u64::MAX as f64
+}
+
+/// Depois de `ply` lances fora do material, o adversário ainda responde?
+pub fn replies_outside(ply: usize) -> bool {
+    ply < LAST_REPLY_PLY
+}
+
+/// Sorteia entre as sugestões do motor. O iniciante também joga as um pouco piores.
+/// `None` se a partida acabou.
+pub fn reply_outside(evaluation: &PositionEvaluation, mover: Color, level: Level) -> Option<String> {
+    pick_outside(evaluation, mover, level, roll())
+}
+
+fn pick_outside(evaluation: &PositionEvaluation, mover: Color, level: Level, roll: f64) -> Option<String> {
+    let best = evaluation.lines.first()?.score;
+    let plausible: Vec<_> = evaluation
+        .lines
+        .iter()
+        .filter(|line| match Verdict::from_loss(analysis::loss(best, line.score, mover)) {
+            Verdict::Good => true,
+            Verdict::Inaccuracy => level == Level::Beginner,
+            _ => false,
+        })
+        .collect();
+    let index = (roll * plausible.len() as f64) as usize;
+    plausible.get(index.min(plausible.len() - 1))?.moves.first().cloned()
 }
 
 /// `roll` vai de 0 a 1. Cada lance ocupa um pedaço do tamanho da sua frequência.
@@ -60,6 +96,7 @@ fn pick(choices: &[ChoiceView], level: Level, roll: f64) -> Option<&ChoiceView> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::analysis::{EngineLine, Score};
     use crate::openings::openings;
 
     #[test]
@@ -77,6 +114,20 @@ mod tests {
         assert!((share(Level::Beginner, "e4d5") - taken.beginners / beginners).abs() < 0.01);
         assert!((share(Level::Intermediate, "e4d5") - taken.club / club).abs() < 0.01);
         assert!(share(Level::Beginner, "e4d5") < share(Level::Intermediate, "e4d5"));
+    }
+
+    #[test]
+    fn outside_the_material_only_plausible_moves_are_drawn() {
+        let line = |cp, uci: &str| EngineLine { score: Score::Cp(cp), moves: vec![uci.into()] };
+        // Pretas jogam: quanto maior a nota, pior para elas.
+        let lines = vec![line(0, "a7a6"), line(70, "b7b6"), line(400, "c7c6")];
+        let evaluation = PositionEvaluation { score: Score::Cp(0), depth: 9, lines };
+        let draw = |level, roll| pick_outside(&evaluation, Color::Black, level, roll).unwrap();
+        assert_eq!((draw(Level::Beginner, 0.0), draw(Level::Beginner, 1.0)), ("a7a6".into(), "b7b6".into()));
+        assert_eq!(draw(Level::Intermediate, 1.0), "a7a6");
+        let over = PositionEvaluation { score: Score::Draw, depth: 0, lines: Vec::new() };
+        assert_eq!(pick_outside(&over, Color::Black, Level::Beginner, 0.5), None);
+        assert!(replies_outside(12) && !replies_outside(13));
     }
 
     /// Joga muitos treinos seguindo a aula: todos precisam chegar a um fim.

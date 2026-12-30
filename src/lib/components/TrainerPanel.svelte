@@ -1,28 +1,29 @@
 <script lang="ts">
-  import type { Move } from '../api';
+  import type { Evaluation, Move } from '../api';
   import { describeError } from '../errors';
   import { formatSan, inLanguage, t } from '../i18n/index.svelte';
-  import { describeMove, describeSituation } from '../moveText';
+  import { describeMove, describeSituation, openingResult } from '../moveText';
   import { coach } from '../stores/coach.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
   import CommentParagraph from './CommentParagraph.svelte';
   import MoveChip from './MoveChip.svelte';
+  import TrainingReview from './TrainingReview.svelte';
   import VerdictTag from './VerdictTag.svelte';
 
   const attempt = $derived(trainer.attempt);
   const wrongMove = $derived(attempt?.moves.at(-1));
   const verdict = $derived(attempt?.choice?.verdict ?? trainer.judgement?.verdict);
   const reply = $derived(trainer.judgement?.reply);
-  const right = $derived(trainer.right);
-  const rightMove = $derived(right?.moves.at(-1));
+  const accepted = $derived(trainer.accepted);
+  const acceptedMove = $derived(accepted?.view.moves.at(-1));
   const lastMove = $derived(trainer.current?.moves.at(-1));
 
-  const situation = $derived.by(() => {
-    const evaluation = trainer.current?.position.evaluation;
-    if (!evaluation) return '';
-    return describeSituation(evaluation.situation, evaluation.score.kind === 'mate' ? Math.abs(evaluation.score.value) : 0);
-  });
+  const final = $derived(trainer.current?.position.evaluation);
+  const result = $derived(final ? openingResult(final.situation, trainer.side) : null);
+
+  const situationOf = ({ situation, score }: Evaluation) =>
+    describeSituation(situation, score.kind === 'mate' ? Math.abs(score.value) : 0);
 
   function showProgress(): void {
     coach.mode = 'progress';
@@ -48,8 +49,8 @@
 
     {#if trainer.peek}
       <div class="notice">
-        <span>{t('trainer.peek')}</span>
-        <button class="button" onclick={() => trainer.backFromPeek()}>{t('trainer.back')}</button>
+        <span>{t(trainer.phase === 'done' ? 'trainer.peek_done' : 'trainer.peek')}</span>
+        <button class="button" onclick={() => trainer.backFromPeek()}>{t(trainer.phase === 'done' ? 'trainer.back_done' : 'trainer.back')}</button>
       </div>
     {/if}
 
@@ -58,12 +59,8 @@
       {#if verdict}<div><VerdictTag {verdict} /></div>{/if}
       {#if attempt.comment}
         <CoachComment comment={attempt.comment} onmention={(path) => void trainer.showMention(attempt, path)} />
-      {:else if trainer.engineBusy}
-        <p>{t('coach.busy')}</p>
-      {:else if trainer.thinking}
-        <p>{t('coach.thinking')}</p>
       {:else if trainer.judgement}
-        <p>{t(trainer.judgement.verdict === 'good' ? 'coach.good_mine' : 'coach.bad')}</p>
+        <p>{t('coach.bad')}</p>
         {#if reply}
           <p>
             {t('coach.reply')}
@@ -74,24 +71,34 @@
       {/if}
       <button class="button primary main" onclick={() => trainer.tryAgain()}>{t('coach.try_again')}</button>
     {:else}
-      {#if right?.comment && rightMove}
-        <section class="right">
-          <h3>{t('coach.right')} {@render title(rightMove)}</h3>
-          <CommentParagraph
-            segments={inLanguage(right.comment).text}
-            onmention={(path) => void trainer.showMention(right, path)}
-          />
+      {#if accepted && acceptedMove}
+        <section class={['accepted', { taught: accepted.verdict === 'taught' }]}>
+          <h3>{accepted.verdict === 'taught' ? t('coach.right') : ''} {@render title(acceptedMove)}</h3>
+          {#if accepted.verdict !== 'taught'}
+            <!-- Fora da aula não há um lance treinado com que comparar. -->
+            <div><VerdictTag verdict={accepted.verdict} label={accepted.view.choice || accepted.verdict !== 'good' ? undefined : t('trainer.good')} /></div>
+          {/if}
+          {#if accepted.verdict !== 'taught' && accepted.verdict !== 'good'}
+            {#if trainer.phase !== 'done'}<p class="muted">{t('trainer.later')}</p>{/if}
+          {:else if accepted.view.comment}
+            <CommentParagraph
+              segments={inLanguage(accepted.view.comment).text}
+              onmention={(path) => void trainer.showMention(accepted.view, path)}
+            />
+          {/if}
         </section>
       {/if}
 
       {#if trainer.phase === 'done'}
-        <h2>{t('trainer.done')}</h2>
-        <p>{t('trainer.goal')}</p>
-        {#if situation}<p>{t('trainer.now', { situation: situation.toLowerCase() })}</p>{/if}
-        {#if trainer.missed.length > 0}
-          <h3>{t('trainer.review')}</h3>
-          <ul>{#each trainer.missed as move, index (index)}<li>{@render title(move)}</li>{/each}</ul>
-        {:else}
+        <h2>{t(result ? `trainer.result_${result}` : 'trainer.done')}</h2>
+        {#if trainer.stopped}<p>{t('trainer.stopped')}</p>{/if}
+        {#if final && result}
+          <p>{t(`trainer.result_${result}_text`)}</p>
+          <p class="muted">{t('trainer.now', { situation: situationOf(final).toLowerCase() })}</p>
+        {/if}
+        {#if trainer.review.length > 0}
+          <TrainingReview entries={trainer.review} />
+        {:else if trainer.total > 0}
           <p>{t('trainer.perfect')}</p>
         {/if}
         <div class="buttons">
@@ -108,14 +115,15 @@
       {:else}
         <h2>{t('trainer.your_turn')}</h2>
         {#if lastMove}<p>{t('trainer.they_played')}: <strong>{@render title(lastMove)}</strong></p>{/if}
+        {#if trainer.outside && !trainer.taught}<p class="muted">{t('trainer.outside')}</p>{/if}
         {#if trainer.hint === 0}
           <p class="muted">{t('trainer.move_it')}</p>
         {:else if trainer.hint === 1}
           <p>{t('trainer.hint_piece')}</p>
-        {:else if trainer.taught}
-          <p><strong>{@render title(trainer.taught)}</strong></p>
+        {:else if trainer.suggested}
+          <p><strong>{@render title(trainer.suggested)}</strong></p>
         {/if}
-        {#if trainer.hint < 2}
+        {#if trainer.hint < 2 && trainer.suggested}
           <button class="button main" onclick={() => trainer.showHint()}>
             {t(trainer.hint === 0 ? 'trainer.hint' : 'coach.show_answer')}
           </button>
@@ -178,7 +186,7 @@
     font-weight: 400;
   }
 
-  .right {
+  .accepted {
     display: grid;
     gap: 6px;
     padding: 10px 12px;
@@ -186,7 +194,7 @@
     background: var(--panel-raised);
   }
 
-  .right h3 {
+  .accepted.taught h3 {
     color: var(--accent);
   }
 
@@ -218,11 +226,6 @@
   .main {
     justify-self: start;
     font-size: 15px;
-  }
-
-  ul {
-    margin: 0;
-    padding-left: 20px;
   }
 
   .label {

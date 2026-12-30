@@ -5,6 +5,7 @@
   import { app } from '../stores/app.svelte';
   import AboutSection from './AboutSection.svelte';
   import QualitySelect from './QualitySelect.svelte';
+  import VolumeSlider from './VolumeSlider.svelte';
 
   /** Potências de 2 entre os limites do PC, com o valor atual sempre presente. */
   const memoryOptions = $derived.by(() => {
@@ -42,13 +43,8 @@
         {#each Object.entries(LANGUAGE_NAMES) as [code, name] (code)}<option value={code}>{name}</option>{/each}
       </select>
 
-      <label for="sounds">{t('settings.sounds')}</label>
-      <input
-        id="sounds"
-        type="checkbox"
-        checked={app.settings.settings.sounds}
-        onchange={(event) => app.save({ sounds: event.currentTarget.checked })}
-      />
+      <label for="volume">{t('settings.volume')}</label>
+      <VolumeSlider id="volume" />
 
       <div>
         <span>{t('settings.quality')}</span>
@@ -95,13 +91,6 @@
     grid-template-columns: 1fr 190px;
     gap: 20px 16px;
     align-items: center;
-  }
-
-  input[type='checkbox'] {
-    justify-self: start;
-    width: 20px;
-    height: 20px;
-    accent-color: var(--accent);
   }
 
   .message {

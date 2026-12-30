@@ -48,8 +48,8 @@ pub struct Settings {
     pub hash_mb: Option<u32>,
     /// Números e sequências do motor à mostra, para quem já sabe lê-los.
     pub engine_details: bool,
-    /// Som ao mover e capturar peças.
-    pub sounds: bool,
+    /// Volume dos sons das peças, de 0 (mudo) a `MAX_VOLUME`.
+    pub volume: u8,
 }
 
 impl Default for Settings {
@@ -60,7 +60,7 @@ impl Default for Settings {
             threads: None,
             hash_mb: None,
             engine_details: false,
-            sounds: true,
+            volume: MAX_VOLUME,
         }
     }
 }
@@ -75,6 +75,7 @@ pub struct Hardware {
 }
 
 pub const MIN_HASH_MB: u32 = 16;
+const MAX_VOLUME: u8 = 10;
 
 impl Hardware {
     pub fn detect() -> Self {
@@ -108,7 +109,16 @@ impl Hardware {
 impl Settings {
     /// Um arquivo ausente ou estragado volta ao padrão em vez de impedir o app de abrir.
     pub fn load(path: &Path) -> Self {
-        fs::read_to_string(path).ok().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default()
+        fs::read_to_string(path).ok().and_then(|text| Self::read(&text)).unwrap_or_default()
+    }
+
+    fn read(text: &str) -> Option<Self> {
+        let saved: serde_json::Value = serde_json::from_str(text).ok()?;
+        // Antes do volume havia só ligado e desligado: quem desligou continua sem som.
+        let was_muted = saved.get("volume").is_none() && saved.get("sounds") == Some(&false.into());
+        let mut settings: Self = serde_json::from_value(saved).ok()?;
+        settings.volume = if was_muted { 0 } else { settings.volume.min(MAX_VOLUME) };
+        Some(settings)
     }
 
     /// Grava num arquivo temporário e troca, para uma queda de energia não deixar meio arquivo.
@@ -177,7 +187,7 @@ mod tests {
             threads: Some(3),
             hash_mb: None,
             engine_details: true,
-            sounds: false,
+            volume: 3,
         };
         settings.save(&path).unwrap();
         settings.save(&path).unwrap();
@@ -186,6 +196,11 @@ mod tests {
         assert_eq!(Settings::load(&path), Settings::default());
         fs::write(&path, "{\"quality\":\"fast\",\"opcao_futura\":1}").unwrap();
         assert_eq!(Settings::load(&path).quality, Quality::Fast);
+        for (text, volume) in [("{\"sounds\":false}", 0), ("{\"sounds\":true}", 10), ("{\"volume\":99}", 10)]
+        {
+            fs::write(&path, text).unwrap();
+            assert_eq!(Settings::load(&path).volume, volume, "{text}");
+        }
         fs::remove_dir_all(folder).unwrap();
     }
 }
