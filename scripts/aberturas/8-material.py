@@ -19,6 +19,7 @@ import chess
 
 tree = import_module("2-arvore")
 lines_check = import_module("7-linhas")
+neutro = import_module("neutro").neutro
 OUTPUT = tree.ROOT / "src-tauri/openings"
 SIDES = {"black": "pretas", "white": "brancas"}
 APPROVED = tree.DATA / "textos/teste.json"       # textos aprovados pelo autor, só de pretas
@@ -243,7 +244,7 @@ def main():
     for side, data_name in SIDES.items():
         comments = read_comments(data_name)
         table = positions(data_name, comments)
-        sides[side] = {"chapters": chapters(source, side, start, table, comments, engine), "positions": table}
+        sides[side] = neutro({"chapters": chapters(source, side, start, table, comments, engine), "positions": table})
         print(side, len(table), "posições,", sum(len(p["moves"]) for p in table.values()), "comentários")
     dump = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     # Uma posição por linha: o arquivo continua pequeno e o git mostra o que mudou.

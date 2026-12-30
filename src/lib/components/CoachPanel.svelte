@@ -28,6 +28,8 @@
     const mine = lastMove?.black === (coach.lesson?.side === 'black');
     return found === 'good' && !mine ? null : found;
   });
+  /** No Coach ainda não se treinou nada. Só numa pergunta há um lance esperado. */
+  const goodLabel = $derived(verdict !== 'good' ? undefined : t(coach.branch?.answer ? 'coach.good_other' : 'verdict.good_move'));
   const situation = $derived.by(() => {
     const evaluation = judgement?.evaluation;
     if (!evaluation) return '';
@@ -60,7 +62,7 @@
 {#snippet heading(move: Move)}
   <div class="heading">
     <h2>{describeMove(move)} <span class="san">{formatSan(move.san)}</span></h2>
-    {#if verdict}<VerdictTag {verdict} />{/if}
+    {#if verdict}<VerdictTag {verdict} label={goodLabel} />{/if}
   </div>
 {/snippet}
 
@@ -125,7 +127,7 @@
         {:else if judgement}
           <p>
             {#if judgement.verdict === 'good'}
-              {t(lastMove.black === (coach.lesson?.side === 'black') ? 'coach.good_mine' : 'coach.good_theirs')}
+              {t('coach.good')}
             {:else}
               {t('coach.bad')}
             {/if}

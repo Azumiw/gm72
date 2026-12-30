@@ -76,7 +76,7 @@
           <h3>{accepted.verdict === 'taught' ? t('coach.right') : ''} {@render title(acceptedMove)}</h3>
           {#if accepted.verdict !== 'taught'}
             <!-- Fora da aula não há um lance treinado com que comparar. -->
-            <div><VerdictTag verdict={accepted.verdict} label={accepted.view.choice || accepted.verdict !== 'good' ? undefined : t('trainer.good')} /></div>
+            <div><VerdictTag verdict={accepted.verdict} label={accepted.view.choice || accepted.verdict !== 'good' ? undefined : t('verdict.good_move')} /></div>
           {/if}
           {#if accepted.verdict !== 'taught' && accepted.verdict !== 'good'}
             {#if trainer.phase !== 'done'}<p class="muted">{t('trainer.later')}</p>{/if}
