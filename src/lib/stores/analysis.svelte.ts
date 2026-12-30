@@ -48,7 +48,7 @@ class AnalysisStore {
   #cancelling: Promise<void> = Promise.resolve();
 
   /** Termina quando a partida está na tela; a análise continua depois disso. */
-  async open(summary: GameSummary): Promise<void> {
+  async open(summary: Pick<GameSummary, 'pgn'>): Promise<void> {
     await this.#load(() => api.openGame(summary.pgn));
     // Partida já conhecida abre com a análise salva.
     if (this.game && !this.game.summary) void this.analyze(null);

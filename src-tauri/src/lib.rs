@@ -7,6 +7,7 @@ mod engine;
 mod history;
 mod openings;
 mod pgn;
+mod play;
 mod progress;
 mod settings;
 
@@ -41,6 +42,9 @@ pub fn run() {
             commands::openings::training_reply,
             commands::openings::outside_reply,
             commands::openings::judge_move,
+            commands::play::play_position,
+            commands::play::opponent_move,
+            commands::play::game_pgn,
             commands::progress::get_progress,
             commands::progress::finish_lesson,
             commands::progress::save_training,

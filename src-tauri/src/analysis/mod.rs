@@ -16,7 +16,7 @@ use shakmaty::fen::Fen;
 use shakmaty::{Chess, Color, EnPassantMode};
 
 pub use math::{MoveClass, classify};
-pub use runner::{Line, evaluate, evaluate_game};
+pub use runner::{Line, evaluate, evaluate_game, request_for};
 pub use score::{EngineLine, PositionEvaluation, Score};
 pub use view::{
     EvaluationView, GameView, MoveView, PositionView, describe_and_play, evaluation_view, game_accuracies,

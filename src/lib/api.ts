@@ -293,6 +293,23 @@ export interface OpeningProgress {
   review: { line: string[]; move: Move; name: LocalText | null; missed: number; seen: number }[];
 }
 
+// ---------- Partida contra o Stockfish ----------
+
+export type Strength = 'beginner' | 'intermediate' | 'hard';
+
+export interface PlayEnd {
+  reason: 'checkmate' | 'stalemate' | 'material' | 'repetition' | 'fifty_moves' | 'resignation';
+  /** `null` é empate. */
+  winner: Color | null;
+}
+
+export interface PlayView {
+  /** Todos os lances desde o início da partida. */
+  moves: Move[];
+  position: Position;
+  end: PlayEnd | null;
+}
+
 /** Um lance da pessoa no treino. */
 export interface TrainingAnswer {
   /** Lances até a posição em que ela jogou, em UCI. */
@@ -342,6 +359,13 @@ export const trainingReply = (opening: string, side: Color, moves: string[], lev
 export const outsideReply = (moves: string[], level: Level) =>
   invoke<string | null>('outside_reply', { moves, level });
 export const judgeMove = (moves: string[]) => invoke<Judgement>('judge_move', { moves });
+
+export const playPosition = (moves: string[]) => invoke<PlayView>('play_position', { moves });
+export const opponentMove = (moves: string[], strength: Strength) =>
+  invoke<string>('opponent_move', { moves, strength });
+/** `date` no formato do PGN: 2026.12.30. */
+export const gamePgn = (moves: string[], end: PlayEnd, white: string, black: string, date: string) =>
+  invoke<string>('game_pgn', { moves, end, white, black, date });
 
 export const getProgress = (opening: string, side: Color) =>
   invoke<OpeningProgress>('get_progress', { opening, side });

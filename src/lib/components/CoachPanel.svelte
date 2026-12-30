@@ -4,6 +4,7 @@
   import { formatSan, formatShare, inLanguage, t } from '../i18n/index.svelte';
   import { describeMove, describeSituation } from '../moveText';
   import { coach } from '../stores/coach.svelte';
+  import { play } from '../stores/play.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
   import MoveChip from './MoveChip.svelte';
@@ -46,6 +47,12 @@
     const { lesson, side } = coach;
     coach.close();
     if (lesson) void trainer.start(lesson.opening, side);
+  }
+
+  /** A partida segue da posição em que a aula acabou. */
+  function keepPlaying() {
+    const { lesson, view } = coach;
+    if (lesson && view) void play.prepare(view.moves.map((move) => move.uci), lesson.side);
   }
 
   let explanation: HTMLElement;
@@ -108,6 +115,7 @@
         {#if !coach.nextChapter}
           <button class="button primary" onclick={practice}>{t('trainer.start')}</button>
         {/if}
+        <button class="button" onclick={keepPlaying}>{t('play.continue')}</button>
         <button class="button" onclick={() => coach.goTo(0)}>{t('coach.repeat')}</button>
       </div>
     {:else if view && lastMove}

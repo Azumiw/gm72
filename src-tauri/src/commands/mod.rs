@@ -3,6 +3,7 @@
 
 mod error;
 pub mod openings;
+pub mod play;
 pub mod progress;
 
 use std::path::PathBuf;

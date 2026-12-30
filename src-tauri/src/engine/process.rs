@@ -7,11 +7,9 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::time::{Duration, Instant};
 
 use super::uci::SearchCollector;
-use super::{CancelToken, EngineError, EngineOptions, SearchRequest};
+use super::{CancelToken, EngineError, EngineOptions, Mode, SearchRequest};
 use crate::analysis::PositionEvaluation;
 
-/// Quantos lances sugerir por posição.
-const MULTI_PV: u32 = 3;
 /// A primeira abertura pode ser lenta: o antivírus examina os 100 MB do arquivo.
 const START_TIMEOUT: Duration = Duration::from_secs(60);
 const REPLY_TIMEOUT: Duration = Duration::from_secs(20);
@@ -24,6 +22,7 @@ pub struct EngineProcess {
     /// Linhas lidas por uma thread própria, para poder esperar com tempo limite.
     lines: Receiver<String>,
     configured: Option<EngineOptions>,
+    mode: Option<Mode>,
     #[cfg(windows)]
     _job: Option<windows_job::KillOnCloseJob>,
 }
@@ -62,12 +61,12 @@ impl EngineProcess {
             stdin,
             lines,
             configured: None,
+            mode: None,
             #[cfg(windows)]
             _job: job,
         };
         process.send("uci")?;
         process.wait_for("uciok", START_TIMEOUT).map_err(|_| EngineError::CouldNotStart)?;
-        process.send(&format!("setoption name MultiPV value {MULTI_PV}"))?;
         Ok(process)
     }
 
@@ -83,11 +82,49 @@ impl EngineProcess {
         Ok(())
     }
 
-    pub fn search(
+    /// Quantos lances comparar e com que força. Também só é enviado quando muda.
+    fn set_mode(&mut self, mode: Mode) -> Result<(), EngineError> {
+        if self.mode == Some(mode) {
+            return Ok(());
+        }
+        self.send(&format!("setoption name MultiPV value {}", mode.lines))?;
+        self.send(&format!("setoption name UCI_LimitStrength value {}", mode.elo.is_some()))?;
+        if let Some(elo) = mode.elo {
+            self.send(&format!("setoption name UCI_Elo value {elo}"))?;
+        }
+        self.mode = Some(mode);
+        Ok(())
+    }
+
+    /// Avalia a posição, comparando os `lines` melhores lances.
+    pub fn evaluate(
+        &mut self,
+        request: &SearchRequest,
+        lines: u32,
+        cancel: &CancelToken,
+    ) -> Result<PositionEvaluation, EngineError> {
+        self.set_mode(Mode { lines, elo: None })?;
+        let (found, _) = self.search(request, cancel)?;
+        found.finish(request.turn).ok_or(EngineError::NotResponding)
+    }
+
+    /// O lance que o Stockfish joga com a força limitada, em UCI.
+    pub fn play(
+        &mut self,
+        request: &SearchRequest,
+        elo: u32,
+        cancel: &CancelToken,
+    ) -> Result<String, EngineError> {
+        self.set_mode(Mode { lines: 1, elo: Some(elo) })?;
+        self.search(request, cancel).map(|(_, chosen)| chosen)
+    }
+
+    /// Devolve tudo que o motor informou e o lance que ele escolheu.
+    fn search(
         &mut self,
         request: &SearchRequest,
         cancel: &CancelToken,
-    ) -> Result<PositionEvaluation, EngineError> {
+    ) -> Result<(SearchCollector, String), EngineError> {
         let mut position = format!("position fen {}", request.start_fen);
         if !request.moves.is_empty() {
             position.push_str(" moves ");
@@ -104,8 +141,9 @@ impl EngineProcess {
                 Ok(line) => {
                     last_sign_of_life = Instant::now();
                     asked_if_alive = false;
-                    if line.starts_with("bestmove") {
-                        return collector.finish(request.turn).ok_or(EngineError::NotResponding);
+                    if let Some(chosen) = line.strip_prefix("bestmove ") {
+                        let chosen = chosen.split_whitespace().next().unwrap_or_default();
+                        return Ok((collector, chosen.to_owned()));
                     }
                     collector.read(&line);
                 }

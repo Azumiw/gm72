@@ -5,7 +5,8 @@
     /** Faixas acima e abaixo do tabuleiro. */
     top: Snippet;
     bottom: Snippet;
-    bar: Snippet;
+    /** Sem ela, o tabuleiro ocupa também o lugar da barra. */
+    bar?: Snippet;
     board: Snippet;
     panel: Snippet;
   }
@@ -15,10 +16,10 @@
 <!-- Tabuleiro com a barra de avaliação à esquerda e um painel à direita. -->
 <div class="screen">
   <div class="board-area">
-    <div class="board-column">
+    <div class={['board-column', { bare: !bar }]}>
       <div class="strip">{@render top()}</div>
       <div class="board-row">
-        {@render bar()}
+        {@render bar?.()}
         {@render board()}
       </div>
       <div class="strip">{@render bottom()}</div>
@@ -55,6 +56,11 @@
       8px
     );
     width: calc(var(--board-size) + var(--bar-width) + var(--bar-gap));
+  }
+
+  .board-column.bare {
+    --bar-width: 0px;
+    --bar-gap: 0px;
   }
 
   .board-row {

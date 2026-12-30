@@ -82,14 +82,23 @@ fn evaluate_at(
     if let Some(score) = Score::of_finished_game(position) {
         return Ok(PositionEvaluation { score, depth: 0, lines: Vec::new() });
     }
-    // Os lances anteriores vão junto para o motor reconhecer empate por repetição.
-    let request = SearchRequest {
+    engine.evaluate(&request_at(line, position, ply, nodes), options, cancel)
+}
+
+/// Os lances anteriores vão junto para o motor reconhecer empate por repetição.
+fn request_at(line: &Line, position: &Chess, ply: usize, nodes: u64) -> SearchRequest {
+    SearchRequest {
         start_fen: fen_of(&line.start),
         moves: line.uci_moves()[..ply].to_vec(),
         turn: position.turn(),
         nodes,
-    };
-    engine.evaluate(&request, options, cancel)
+    }
+}
+
+/// O pedido ao motor para a última posição da linha.
+pub fn request_for(line: &Line, nodes: u64) -> SearchRequest {
+    let last = line.positions().pop().expect("há sempre a posição inicial");
+    request_at(line, &last, line.moves.len(), nodes)
 }
 
 #[cfg(test)]

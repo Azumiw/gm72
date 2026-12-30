@@ -19,6 +19,10 @@ use shakmaty::Color;
 use crate::analysis::PositionEvaluation;
 use process::EngineProcess;
 
+/// Quantos lances sugerir por posição na análise.
+const SUGGESTIONS: u32 = 3;
+/// Mais do que o maior número de lances possíveis numa posição.
+const EVERY_MOVE: u32 = 256;
 /// Avaliações guardadas na sessão. Cada uma ocupa cerca de 1 KB.
 const CACHE_LIMIT: usize = 20_000;
 /// Parado, o Stockfish ainda ocupa centenas de MB. Depois deste tempo sem uso ele
@@ -39,6 +43,14 @@ pub struct SearchRequest {
     pub moves: Vec<String>,
     pub turn: Color,
     pub nodes: u64,
+}
+
+/// Como o motor deve procurar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Mode {
+    lines: u32,
+    /// Força limitada, na escala do Stockfish. `None` é a força total.
+    elo: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -110,33 +122,19 @@ impl Engine {
         lock(&self.current_job).cancel();
     }
 
-    /// Avalia uma posição. Se o motor falhar, abre outro e tenta mais uma vez.
+    /// Avalia uma posição.
     pub fn evaluate(
         &self,
         request: &SearchRequest,
         options: EngineOptions,
         cancel: &CancelToken,
     ) -> Result<PositionEvaluation, EngineError> {
-        if cancel.is_cancelled() {
-            return Err(EngineError::Cancelled);
-        }
-        if let Some(known) = lock(&self.cache).get(request) {
+        if !cancel.is_cancelled()
+            && let Some(known) = lock(&self.cache).get(request)
+        {
             return Ok(known.clone());
         }
-
-        let mut slot = lock(&self.process);
-        let mut result = self.evaluate_once(&mut slot, request, options, cancel);
-        if matches!(result, Err(EngineError::Died | EngineError::NotResponding)) {
-            result = self.evaluate_once(&mut slot, request, options, cancel);
-        }
-        slot.last_used = Some(Instant::now());
-        if slot.process.is_some() && !slot.watched {
-            slot.watched = true;
-            let (process, limit) = (Arc::downgrade(&self.process), self.idle_limit);
-            std::thread::spawn(move || stop_when_idle(&process, limit));
-        }
-        drop(slot);
-
+        let result = self.run(options, cancel, |process| process.evaluate(request, SUGGESTIONS, cancel));
         if let Ok(evaluation) = &result {
             let mut cache = lock(&self.cache);
             if cache.len() >= CACHE_LIMIT {
@@ -147,18 +145,62 @@ impl Engine {
         result
     }
 
-    fn evaluate_once(
+    /// Compara todos os lances possíveis. Não fica guardado: ocuparia muita memória.
+    pub fn evaluate_every_move(
         &self,
-        slot: &mut Slot,
         request: &SearchRequest,
         options: EngineOptions,
         cancel: &CancelToken,
     ) -> Result<PositionEvaluation, EngineError> {
+        self.run(options, cancel, |process| process.evaluate(request, EVERY_MOVE, cancel))
+    }
+
+    /// O lance do Stockfish com a força limitada, de 1320 a 3190. Varia a cada pedido.
+    pub fn play(
+        &self,
+        request: &SearchRequest,
+        elo: u32,
+        options: EngineOptions,
+        cancel: &CancelToken,
+    ) -> Result<String, EngineError> {
+        self.run(options, cancel, |process| process.play(request, elo, cancel))
+    }
+
+    /// Faz um pedido ao motor. Se ele falhar, abre outro e tenta mais uma vez.
+    fn run<T>(
+        &self,
+        options: EngineOptions,
+        cancel: &CancelToken,
+        action: impl Fn(&mut EngineProcess) -> Result<T, EngineError>,
+    ) -> Result<T, EngineError> {
+        if cancel.is_cancelled() {
+            return Err(EngineError::Cancelled);
+        }
+        let mut slot = lock(&self.process);
+        let mut result = self.run_once(&mut slot, options, &action);
+        if matches!(result, Err(EngineError::Died | EngineError::NotResponding)) {
+            result = self.run_once(&mut slot, options, &action);
+        }
+        slot.last_used = Some(Instant::now());
+        if slot.process.is_some() && !slot.watched {
+            slot.watched = true;
+            let (process, limit) = (Arc::downgrade(&self.process), self.idle_limit);
+            std::thread::spawn(move || stop_when_idle(&process, limit));
+        }
+        result
+    }
+
+    fn run_once<T>(
+        &self,
+        slot: &mut Slot,
+        options: EngineOptions,
+        action: impl Fn(&mut EngineProcess) -> Result<T, EngineError>,
+    ) -> Result<T, EngineError> {
         let mut process = match slot.process.take() {
             Some(process) => process,
             None => EngineProcess::start(&self.executable)?,
         };
-        let result = process.configure(options).and_then(|()| process.search(request, cancel));
+        let result = process.configure(options).and_then(|()| action(&mut process));
         // Depois de uma falha o processo é descartado (e encerrado) aqui.
         if matches!(result, Ok(_) | Err(EngineError::Cancelled)) {
             slot.process = Some(process);
@@ -246,6 +288,23 @@ mod tests {
         assert_eq!(result.score, result.lines[0].score);
         assert!(result.depth > 5);
         assert!(matches!(result.score, Score::Cp(cp) if cp.abs() < 100));
+    }
+
+    /// O jogador limitado e a análise usam o mesmo processo: um não pode afetar o outro.
+    #[test]
+    fn a_weak_player_does_not_weaken_the_analysis() {
+        let engine = engine();
+        let token = CancelToken::default();
+        let start = request(START, 20_000);
+        let legal = |uci: &str| {
+            let moves = Chess::default().legal_moves();
+            moves.iter().any(|m| m.to_uci(CastlingMode::Standard).to_string() == uci)
+        };
+        assert!(legal(&engine.play(&start, 1320, OPTIONS, &token).unwrap()));
+        assert_eq!(engine.evaluate_every_move(&start, OPTIONS, &token).unwrap().lines.len(), 20);
+        let mate = "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1";
+        let result = engine.evaluate(&request(mate, 50_000), OPTIONS, &token).unwrap();
+        assert_eq!((result.score, result.lines.len()), (Score::Mate(1), 3));
     }
 
     #[test]

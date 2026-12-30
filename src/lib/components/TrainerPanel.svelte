@@ -4,6 +4,7 @@
   import { formatSan, inLanguage, t } from '../i18n/index.svelte';
   import { describeMove, describeSituation, openingResult } from '../moveText';
   import { coach } from '../stores/coach.svelte';
+  import { play } from '../stores/play.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
   import CommentParagraph from './CommentParagraph.svelte';
@@ -24,6 +25,16 @@
 
   const situationOf = ({ situation, score }: Evaluation) =>
     describeSituation(situation, score.kind === 'mate' ? Math.abs(score.value) : 0);
+
+  /** Depois de um mate não há como seguir. */
+  const canKeepPlaying = $derived(Object.keys(trainer.current?.position.destinations ?? {}).length > 0);
+
+  function keepPlaying(): void {
+    if (!trainer.current) return;
+    // O nível do treino é o palpite; dá para trocar antes de começar.
+    play.strength = trainer.level;
+    void play.prepare(trainer.current.moves.map((move) => move.uci), trainer.side);
+  }
 
   function showProgress(): void {
     coach.mode = 'progress';
@@ -101,9 +112,15 @@
         {:else if trainer.total > 0}
           <p>{t('trainer.perfect')}</p>
         {/if}
+        {#if canKeepPlaying}
+          <p>{t(result === 'winning' || result === 'clear' || result === 'slight' ? 'play.invite_better' : 'play.invite')}</p>
+        {/if}
         <div class="buttons">
+          {#if canKeepPlaying}
+            <button class="button primary main" onclick={keepPlaying}>{t('play.continue')}</button>
+          {/if}
           <button
-            class="button primary main"
+            class={['button main', { primary: !canKeepPlaying }]}
             onclick={() => void trainer.start(trainer.opening!, trainer.side, trainer.reviewing)}
           >
             {t('trainer.again')}
