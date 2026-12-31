@@ -12,8 +12,9 @@ use super::study::{StudyView, study, study_with};
 pub struct GuidedView {
     pub goal: Text,
     pub tasks: Vec<Task>,
-    /// A posição antes do primeiro lance do capítulo.
+    /// O tabuleiro inicial.
     pub start: StudyView,
+    /// Todos os lances, desde os que definem a abertura.
     pub moves: Vec<GuidedMove>,
     pub mistakes: Vec<MistakeView>,
     pub why: Why,
@@ -34,7 +35,7 @@ pub struct GuidedMove {
 
 #[derive(Debug, Serialize)]
 pub struct MistakeView {
-    /// O lance da linha que a pessoa deveria ter jogado.
+    /// O lance da linha que a pessoa deveria ter jogado, contado do começo da partida.
     pub ply: usize,
     /// O erro, em UCI.
     pub played: String,
@@ -64,12 +65,15 @@ pub fn guided(opening: &Opening, side: Side, chapter: &Chapter, script: &GuidedS
         study_with(opening, side, &line, None, Some(&branch.score))
     };
 
-    let start = study(opening, side, &line_to(0))?;
-    let mut moves = Vec::with_capacity(chapter.moves.len());
-    for (ply, texts) in script.moves.iter().enumerate() {
-        let view = study(opening, side, &line_to(ply + 1))?;
+    let start = study(opening, side, &[])?;
+    let first_ply = opening.start.len();
+    let whole_line = line_to(chapter.moves.len());
+    let mut moves = Vec::with_capacity(whole_line.len());
+    for (index, texts) in script.start.iter().chain(&script.moves).enumerate() {
+        let view = study(opening, side, &whole_line[..=index])?;
         moves.push(GuidedMove {
-            mine: view.choice.as_ref()?.mine,
+            // Os lances que definem a abertura não estão no material, então vale a cor.
+            mine: view.moves.last()?.black == (side == Side::Black),
             view,
             say: texts.say.clone(),
             task: texts.task,
@@ -81,7 +85,7 @@ pub fn guided(opening: &Opening, side: Side, chapter: &Chapter, script: &GuidedS
         .iter()
         .map(|mistake| {
             Some(MistakeView {
-                ply: mistake.branch.ply,
+                ply: first_ply + mistake.branch.ply,
                 played: mistake.branch.line.first()?.clone(),
                 view: end_of(&mistake.branch)?,
                 text: mistake.text.clone(),
@@ -115,7 +119,7 @@ pub fn guided(opening: &Opening, side: Side, chapter: &Chapter, script: &GuidedS
         start,
         moves,
         mistakes,
-        why: script.why.clone(),
+        why: Why { ply: first_ply + script.why.ply, ..script.why.clone() },
         surprises,
     })
 }
@@ -132,7 +136,7 @@ mod tests {
             for chapter in opening.side(side).chapters.iter().filter(|chapter| chapter.guided.is_some()) {
                 let view = lesson(opening, side, &chapter.id).expect("aula quebrada").guided;
                 let view = view.expect("a aula guiada sumiu");
-                assert_eq!(view.moves.len(), chapter.moves.len());
+                assert_eq!(view.moves.len(), opening.start.len() + chapter.moves.len());
                 found.push((side, view));
             }
         }
@@ -177,8 +181,9 @@ mod tests {
             let mut before = &lesson.start;
             for played in &lesson.moves {
                 let answer = &played.view.moves.last().unwrap().uci;
-                assert_eq!(played.mine, before.next[0].mine, "{side:?} {answer}");
-                if played.mine {
+                // Antes de a abertura estar definida, o material não ensina nada.
+                if played.mine && !before.next.is_empty() {
+                    assert!(before.next[0].mine, "{side:?} {answer}");
                     assert_eq!(before.next[0].played.uci, *answer, "{side:?}");
                 }
                 assert!(played.task.is_none_or(|task| task < lesson.tasks.len()));

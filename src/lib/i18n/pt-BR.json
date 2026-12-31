@@ -259,6 +259,8 @@
   "trainer.better": "Melhor:",
   "trainer.lesson_move": "Na aula:",
   "trainer.review_tip": "Clique num lance para ver a posição e a explicação.",
+  "play.captured": "Peças capturadas: {pieces}",
+  "play.ahead": "Vantagem de {points} em peças",
   "play.continue": "Continuar jogando",
   "play.invite_better": "Você saiu melhor da abertura. Quer tentar ganhar a partida?",
   "play.invite": "Quer ver no que esta partida dá? Continue contra o Stockfish.",

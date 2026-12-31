@@ -335,6 +335,8 @@ export interface PlayView {
   /** Todos os lances desde o início da partida. */
   moves: Move[];
   position: Position;
+  /** Peças capturadas por cada lado, e os pontos das brancas menos os das pretas. */
+  material: { by_white: Piece[]; by_black: Piece[]; balance: number };
   end: PlayEnd | null;
 }
 

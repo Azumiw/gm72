@@ -6,7 +6,7 @@
 - A primeira aula de pretas tem um formato novo, em seis partes: ver a linha uma vez, jogá-la com ajuda, jogá-la sozinho, responder a lances diferentes do adversário e seguir para uma partida. Dá para entrar direto em "Fazer sozinho".
 - Treinador, na mesma aba: você joga a abertura e o adversário responde como jogadores iniciantes ou intermediários respondem. Só um lance muito ruim precisa ser refeito; os outros seguem, com o Stockfish como adversário quando a partida sai da aula. No fim, uma mensagem conforme a vantagem e a lista dos lances que dava para melhorar, com a explicação de cada um.
 - Evolução, na mesma aba: o app lembra as aulas vistas e os treinos terminados, compara o começo com agora e lista as posições para rever, que podem ser treinadas direto dali.
-- No fim de uma aula ou de um treino, "Continuar jogando" segue a partida contra o Stockfish, em três níveis. Dá para voltar um lance ou desistir, e a partida terminada abre direto na análise.
+- No fim de uma aula ou de um treino, "Continuar jogando" segue a partida contra o Stockfish, em três níveis. Dá para voltar um lance ou desistir, e a partida terminada abre direto na análise. A tela mostra as peças capturadas e quem tem mais pontos em peças, e dá para rever os lances anteriores pelos botões ou pelas setas do teclado.
 - Nos textos das aberturas, passar o mouse sobre uma casa ou peça citada ("peão de e7") a mostra no tabuleiro.
 - Sons ao mover e capturar peças, com volume de 0 a 10 em Configurações.
 - O Stockfish agora é desligado depois de 30 segundos sem uso e volta sozinho quando é preciso. Antes ele ficava ocupando centenas de MB de memória até o app ser fechado.

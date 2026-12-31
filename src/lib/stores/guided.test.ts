@@ -23,7 +23,7 @@ const LINE = ['e4d5', 'd8d5', 'b1c3', 'd5a5'];
 const after = (count: number) => [START, ...LINE.slice(0, count)].join(' ');
 
 const lesson = {
-  opening: 'x', side: 'black', chapter: 'main', name: text, steps: [], start_ply: 2,
+  opening: 'x', side: 'black', chapter: 'main', name: text, steps: [], start_ply: 0,
   guided: {
     goal: text, tasks: [], start: view(START),
     moves: LINE.map((_, index) => ({ view: view(after(index + 1)), mine: index % 2 === 1, say: text, task: null, hint: index % 2 === 1 ? text : null })),
@@ -102,6 +102,16 @@ test('sozinho, o que se errou é salvo para rever e volta uma vez', async () => 
   await play('d5', 'a5');
   expect([guided.retrying, guided.phase, line()]).toEqual([null, 'done', after(4)]);
   expect(api.saveTraining).toHaveBeenCalledOnce();
+});
+
+test('um erro antes de a abertura estar definida volta, mas não vai para rever', async () => {
+  guided.begin({ ...lesson, start_ply: 3 }, 'alone');
+  await settle();
+  guided.showHint();
+  await play('d8', 'd5');
+  await play('d5', 'a5');
+  expect(vi.mocked(api.saveTraining).mock.calls[0]![4]).toEqual([{ line: after(3).split(' '), first_try: true }]);
+  expect([guided.missed, guided.toReview, guided.retrying]).toEqual([[1], 0, 0]);
 });
 
 test('um lance bom fora da aula deixa tentar de novo e não é erro', async () => {

@@ -1,9 +1,11 @@
 <script lang="ts">
+  import type { Move } from '../api';
   import { describeError } from '../errors';
   import { t } from '../i18n/index.svelte';
   import { analysis } from '../stores/analysis.svelte';
   import { play } from '../stores/play.svelte';
   import MoveChip from './MoveChip.svelte';
+  import NavigationButtons from './NavigationButtons.svelte';
   import OpponentMove from './OpponentMove.svelte';
 
   /** A ação que espera um "sim": as duas encerram a partida. */
@@ -19,6 +21,16 @@
     else play.resign();
     confirming = null;
   }
+
+  /** Um par de lances por linha. */
+  const rows = $derived.by(() => {
+    const result: { number: number; cells: { move: Move; count: number }[] }[] = [];
+    play.current?.moves.forEach((move, index) => {
+      if (!move.black) result.push({ number: move.number, cells: [] });
+      result.at(-1)?.cells.push({ move, count: index + 1 });
+    });
+    return result;
+  });
 
   let line = $state<HTMLElement>();
   $effect(() => {
@@ -90,18 +102,30 @@
     {/if}
   </div>
 
-  {#if play.view}
+  {#if play.current && play.view}
     <section>
-      <h3>{t('coach.line')}</h3>
-      <div class="line" bind:this={line}>
-        {#each play.current?.moves ?? [] as move, index (index)}
-          <span>
-            {#if !move.black}<span class="number numbers">{move.number}.</span>{/if}
-            <MoveChip plain {move} current={index === play.view.moves.length - 1} onclick={() => void play.look(index + 1)} />
-          </span>
+      <h3>{t('move.list')}</h3>
+      <div class="list" bind:this={line}>
+        {#each rows as row (row.number)}
+          <div class="row">
+            <span class="number numbers">{row.number}.</span>
+            {#each row.cells as { move, count } (count)}
+              <MoveChip plain {move} current={count === play.view.moves.length} onclick={() => void play.look(count)} />
+            {/each}
+          </div>
         {/each}
       </div>
     </section>
+    {#if play.phase !== 'setup'}
+      <NavigationButtons
+        atStart={play.view.moves.length === 0}
+        atEnd={play.peek === null}
+        onfirst={() => void play.look(0)}
+        onprevious={() => play.step(-1)}
+        onnext={() => play.step(1)}
+        onlast={() => play.backFromPeek()}
+      />
+    {/if}
   {/if}
 </aside>
 
@@ -119,12 +143,20 @@
   .content {
     display: grid;
     align-content: start;
-    flex: 1 1 0;
+    flex: 0 1 auto;
     gap: 12px;
     min-height: 120px;
     overflow-y: auto;
     font-size: 16px;
     line-height: 1.6;
+  }
+
+  /* A lista fica com o espaço que sobra e rola sozinha. */
+  section {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 110px;
   }
 
   h2 {
@@ -188,24 +220,26 @@
     opacity: 0.5;
   }
 
-  .line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1px 3px;
-    max-height: 190px;
+  .list {
+    flex: 1 1 0;
+    min-height: 0;
     overflow-y: auto;
-    font-size: 14px;
   }
 
-  .line > span {
-    display: inline-flex;
+  .row {
+    display: grid;
+    grid-template-columns: 34px 1fr 1fr;
     align-items: center;
-    gap: 2px;
-    white-space: nowrap;
+    justify-items: start;
+    padding: 2px 0;
+  }
+
+  .row:nth-child(even) {
+    background: rgb(255 255 255 / 3%);
   }
 
   .number {
+    padding-left: 6px;
     color: var(--text-muted);
     font-size: 13px;
   }

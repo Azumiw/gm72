@@ -259,6 +259,8 @@
   "trainer.better": "Better:",
   "trainer.lesson_move": "In the lesson:",
   "trainer.review_tip": "Click a move to see the position and the explanation.",
+  "play.captured": "Captured pieces: {pieces}",
+  "play.ahead": "Ahead by {points} in pieces",
   "play.continue": "Keep playing",
   "play.invite_better": "You came out of the opening better. Want to try to win the game?",
   "play.invite": "Want to see where this game goes? Keep playing against Stockfish.",

@@ -215,6 +215,8 @@ def guided_lesson(source, moves, sans, start, engine):
     result = {
         "goal": two(source["goal"]),
         "tasks": [{"name": two(task["name"]), "text": two(task["text"])} for task in source["tasks"]],
+        # Os lances que definem a abertura também são vistos e jogados na aula.
+        "start": [{field: two(move[field]) for field in ("say", "hint") if field in move} for move in source["start"]],
         "moves": [], "mistakes": [], "surprises": [],
         "why": {
             "ply": sans.index(source["why"]["after"]), "question": two(source["why"]["question"]),

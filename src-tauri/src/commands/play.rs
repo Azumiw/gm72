@@ -5,13 +5,14 @@ use tauri::{AppHandle, Manager};
 
 use super::{AppState, CommandResult, lock, read_line, run_in_background};
 use crate::analysis::{self, MoveView, PositionView};
-use crate::play::{self, End, Strength};
+use crate::play::{self, End, Material, Strength};
 
 /// A partida como está no tabuleiro.
 #[derive(Serialize)]
 pub struct PlayView {
     moves: Vec<MoveView>,
     position: PositionView,
+    material: Material,
     end: Option<End>,
 }
 
@@ -19,8 +20,14 @@ pub struct PlayView {
 pub fn play_position(moves: Vec<String>) -> CommandResult<PlayView> {
     let line = read_line(None, &moves)?;
     let mut position = line.start.clone();
-    let moves = line.moves.iter().map(|&played| analysis::describe_and_play(&mut position, played)).collect();
-    Ok(PlayView { moves, position: analysis::position_view(&position, None), end: play::end_of(&line) })
+    let moves: Vec<_> =
+        line.moves.iter().map(|&played| analysis::describe_and_play(&mut position, played)).collect();
+    Ok(PlayView {
+        material: play::material_of(&position, &moves),
+        moves,
+        position: analysis::position_view(&position, None),
+        end: play::end_of(&line),
+    })
 }
 
 /// O lance do adversário, em UCI. Um pedido novo cancela o anterior.

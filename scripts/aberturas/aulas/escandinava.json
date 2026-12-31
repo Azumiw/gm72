@@ -37,6 +37,11 @@
             {"name": ["Peças para fora", "Pieces out"], "text": ["Peças para fora: os dois cavalos.", "Pieces out: both knights."]},
             {"name": ["A ordem certa", "The right order"], "text": ["A ordem certa: o bispo de c8 sai antes do peão de e7.", "The right order: the bishop on c8 comes out before the pawn on e7 moves."]}
           ],
+          "start": [
+            {"say": ["As brancas começam com o peão no centro.", "White starts with a pawn in the center."]},
+            {"say": ["Você desafia esse peão na hora. Esta é a Defesa Escandinava.", "You challenge that pawn right away. This is the Scandinavian Defense."],
+              "hint": ["As brancas puseram um peão no centro. Que peão seu já pode desafiá-lo?", "White put a pawn in the center. Which of your pawns can challenge it already?"]}
+          ],
           "moves": [
             {"san": "exd5", "say": ["As brancas capturam o seu peão. Você já recupera.", "White captures your pawn. You are about to win it back."]},
             {"san": "Qxd5", "say": ["A dama recupera o peão. Os dois lados ficam iguais de novo.", "The queen wins the pawn back. Both sides are even again."],

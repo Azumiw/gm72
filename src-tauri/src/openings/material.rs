@@ -129,6 +129,8 @@ pub struct Chapter {
 pub struct GuidedScript {
     pub goal: Text,
     pub tasks: Vec<Task>,
+    /// Um por lance que define a abertura: a aula começa do tabuleiro inicial.
+    pub start: Vec<MoveScript>,
     /// Um por lance do capítulo.
     pub moves: Vec<MoveScript>,
     pub mistakes: Vec<Mistake>,

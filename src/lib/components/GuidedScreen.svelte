@@ -53,7 +53,7 @@
     <FlipButton onflip={() => (guided.flipped = !guided.flipped)} />
   {/snippet}
   {#snippet bar()}
-    <EvalBar evaluation={guided.view?.position.evaluation ?? null} flipped={guided.flipped} keepLast />
+    <EvalBar evaluation={guided.view?.position.evaluation ?? null} flipped={guided.flipped} keepLast={guided.attempt !== null || guided.peek !== null} />
   {/snippet}
   {#snippet board()}
     <Board

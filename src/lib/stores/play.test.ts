@@ -67,6 +67,26 @@ test('voltar enquanto o adversário pensa descarta a resposta atrasada', async (
   expect([line(), play.phase]).toEqual(['e2e4 d7d5 e4d5', 'mine']);
 });
 
+test('rever um lance antigo não interrompe o adversário', async () => {
+  await begin();
+  vi.mocked(api.opponentMove).mockResolvedValue('b1c3');
+  void play.movePiece('d8', 'd5');
+  await vi.advanceTimersByTimeAsync(10);
+  play.step(-1);
+  await vi.advanceTimersByTimeAsync(10);
+  play.step(-1);
+  await vi.runAllTimersAsync();
+  expect(api.cancelAnalysis).not.toHaveBeenCalled();
+  expect([line(), play.phase, play.canMove]).toEqual(['e2e4 d7d5', 'mine', false]);
+  play.step(-9);
+  await vi.runAllTimersAsync();
+  expect(play.view?.moves).toHaveLength(0);
+  await play.look(4);
+  play.step(1);
+  await vi.runAllTimersAsync();
+  expect([line(), play.peek, play.canMove]).toEqual(['e2e4 d7d5 e4d5 d8d5 b1c3', null, true]);
+});
+
 test('a análise de outra partida vem primeiro, e o jogo continua depois dela', async () => {
   analysis.progress = { done: 0, total: 10 };
   await begin();

@@ -51,6 +51,7 @@ class PlayStore {
 
   /** Identifica o pedido mais recente; respostas de pedidos antigos são ignoradas. */
   #request = 0;
+  #peekRequest = 0;
 
   /** Mostra a posição e deixa escolher o nível. */
   async prepare(moves: string[], side: Color): Promise<void> {
@@ -149,19 +150,30 @@ class PlayStore {
     this.phase = 'over';
   }
 
-  /** Mostra a posição depois do lance `count`. */
+  /** Mostra a posição depois do lance `count`; 0 é o tabuleiro inicial. */
   async look(count: number): Promise<void> {
-    // Durante a resposta do adversário, o tabuleiro ainda vai mudar.
-    if (!this.current || this.phase === 'theirs') return;
-    if (count === this.current.moves.length) return this.backFromPeek();
-    const request = this.#newRequest(this.peek);
-    await this.#guard(request, async () => {
-      const view = await api.playPosition(uciOf(this.current!).slice(0, count));
-      if (request === this.#request) this.peek = view;
-    });
+    const { current } = this;
+    if (!current || count < 0) return;
+    if (count >= current.moves.length) return this.backFromPeek();
+    // Conta à parte dos outros pedidos: olhar um lance antigo não pode
+    // interromper o adversário, que talvez esteja pensando.
+    const request = ++this.#peekRequest;
+    preview.clear();
+    try {
+      const view = await api.playPosition(uciOf(current).slice(0, count));
+      if (request === this.#peekRequest) this.peek = view;
+    } catch (thrown) {
+      if (request === this.#peekRequest) this.error = toCommandError(thrown);
+    }
+  }
+
+  /** Anda `steps` lances a partir da posição mostrada. */
+  step(steps: number): void {
+    if (this.view) void this.look(Math.max(0, this.view.moves.length + steps));
   }
 
   backFromPeek(): void {
+    this.#peekRequest++;
     this.peek = null;
     preview.clear();
   }
@@ -182,13 +194,12 @@ class PlayStore {
     });
   }
 
-  #newRequest(peek: PlayView | null = null): number {
+  #newRequest(): number {
     if (this.phase === 'theirs' && !this.waiting) void api.cancelAnalysis().catch((error: unknown) => console.error(error));
     this.waiting = false;
     this.promotion = null;
     this.error = null;
-    this.peek = peek;
-    preview.clear();
+    this.backFromPeek();
     return ++this.#request;
   }
 

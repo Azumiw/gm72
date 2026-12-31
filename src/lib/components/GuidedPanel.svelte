@@ -197,7 +197,11 @@
         </div>
       {:else}
         <h2>{t('guided.alone_done')}</h2>
-        <p>{guided.missed.length === 0 ? t('guided.alone_clean') : t(guided.missed.length === 1 ? 'guided.alone_missed_one' : 'guided.alone_missed', { count: guided.missed.length })}</p>
+        {#if guided.missed.length === 0}
+          <p>{t('guided.alone_clean')}</p>
+        {:else if guided.toReview > 0}
+          <p>{t(guided.toReview === 1 ? 'guided.alone_missed_one' : 'guided.alone_missed', { count: guided.toReview })}</p>
+        {/if}
         <div class="buttons">
           <button class="button primary main" onclick={() => guided.goTo('surprise')}>{t('guided.go_surprise')}</button>
           <button class="button main" onclick={() => guided.goTo('alone')}>{t('guided.repeat_alone')}</button>

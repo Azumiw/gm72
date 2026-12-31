@@ -6,6 +6,7 @@
   import BackButton from './BackButton.svelte';
   import Board from './Board.svelte';
   import BoardLayout from './BoardLayout.svelte';
+  import CapturedPieces from './CapturedPieces.svelte';
   import FlipButton from './FlipButton.svelte';
   import PlayPanel from './PlayPanel.svelte';
 
@@ -23,7 +24,22 @@
     else play.leave();
   }
 
+  const theirs = $derived(play.side === 'white' ? 'black' : 'white');
+
+  const STEPS: Record<string, () => void> = {
+    ArrowLeft: () => play.step(-1),
+    ArrowRight: () => play.step(1),
+    Home: () => void play.look(0),
+    End: () => play.backFromPeek(),
+  };
+
   function handleKey(event: KeyboardEvent) {
+    const step = STEPS[event.key];
+    if (step && play.phase !== 'setup' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      event.preventDefault();
+      step();
+      return;
+    }
     if (event.key !== 'Escape') return;
     if (play.promotion) play.cancelPromotion();
     else if (confirming) confirming = null;
@@ -39,9 +55,11 @@
     <BackButton label={t('play.leave')} onclick={leave} />
     <strong>Stockfish</strong>
     {#if play.phase !== 'setup'}<span class="muted">{t(`play.${play.strength}`)}</span>{/if}
+    {#if play.view}<CapturedPieces by={theirs} material={play.view.material} />{/if}
   {/snippet}
   {#snippet bottom()}
     <strong>{t('play.you')}</strong>
+    {#if play.view}<CapturedPieces by={play.side} material={play.view.material} />{/if}
     <FlipButton onflip={() => (play.flipped = !play.flipped)} />
   {/snippet}
   {#snippet board()}

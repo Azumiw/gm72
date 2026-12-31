@@ -1,7 +1,7 @@
 //! A partida contra o Stockfish que continua uma aula ou um treino.
 //!
 //! - `opponent`: escolhe os lances do adversário em cada nível;
-//! - este arquivo: diz quando a partida acabou e a escreve em PGN.
+//! - este arquivo: diz quando a partida acabou, conta o material e escreve o PGN.
 
 mod opponent;
 
@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use shakmaty::san::SanPlus;
 use shakmaty::{Chess, Color, Position};
 
-use crate::analysis::Line;
+use crate::analysis::{Line, MoveView};
 use crate::openings::Side;
 pub use opponent::{Strength, choose_move};
 
@@ -33,6 +33,44 @@ pub struct End {
     pub reason: EndReason,
     /// `None` é empate.
     pub winner: Option<Side>,
+}
+
+/// O que cada lado capturou e quem tem mais no tabuleiro.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Material {
+    /// Peças que as brancas capturaram, das que valem menos para as que valem mais.
+    pub by_white: Vec<&'static str>,
+    pub by_black: Vec<&'static str>,
+    /// Pontos das brancas menos os das pretas. Conta o tabuleiro, e não as
+    /// capturas: um peão promovido também muda a diferença.
+    pub balance: i32,
+}
+
+pub fn material_of(position: &Chess, moves: &[MoveView]) -> Material {
+    const ORDER: [&str; 5] = ["pawn", "knight", "bishop", "rook", "queen"];
+    let captured_by = |black: bool| {
+        let mut pieces: Vec<&'static str> = moves
+            .iter()
+            .filter(|played| played.black == black)
+            .filter_map(|played| played.captured)
+            .collect();
+        pieces.sort_by_key(|piece| ORDER.iter().position(|other| other == piece));
+        pieces
+    };
+    let points = |color: Color| {
+        let side = position.board().material_side(color);
+        let count = |pieces: u8, value: i32| i32::from(pieces) * value;
+        count(side.pawn, 1)
+            + count(side.knight, 3)
+            + count(side.bishop, 3)
+            + count(side.rook, 5)
+            + count(side.queen, 9)
+    };
+    Material {
+        by_white: captured_by(false),
+        by_black: captured_by(true),
+        balance: points(Color::White) - points(Color::Black),
+    }
 }
 
 fn side_of(color: Color) -> Side {
@@ -104,6 +142,7 @@ mod tests {
     use shakmaty::uci::UciMove;
 
     use super::*;
+    use crate::analysis::describe_and_play;
     use crate::pgn::parse_game;
 
     fn line(moves: &str) -> Line {
@@ -134,6 +173,29 @@ mod tests {
         let stalemate =
             "e2e3 a7a5 d1h5 a8a6 h5a5 h7h5 h2h4 a6h6 a5c7 f7f6 c7d7 e8f7 d7b7 d8d3 b7b8 d3h7 b8c8 f7g6 c8e6";
         assert_eq!(end_of(&line(stalemate)).unwrap().reason, EndReason::Stalemate);
+    }
+
+    fn material(moves: &str) -> Material {
+        let line = line(moves);
+        let mut position = line.start.clone();
+        let played: Vec<_> =
+            line.moves.iter().map(|&played| describe_and_play(&mut position, played)).collect();
+        material_of(&position, &played)
+    }
+
+    #[test]
+    fn counts_captures_and_the_difference() {
+        assert_eq!(material("e2e4"), Material { by_white: vec![], by_black: vec![], balance: 0 });
+        // As brancas capturam na passagem; as pretas trocam a dama por um peão.
+        let traded = material("e2e4 a7a6 e4e5 d7d5 e5d6 d8d6 b1c3 d6h2 h1h2");
+        assert_eq!(
+            traded,
+            Material { by_white: vec!["pawn", "queen"], by_black: vec!["pawn", "pawn"], balance: 8 }
+        );
+        // O peão que vira dama soma mais 8 às capturas.
+        let promoted = material("a2a4 b7b5 a4b5 a7a6 b5a6 c8b7 a6b7 h7h6 b7a8q");
+        assert_eq!(promoted.by_white, vec!["pawn", "pawn", "bishop", "rook"]);
+        assert_eq!(promoted.balance, 1 + 1 + 3 + 5 + 8);
     }
 
     #[test]

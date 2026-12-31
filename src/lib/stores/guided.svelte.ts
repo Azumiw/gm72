@@ -50,6 +50,8 @@ class GuidedStore {
   rejected = $state.raw<number[]>([]);
   /** Lances em que a pessoa errou ou pediu ajuda jogando sozinha. */
   missed = $state.raw<number[]>([]);
+  /** Quantos dos perdidos vão para "Para rever": antes da abertura definida, não há o que treinar. */
+  toReview = $derived(this.missed.filter((index) => index >= (this.lesson?.start_ply ?? 0)).length);
   /** Qual dos lances perdidos está sendo refeito, ou `null` durante a linha. */
   retrying = $state<number | null>(null);
   surprise = $state(0);
@@ -198,7 +200,7 @@ class GuidedStore {
     this.index++;
     if (this.retrying !== null) return this.#retry(this.retrying + 1, request);
     if (this.part === 'alone') {
-      this.#answers.push({ line, first_try: !this.#stumbled });
+      if (answered >= (this.lesson?.start_ply ?? 0)) this.#answers.push({ line, first_try: !this.#stumbled });
       if (this.#stumbled) this.missed = [...this.missed, answered];
     }
     if (this.part === 'help' && this.guided?.why.ply === answered) {
