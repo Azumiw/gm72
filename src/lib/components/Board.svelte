@@ -3,8 +3,8 @@
   import type { Api } from '@lichess-org/chessground/api';
   import type { DrawShape } from '@lichess-org/chessground/draw';
   import type { Key } from '@lichess-org/chessground/types';
-  import { onMount } from 'svelte';
-  import type { Position } from '../api';
+  import { onMount, untrack } from 'svelte';
+  import type { Color, Position } from '../api';
   import { bendKnightArrows } from '../knightArrow';
   import { play, soundBetween } from '../sounds';
   import PromotionPicker from './PromotionPicker.svelte';
@@ -20,11 +20,18 @@
     revision: number;
     /** Um peão chegou ao fim e espera a escolha da peça. */
     promoting: boolean;
-    onmove: (from: string, to: string) => void;
+    /**
+     * Numa partida, a cor da pessoa: ela pode pegar as próprias peças também na
+     * vez do adversário. Sem isto, só move quem está na vez.
+     */
+    owner?: Color | null;
+    /** Numa partida, se o que for solto cedo fica marcado para depois. */
+    premove?: boolean;
+    onmove: (from: string, to: string, premoved: boolean) => void;
     onpromote: (piece: string) => void;
     oncancelpromotion: () => void;
   }
-  let { position, lastMove, flipped, canMove, shapes, revision, promoting, onmove, onpromote, oncancelpromotion }: Props =
+  let { position, lastMove, flipped, canMove, shapes, revision, promoting, owner = null, premove = false, onmove, onpromote, oncancelpromotion }: Props =
     $props();
 
   let element: HTMLElement;
@@ -35,7 +42,13 @@
     ground = Chessground(element, {
       animation: { duration: 180 },
       highlight: { lastMove: true, check: true },
-      premovable: { enabled: false },
+      premovable: {
+        enabled: false,
+        showDests: false,
+        // A biblioteca só deixa segurar uma peça fora da vez com o pre-move ligado.
+        // Com a opção desligada, o que for solto cedo é descartado aqui.
+        events: { set: () => premove || ground?.cancelPremove() },
+      },
       // Desenhar com o botão direito serve para estudar a posição.
       drawable: {
         enabled: true,
@@ -49,7 +62,7 @@
       },
       movable: {
         free: false,
-        events: { after: (from, to) => onmove(from, to) },
+        events: { after: (from, to, metadata) => onmove(from, to, metadata.premove) },
       },
     });
     return () => {
@@ -58,10 +71,13 @@
     };
   });
 
+  let lastRevision = 0;
   $effect(() => {
-    // Lido para o efeito rodar de novo quando um movimento precisa ser desfeito.
-    void revision;
     if (!ground || !position) return;
+    // Um movimento desfeito leva junto o pre-move, que contava com ele. Rever
+    // um lance antigo ou acabar a partida também.
+    if (revision !== lastRevision || !owner) ground.cancelPremove();
+    lastRevision = revision;
     ground.set({
       fen: position.fen,
       orientation: flipped ? 'black' : 'white',
@@ -69,11 +85,21 @@
       check: position.check,
       lastMove: lastMove ? [lastMove.from as Key, lastMove.to as Key] : [],
       movable: {
-        color: canMove ? position.turn : undefined,
+        color: owner ?? (canMove ? position.turn : undefined),
         dests: new Map(Object.entries(position.destinations)) as Map<Key, Key[]>,
       },
+      premovable: { enabled: owner !== null },
     });
+    // Se o lance marcado deixou de ser legal, ele some sem aviso.
+    if (premove && canMove) untrack(() => ground?.playPremove());
   });
+
+  function cancelPremove(event: MouseEvent | KeyboardEvent) {
+    if (!ground?.state.premovable.current) return;
+    ground.cancelPremove();
+    // O botão direito cancela em vez de começar um desenho.
+    event.stopPropagation();
+  }
 
   // Não é estado: só guarda de onde a posição veio. A primeira aparece em silêncio.
   let heard: string | null = null;
@@ -88,8 +114,10 @@
   $effect(() => ground?.setAutoShapes(shapes));
 </script>
 
-<div class="wrapper">
-  <div class="board" bind:this={element}></div>
+<svelte:window onkeydown={(event) => event.key === 'Escape' && cancelPremove(event)} />
+
+<div class={['wrapper', { premove }]}>
+  <div class="board" role="presentation" bind:this={element} onmousedowncapture={(event) => event.button === 2 && cancelPremove(event)}></div>
   {#if promoting && position}<PromotionPicker color={position.turn} onchoose={onpromote} oncancel={oncancelpromotion} />{/if}
 </div>
 
@@ -116,6 +144,10 @@
 
   .wrapper :global(square.selected) {
     background: var(--square-selected);
+  }
+
+  .wrapper.premove :global(square.current-premove) {
+    background: var(--square-premove);
   }
 
   .wrapper :global(square.move-dest) {

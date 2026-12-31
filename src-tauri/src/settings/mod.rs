@@ -51,6 +51,8 @@ pub struct Settings {
     pub engine_details: bool,
     /// Volume dos sons das peças, de 0 (mudo) a `MAX_VOLUME`.
     pub volume: u8,
+    /// Marcar o próximo lance enquanto o adversário pensa.
+    pub premove: bool,
     /// Quem é o usuário nos sites de xadrez. Sempre opcional.
     pub player: Player,
 }
@@ -64,6 +66,7 @@ impl Default for Settings {
             hash_mb: None,
             engine_details: false,
             volume: MAX_VOLUME,
+            premove: false,
             player: Player::default(),
         }
     }
@@ -192,6 +195,7 @@ mod tests {
             hash_mb: None,
             engine_details: true,
             volume: 3,
+            premove: true,
             player: Player { lichess: "Ana".into(), asked: true, ..Default::default() },
         };
         settings.save(&path).unwrap();

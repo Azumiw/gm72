@@ -379,6 +379,8 @@
   "nick.goodbye": "All right! If you change your mind, just go to Settings.",
   "nick.field": "Your username on {site}",
   "nick.field_hint": "Optional. It tells the app who you are in games.",
+  "settings.premove": "Premove",
+  "settings.premove_hint": "Mark your next move while your opponent is thinking.",
   "settings.quality": "Analysis quality",
   "settings.quality_hint": "Higher is stronger and slower. Applies to the next analyses.",
   "settings.threads": "Processor cores",

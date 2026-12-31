@@ -142,6 +142,8 @@ export interface Settings {
   engine_details: boolean;
   /** Dos sons das peças: de 0 (mudo) a 10. */
   volume: number;
+  /** Marcar o próximo lance enquanto o adversário pensa. */
+  premove: boolean;
   player: Player;
 }
 

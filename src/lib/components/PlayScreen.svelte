@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { analysis } from '../stores/analysis.svelte';
+  import { app } from '../stores/app.svelte';
   import { play } from '../stores/play.svelte';
   import { preview } from '../stores/preview.svelte';
   import BackButton from './BackButton.svelte';
@@ -68,10 +69,12 @@
       lastMove={play.view?.moves.at(-1) ?? null}
       flipped={play.flipped}
       canMove={play.canMove}
+      owner={underway && !play.peek ? play.side : null}
+      premove={app.settings?.settings.premove}
       shapes={preview.shapes ?? []}
       revision={play.boardRevision}
       promoting={play.promotion !== null}
-      onmove={(from, to) => void play.movePiece(from, to)}
+      onmove={(from, to, premoved) => void play.movePiece(from, to, null, premoved)}
       onpromote={(piece) => {
         const pending = play.promotion;
         if (pending) void play.movePiece(pending.from, pending.to, piece);

@@ -379,6 +379,8 @@
   "nick.goodbye": "Tudo bem! Se mudar de ideia, é só ir em Configurações.",
   "nick.field": "Seu nick no {site}",
   "nick.field_hint": "Opcional. Serve para saber quem é você nas partidas.",
+  "settings.premove": "Pre-move",
+  "settings.premove_hint": "Deixe o seu próximo lance marcado enquanto o adversário pensa.",
   "settings.quality": "Qualidade da análise",
   "settings.quality_hint": "Quanto maior, mais forte e mais demorada. Vale para as próximas análises.",
   "settings.threads": "Núcleos do processador",

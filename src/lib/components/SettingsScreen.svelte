@@ -47,6 +47,17 @@
       <label for="volume">{t('settings.volume')}</label>
       <VolumeSlider id="volume" />
 
+      <div>
+        <label for="premove">{t('settings.premove')}</label>
+        <p class="muted">{t('settings.premove_hint')}</p>
+      </div>
+      <input
+        id="premove"
+        type="checkbox"
+        checked={app.settings.settings.premove}
+        onchange={(event) => app.save({ premove: event.currentTarget.checked })}
+      />
+
       {#each SITES as [site, name] (site)}
         <div>
           <label for={site}>{t('nick.field', { site: name })}</label>
@@ -128,6 +139,13 @@
   .field,
   .settings :global(select) {
     width: 100%;
+  }
+
+  input[type='checkbox'] {
+    justify-self: start;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
   }
 
   .button {

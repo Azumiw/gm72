@@ -19,6 +19,7 @@
   --square-dark: #739552;
   --square-last-move: rgb(255 255 51 / 45%);
   --square-selected: rgb(255 255 51 / 55%);
+  --square-premove: rgb(47 111 176 / 65%);
   --board-arrow: #2f6fb0;
 
   --eval-white: #f4f4f2;

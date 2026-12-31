@@ -67,6 +67,15 @@ test('voltar enquanto o adversário pensa descarta a resposta atrasada', async (
   expect([line(), play.phase]).toEqual(['e2e4 d7d5 e4d5', 'mine']);
 });
 
+test('a promoção por pre-move vira dama sem perguntar', async () => {
+  await begin();
+  vi.mocked(api.tryMove).mockResolvedValueOnce({ kind: 'promotion_needed' } as never);
+  void play.movePiece('a2', 'a1', null, true);
+  await vi.runAllTimersAsync();
+  expect(play.promotion).toBeNull();
+  expect(vi.mocked(api.tryMove).mock.calls.map((call) => call[4])).toEqual([null, 'q']);
+});
+
 test('rever um lance antigo não interrompe o adversário', async () => {
   await begin();
   vi.mocked(api.opponentMove).mockResolvedValue('b1c3');

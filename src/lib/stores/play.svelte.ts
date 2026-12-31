@@ -116,7 +116,7 @@ class PlayStore {
   }
 
   /** Chamado quando a pessoa move uma peça no tabuleiro. */
-  async movePiece(from: string, to: string, promotion: string | null = null): Promise<void> {
+  async movePiece(from: string, to: string, promotion: string | null = null, premoved = false): Promise<void> {
     const { current } = this;
     if (!current || !this.canMove) return;
     const request = this.#newRequest();
@@ -125,6 +125,8 @@ class PlayStore {
       const tried = await api.tryMove(null, moves, from, to, promotion);
       if (request !== this.#request) return;
       if (tried.kind === 'played') return this.#show([...moves, tried.uci], request);
+      // Parar para perguntar a peça tiraria a rapidez, que é o motivo do pre-move.
+      if (tried.kind === 'promotion_needed' && premoved) return this.movePiece(from, to, 'q');
       if (tried.kind === 'promotion_needed') this.promotion = { from, to };
       this.boardRevision++;
     });
@@ -140,6 +142,8 @@ class PlayStore {
     if (!this.canTakeBack || !this.current || count === null) return;
     const moves = uciOf(this.current).slice(0, count);
     const request = this.#newRequest();
+    // Desmarca o pre-move, que contava com o lance desfeito.
+    this.boardRevision++;
     await this.#guard(request, () => this.#show(moves, request));
   }
 
