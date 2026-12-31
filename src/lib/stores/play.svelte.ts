@@ -52,7 +52,7 @@ class PlayStore {
   promotion = $state.raw<{ from: string; to: string } | null>(null);
   /** Aumenta quando o tabuleiro precisa desfazer um movimento recusado. */
   boardRevision = $state(0);
-  /** Aumenta a cada partida: o tabuleiro volta ao começo sem som de lance. */
+  /** Aumenta quando outra partida vai para o tabuleiro, que muda sem som de lance. */
   game = $state(0);
 
   underway = $derived(this.phase === 'mine' || this.phase === 'theirs');
@@ -129,6 +129,7 @@ class PlayStore {
     this.side = side;
     this.flipped = side === 'black';
     this.current = this.end = null;
+    this.game++;
     this.phase = 'setup';
     await this.#guard(request, async () => {
       const view = await api.playPosition(moves);

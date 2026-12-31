@@ -14,7 +14,7 @@
 - O Histórico mostra o que mais te custou pontos nas suas últimas 20 partidas, com a lista dos lances; clicar em um abre a partida antes do erro. As partidas contra o Stockfish só entram se você ligar isso em Configurações.
 - No fim de uma aula ou de um treino, "Continuar jogando" segue a partida contra o Stockfish, na aba Jogar, em quatro níveis, do "Primeiros passos" ao "Difícil". Dá para voltar um lance ou desistir, e a partida terminada abre direto na análise. A tela mostra as peças capturadas e quem tem mais pontos em peças, e dá para rever os lances anteriores pelos botões ou pelas setas do teclado.
 - Nos textos das aberturas, passar o mouse sobre uma casa ou peça citada ("peão de e7") a mostra no tabuleiro.
-- Sons ao mover e capturar peças, com volume de 0 a 10 em Configurações.
+- Sons, com volume de 0 a 10 em Configurações: lance, captura, roque, promoção e xeque em todos os tabuleiros; começo e resultado da partida, próximo lance marcado, alerta aos 20 segundos e um tique em cada um dos últimos 5; acerto, erro e conclusão nas aulas e no Treinador. Dá para deixar só os das peças.
 - O Stockfish agora é desligado depois de 30 segundos sem uso e volta sozinho quando é preciso. Antes ele ficava ocupando centenas de MB de memória até o app ser fechado.
 - Com o tabuleiro girado, as letras e os números das casas voltaram a aparecer: eles tinham a mesma cor da casa.
 - A seta do cavalo agora faz um L, tanto nas sugestões quanto nas setas desenhadas com o botão direito.
