@@ -4,6 +4,8 @@ import type { SettingsView } from '../api';
 import { app } from './app.svelte';
 
 export const heard: { sound: string; at: number }[] = [];
+/** O volume de cada som de `heard`, de 0 a 1. */
+export const volumes: number[] = [];
 export const sounds = () => heard.map(({ sound }) => sound);
 /** Só os que começaram, sem os que foram calados. */
 export const played = () => heard.filter(({ sound }) => !sound.startsWith('cala '));
@@ -11,7 +13,7 @@ export const playedNames = () => played().map(({ sound }) => sound);
 
 /** Esquece o que já tocou e volta o relógio dos horários a zero. */
 export function listenAgain(): void {
-  heard.length = 0;
+  heard.length = volumes.length = 0;
   began = performance.now();
 }
 let began = 0;
@@ -24,7 +26,9 @@ class FakeAudio {
   constructor(private url: string) {}
 
   #note(prefix: string): void {
-    heard.push({ sound: prefix + this.url.replace(/^.*\/|\.wav$/g, ''), at: Math.round(performance.now() - began) });
+    const sound = prefix + this.url.replace(/^.*\/|\.wav$/g, '');
+    heard.push({ sound, at: Math.round(performance.now() - began) });
+    volumes.push(this.volume);
   }
   async play(): Promise<void> {
     this.#playing = true;
@@ -38,6 +42,6 @@ class FakeAudio {
 
 export function listen(settings: Partial<SettingsView['settings']> = {}): void {
   vi.stubGlobal('Audio', FakeAudio);
-  app.settings = { settings: { volume: 10, ...settings } } as SettingsView;
+  app.settings = { settings: { volume: 10, extra_sounds: true, ...settings } } as SettingsView;
   listenAgain();
 }

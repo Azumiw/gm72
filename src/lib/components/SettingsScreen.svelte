@@ -48,6 +48,17 @@
       <VolumeSlider id="volume" />
 
       <div>
+        <label for="extra-sounds">{t('settings.extra_sounds')}</label>
+        <p class="muted">{t('settings.extra_sounds_hint')}</p>
+      </div>
+      <input
+        id="extra-sounds"
+        type="checkbox"
+        checked={app.settings.settings.extra_sounds}
+        onchange={(event) => app.save({ extra_sounds: event.currentTarget.checked })}
+      />
+
+      <div>
         <label for="premove">{t('settings.premove')}</label>
         <p class="muted">{t('settings.premove_hint')}</p>
       </div>

@@ -50,8 +50,10 @@ pub struct Settings {
     pub hash_mb: Option<u32>,
     /// Números e sequências do motor à mostra, para quem já sabe lê-los.
     pub engine_details: bool,
-    /// Volume dos sons das peças, de 0 (mudo) a `MAX_VOLUME`.
+    /// Volume de todos os sons, de 0 (mudo) a `MAX_VOLUME`.
     pub volume: u8,
+    /// Os sons além das peças: começo e fim da partida, pouco tempo, acertos e erros.
+    pub extra_sounds: bool,
     /// Marcar o próximo lance enquanto o adversário pensa.
     pub premove: bool,
     pub play: PlayChoices,
@@ -70,6 +72,7 @@ impl Default for Settings {
             hash_mb: None,
             engine_details: false,
             volume: MAX_VOLUME,
+            extra_sounds: true,
             premove: false,
             play: PlayChoices::default(),
             count_app_games: false,
@@ -202,6 +205,7 @@ mod tests {
             hash_mb: None,
             engine_details: true,
             volume: 3,
+            extra_sounds: false,
             premove: true,
             play: PlayChoices { clock: Some(Clock { initial: 180, increment: 2 }), ..Default::default() },
             count_app_games: true,
@@ -217,7 +221,8 @@ mod tests {
         for (text, volume) in [("{\"sounds\":false}", 0), ("{\"sounds\":true}", 10), ("{\"volume\":99}", 10)]
         {
             fs::write(&path, text).unwrap();
-            assert_eq!(Settings::load(&path).volume, volume, "{text}");
+            let settings = Settings::load(&path);
+            assert_eq!((settings.volume, settings.extra_sounds), (volume, true), "{text}");
         }
         fs::remove_dir_all(folder).unwrap();
     }

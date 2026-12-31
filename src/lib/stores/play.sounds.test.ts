@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import * as api from '../api';
 import type { Clock, Move, PlayEnd, PlayView } from '../api';
 import { app } from './app.svelte';
-import { heard, listen, listenAgain, sounds } from './heardSounds';
+import { heard, listen, listenAgain, sounds, volumes } from './heardSounds';
 import { play } from './play.svelte';
 
 vi.mock('../api');
@@ -172,4 +172,21 @@ test('no mudo nada toca', async () => {
   play.resign();
   await after(1000);
   expect(sounds()).toEqual([]);
+});
+
+test('com "Sons além das peças" desligado, só as peças tocam', async () => {
+  listen({ extra_sounds: false });
+  await begin({ initial: 180, increment: 0 });
+  void play.movePiece('d1', 'e1');
+  await after(100);
+  app.tab = 'history';
+  await after(200_000);
+  expect(sounds()).toEqual(['move']);
+});
+
+test('o volume escolhido vale para todos os sons', async () => {
+  listen({ volume: 1 });
+  await begin();
+  play.resign();
+  expect([sounds(), volumes]).toEqual([['start', 'loss'], [0.1, 0.1]]);
 });

@@ -40,18 +40,21 @@ export type Sound = keyof typeof URLS;
 /** Só batidas de madeira. As notas ficam sempre no mesmo tom, senão desafinam. */
 const KNOCKS: readonly Sound[] = ['move', 'capture', 'castle', 'premove', 'tick'];
 
+/** Os que tocam mesmo com "Sons além das peças" desligado. */
+const PIECES: readonly Sound[] = ['move', 'capture', 'castle', 'promote', 'check'];
+
 const loaded: Partial<Record<Sound, HTMLAudioElement>> = {};
 
 function playNow(sound: Sound): void {
-  const volume = app.settings?.settings.volume ?? 0;
-  if (volume === 0) return;
+  const settings = app.settings?.settings;
+  if (!settings?.volume || (!settings.extra_sounds && !PIECES.includes(sound))) return;
   const audio = (loaded[sound] ??= new Audio(URLS[sound]));
   if (KNOCKS.includes(sound)) {
     // Um tom um pouco diferente a cada vez, como numa mesa de verdade.
     audio.preservesPitch = false;
     audio.playbackRate = 0.95 + Math.random() * 0.1;
   }
-  audio.volume = volume / 10;
+  audio.volume = settings.volume / 10;
   audio.currentTime = 0;
   // Sem placa de som, o jogo segue normalmente.
   audio.play().catch(() => {});

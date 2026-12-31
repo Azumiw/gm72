@@ -140,8 +140,10 @@ export interface Settings {
   threads: number | null;
   hash_mb: number | null;
   engine_details: boolean;
-  /** Dos sons das peças: de 0 (mudo) a 10. */
+  /** De todos os sons: de 0 (mudo) a 10. */
   volume: number;
+  /** Começo e fim da partida, pouco tempo, acertos e erros. */
+  extra_sounds: boolean;
   /** Marcar o próximo lance enquanto o adversário pensa. */
   premove: boolean;
   /** Se as partidas contra o Stockfish do app entram no resumo dos erros. */
