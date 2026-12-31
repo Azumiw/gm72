@@ -182,6 +182,8 @@ pub struct Why {
     pub ply: usize,
     pub question: Text,
     pub options: Vec<WhyOption>,
+    /// A explicação que aparece depois do acerto.
+    pub right: Text,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

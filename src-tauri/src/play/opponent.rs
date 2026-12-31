@@ -1,8 +1,8 @@
 //! Os lances do adversário em cada nível.
 //!
 //! O Stockfish sabe jogar mais fraco, mas só até 1320 na escala dele, o que ainda
-//! é forte para quem está começando. O nível Iniciante é nosso: compara todos os
-//! lances e sorteia, com os melhores saindo mais vezes.
+//! é forte para quem está começando. Os dois níveis mais fracos são nossos: comparam
+//! todos os lances e sorteiam, com os melhores saindo mais vezes.
 
 use std::hash::{BuildHasher, RandomState};
 
@@ -15,6 +15,7 @@ use crate::engine::{CancelToken, Engine, EngineError, EngineOptions};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Strength {
+    Newcomer,
     Beginner,
     Intermediate,
     Hard,
@@ -22,20 +23,30 @@ pub enum Strength {
 
 /// O bastante para o Stockfish limitado, que já erra de propósito.
 const LIMITED_NODES: u64 = 50_000;
-/// Pouco, para o Iniciante também não enxergar longe.
-const BEGINNER_NODES: u64 = 8_000;
-/// Quantos centipeões um lance precisa perder para sair 2,7 vezes menos.
-const BEGINNER_SPREAD: f64 = 180.0;
-/// Nunca perde mais do que isto num lance: erra, mas não entrega a dama do nada.
-const BEGINNER_WORST: i32 = 350;
+/// Pouco, para os níveis que sorteiam também não enxergarem longe.
+const DRAWN_NODES: u64 = 8_000;
+
+/// Como um nível que sorteia os lances erra.
+#[derive(Debug, Clone, Copy)]
+struct Habits {
+    /// Quantos centipeões um lance precisa perder para sair 2,7 vezes menos.
+    spread: f64,
+    /// Nunca perde mais do que isto num lance.
+    worst: i32,
+}
+
+/// Entrega peças, até uma torre, como quem está aprendendo.
+const NEWCOMER: Habits = Habits { spread: 270.0, worst: 700 };
+/// Erra, mas quase não entrega peças de graça.
+const BEGINNER: Habits = Habits { spread: 180.0, worst: 350 };
 /// Com a partida decidida, diferenças acima disto não querem dizer nada.
 const DECIDED: i32 = 1_500;
 
 impl Strength {
-    /// Na escala do Stockfish.
+    /// Na escala do Stockfish. `None` para os níveis que são nossos.
     fn elo(self) -> Option<u32> {
         match self {
-            Strength::Beginner => None,
+            Strength::Newcomer | Strength::Beginner => None,
             Strength::Intermediate => Some(1600),
             Strength::Hard => Some(2000),
         }
@@ -53,34 +64,35 @@ pub fn choose_move(
     if let Some(elo) = strength.elo() {
         return engine.play(&analysis::request_for(line, LIMITED_NODES), elo, options, cancel);
     }
-    play_as_beginner(engine, line, BEGINNER_SPREAD, options, cancel)
+    let habits = if strength == Strength::Newcomer { NEWCOMER } else { BEGINNER };
+    draw_move(engine, line, habits, options, cancel)
 }
 
-fn play_as_beginner(
+fn draw_move(
     engine: &Engine,
     line: &Line,
-    spread: f64,
+    habits: Habits,
     options: EngineOptions,
     cancel: &CancelToken,
 ) -> Result<String, EngineError> {
     let evaluation =
-        engine.evaluate_every_move(&analysis::request_for(line, BEGINNER_NODES), options, cancel)?;
+        engine.evaluate_every_move(&analysis::request_for(line, DRAWN_NODES), options, cancel)?;
     let mover = line.positions().pop().expect("há sempre a posição inicial").turn();
     // O acaso da biblioteca padrão basta para variar a partida.
     let roll = RandomState::new().hash_one(0) as f64 / u64::MAX as f64;
-    pick(&evaluation, mover, spread, roll).ok_or(EngineError::NotResponding)
+    pick(&evaluation, mover, habits, roll).ok_or(EngineError::NotResponding)
 }
 
 /// `roll` vai de 0 a 1. Cada lance ocupa um pedaço, menor quanto mais ele perde.
-fn pick(evaluation: &PositionEvaluation, mover: Color, spread: f64, roll: f64) -> Option<String> {
+fn pick(evaluation: &PositionEvaluation, mover: Color, habits: Habits, roll: f64) -> Option<String> {
     let best = value(evaluation.lines.first()?.score, mover);
     let choices: Vec<(f64, &String)> = evaluation
         .lines
         .iter()
         .filter_map(|line| {
             let lost = (best - value(line.score, mover)).max(0);
-            let weight = (-f64::from(lost) / spread).exp();
-            (lost <= BEGINNER_WORST).then_some((weight, line.moves.first()?))
+            let weight = (-f64::from(lost) / habits.spread).exp();
+            (lost <= habits.worst).then_some((weight, line.moves.first()?))
         })
         .collect();
     let mut left = roll * choices.iter().map(|(weight, _)| weight).sum::<f64>();
@@ -96,7 +108,7 @@ fn pick(evaluation: &PositionEvaluation, mover: Color, spread: f64, roll: f64) -
 fn value(score: Score, mover: Color) -> i32 {
     let for_white = match score {
         Score::Cp(cp) => cp.clamp(-DECIDED, DECIDED),
-        // Um mate curto vale bem mais que um longo: o Iniciante também precisa acabar a partida.
+        // Um mate curto vale bem mais que um longo: quem sorteia também precisa acabar a partida.
         Score::Mate(moves) => moves.signum() * (DECIDED + 1_000 / moves.abs().max(1)),
         Score::Checkmate { white_wins } => (if white_wins { 1 } else { -1 }) * (DECIDED + 1_000),
         Score::Draw => 0,
@@ -130,12 +142,25 @@ mod tests {
         // Pretas jogam: quanto maior a nota, pior para elas.
         let found = evaluation(&[(Score::Cp(0), "a7a6"), (Score::Cp(150), "b7b6"), (Score::Cp(900), "d8h4")]);
         let draws: Vec<_> = (0..100)
-            .map(|step| pick(&found, Color::Black, BEGINNER_SPREAD, f64::from(step) / 100.0).unwrap())
+            .map(|step| pick(&found, Color::Black, BEGINNER, f64::from(step) / 100.0).unwrap())
             .collect();
         let times = |uci: &str| draws.iter().filter(|drawn| *drawn == uci).count();
         assert!(times("a7a6") > times("b7b6") && times("b7b6") > 0);
         assert_eq!(times("d8h4"), 0);
-        assert!(pick(&found, Color::Black, BEGINNER_SPREAD, 1.0).is_some());
+        assert!(pick(&found, Color::Black, BEGINNER, 1.0).is_some());
+    }
+
+    #[test]
+    fn a_newcomer_gives_pieces_away_more_often() {
+        let found =
+            evaluation(&[(Score::Cp(0), "a2a3"), (Score::Cp(-320), "b1c3"), (Score::Cp(-600), "d1h5")]);
+        let times = |habits: Habits, uci: &str| {
+            (0..100)
+                .filter(|&step| pick(&found, Color::White, habits, f64::from(step) / 100.0).unwrap() == uci)
+                .count()
+        };
+        assert!(times(NEWCOMER, "b1c3") > times(BEGINNER, "b1c3"));
+        assert!(times(NEWCOMER, "d1h5") > 0 && times(BEGINNER, "d1h5") == 0);
     }
 
     #[test]
@@ -143,23 +168,29 @@ mod tests {
         let found =
             evaluation(&[(Score::Mate(1), "a1a8"), (Score::Mate(4), "a1a7"), (Score::Cp(900), "e1e2")]);
         for step in 0..=10 {
-            assert_eq!(pick(&found, Color::White, BEGINNER_SPREAD, f64::from(step) / 10.0).unwrap(), "a1a8");
+            assert_eq!(pick(&found, Color::White, BEGINNER, f64::from(step) / 10.0).unwrap(), "a1a8");
         }
     }
 
-    /// Mede a força do Iniciante em partidas de verdade. Só roda quando pedido:
-    /// `cargo test measures_the_beginner -- --ignored --nocapture`
+    /// Mede os níveis que sorteiam em partidas de verdade. Só roda quando pedido:
+    /// `cargo test measures_the_drawn -- --ignored --nocapture`
+    /// `NEWCOMERS="270:700,320:950"` experimenta outros ajustes (sorteio:pior).
     #[test]
     #[ignore = "mede a força, leva cerca de um minuto"]
-    fn measures_the_beginner() {
+    fn measures_the_drawn_levels() {
         const OPTIONS: EngineOptions = EngineOptions { threads: 1, hash_mb: 16 };
-        let spreads: Vec<f64> = std::env::var("SPREADS")
-            .map(|list| list.split(',').map(|spread| spread.parse().unwrap()).collect())
-            .unwrap_or(vec![BEGINNER_SPREAD]);
+        let tried: Vec<Habits> = std::env::var("NEWCOMERS").map_or(vec![NEWCOMER], |list| {
+            list.split(',')
+                .map(|habits| {
+                    let (spread, worst) = habits.split_once(':').unwrap();
+                    Habits { spread: spread.parse().unwrap(), worst: worst.parse().unwrap() }
+                })
+                .collect()
+        });
         let deadline = Instant::now() + Duration::from_secs(45);
         let next = AtomicUsize::new(0);
-        // Por ajuste: pontos, partidas e lances.
-        let totals = Mutex::new(vec![(0.0, 0, 0); spreads.len()]);
+        // Por ajuste: pontos contra o Iniciante, partidas e lances.
+        let totals = Mutex::new(vec![(0.0, 0, 0); tried.len()]);
         std::thread::scope(|scope| {
             for _ in 0..8 {
                 scope.spawn(|| {
@@ -167,29 +198,22 @@ mod tests {
                     let token = CancelToken::default();
                     while Instant::now() < deadline {
                         let game = next.fetch_add(1, Ordering::Relaxed);
-                        let which = game % spreads.len();
-                        let beginner =
-                            if (game / spreads.len()).is_multiple_of(2) { Side::White } else { Side::Black };
+                        let which = game % tried.len();
+                        let newcomer =
+                            if (game / tried.len()).is_multiple_of(2) { Side::White } else { Side::Black };
                         let mut line = Line { start: Chess::default(), moves: Vec::new() };
                         let end = loop {
                             if let Some(end) = end_of(&line) {
                                 break end;
                             }
                             let position = line.positions().pop().unwrap();
-                            let uci = if (position.turn() == Color::White) == (beginner == Side::White) {
-                                play_as_beginner(&engine, &line, spreads[which], OPTIONS, &token)
-                            } else {
-                                engine.play(
-                                    &analysis::request_for(&line, LIMITED_NODES),
-                                    1320,
-                                    OPTIONS,
-                                    &token,
-                                )
-                            };
+                            let their_turn = (position.turn() == Color::White) == (newcomer == Side::White);
+                            let habits = if their_turn { tried[which] } else { BEGINNER };
+                            let uci = draw_move(&engine, &line, habits, OPTIONS, &token);
                             let uci: UciMove = uci.unwrap().parse().unwrap();
                             line.moves.push(uci.to_move(&position).unwrap());
                         };
-                        let points = end.winner.map_or(0.5, |winner| f64::from(u8::from(winner == beginner)));
+                        let points = end.winner.map_or(0.5, |winner| f64::from(u8::from(winner == newcomer)));
                         let mut totals = totals.lock().unwrap();
                         totals[which].0 += points;
                         totals[which].1 += 1;
@@ -198,11 +222,10 @@ mod tests {
                 });
             }
         });
-        for (spread, (points, games, moves)) in spreads.iter().zip(totals.into_inner().unwrap()) {
+        for (habits, (points, games, moves)) in tried.iter().zip(totals.into_inner().unwrap()) {
             let share = points / f64::from(games);
-            let difference = -400.0 * (1.0 / share - 1.0).log10();
             println!(
-                "{spread}: {points} de {games} contra 1320 ({:.0}%, {difference:+.0}), {} lances por partida",
+                "{habits:?}: {points} de {games} contra o Iniciante ({:.0}%), {} lances por partida",
                 share * 100.0,
                 moves / games as usize
             );

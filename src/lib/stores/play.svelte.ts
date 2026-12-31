@@ -26,7 +26,7 @@ class PlayStore {
   /** Os lances da abertura, de onde a partida começa. `null` sem partida. */
   start = $state.raw<string[] | null>(null);
   side = $state<Color>('black');
-  strength = $state<Strength>('beginner');
+  strength = $state<Strength>('newcomer');
   phase = $state<Phase>('setup');
   current = $state.raw<PlayView | null>(null);
   /** Uma posição anterior, vista por curiosidade. */

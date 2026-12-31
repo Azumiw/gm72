@@ -57,7 +57,7 @@
       <h2 id="strength">{t('play.title')}</h2>
       <p>{t('play.intro')}</p>
       <div class="levels" role="radiogroup" aria-labelledby="strength">
-        {#each ['beginner', 'intermediate', 'hard'] as const as strength (strength)}
+        {#each ['newcomer', 'beginner', 'intermediate', 'hard'] as const as strength (strength)}
           <button class="option" role="radio" aria-checked={play.strength === strength} onclick={() => (play.strength = strength)}>
             <span class="words">
               <strong>{t(`play.${strength}`)}</strong>

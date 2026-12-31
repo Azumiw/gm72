@@ -3,7 +3,7 @@
   import { inLanguage, t } from '../i18n/index.svelte';
   import { describeMove } from '../moveText';
   import { coach } from '../stores/coach.svelte';
-  import { guided, HINT_MOVE, HINT_PIECE, HINT_TEXT, PARTS } from '../stores/guided.svelte';
+  import { guided, HINT_MOVE, HINT_PIECE, HINT_TEXT, PARTS, type Part } from '../stores/guided.svelte';
   import { play } from '../stores/play.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
@@ -61,6 +61,16 @@
 
 {#snippet task(index: number)}
   <p class="task"><span class="numbers">{t('guided.task', { number: index + 1 })}</span> <strong>{inLanguage(lesson!.tasks[index]!.name)}</strong></p>
+{/snippet}
+
+<!-- Um quadro, e não só um botão: seguir em frente não pode parecer repetir. -->
+{#snippet nextPart(part: Part, text: string)}
+  <section class="next">
+    <p class="muted">{t('guided.next_part', { part: PARTS.indexOf(part) + 1, total: PARTS.length })}</p>
+    <h3>{t(`guided.part_${part}`)}</h3>
+    <p>{text}</p>
+    <button class="button primary main" onclick={() => guided.goTo(part)}>{t('guided.go_next')}</button>
+  </section>
 {/snippet}
 
 {#snippet hints(askLabel: string)}
@@ -149,6 +159,7 @@
         <button class="button primary main" onclick={() => guided.tryAgain()}>{t('coach.try_again')}</button>
       {/if}
     {:else if guided.part === 'surprise' && guided.currentSurprise}
+      <p class="muted">{t('guided.surprise_of', { number: guided.surprise + 1, total: lesson.surprises.length })}</p>
       {#if guided.phase === 'theirs'}
         <p class="muted">{t('guided.wait_surprise')}</p>
       {:else if guided.phase === 'mine'}
@@ -177,24 +188,30 @@
           <button class="button" onclick={() => void coach.open(coach.lesson!.opening, coach.nextChapter!.id)}>{t('guided.next_lesson')}</button>
         {/if}
       </div>
-    {:else if guided.phase === 'why'}
-      {#if guided.rejected.length === 0}<p class="right">{t('coach.right')}</p>{/if}
+    {:else if guided.phase === 'why' || guided.phase === 'because'}
+      {const answered = $derived(guided.phase === 'because')}
+      <p class="muted">{t('guided.why_intro')}</p>
       <h2>{inLanguage(lesson.why.question)}</h2>
       <div class="stack">
         {#each lesson.why.options as option, index (option.text.en)}
           {const rejected = $derived(guided.rejected.includes(index))}
-          <button class="button choice" disabled={rejected} onclick={() => guided.answerWhy(index)}>{inLanguage(option.text)}</button>
+          {const correct = $derived(answered && !option.reply)}
+          <button class={['button choice', { correct }]} disabled={rejected || answered} onclick={() => guided.answerWhy(index)}>
+            {inLanguage(option.text)}
+          </button>
+          {#if correct}
+            <p class="hint"><span class="right">{t('coach.right')}</span> <SquareText text={inLanguage(lesson.why.right)} /></p>
+          {/if}
           {#if rejected && option.reply}<p class="reply"><SquareText text={inLanguage(option.reply)} /></p>{/if}
         {/each}
       </div>
+      {#if answered}<button class="button primary main" onclick={() => guided.resume()}>{t('guided.continue')}</button>{/if}
     {:else if guided.phase === 'done'}
       {#if guided.part === 'help'}
         <h2>{t('guided.help_done')}</h2>
         {#if shouldRepeat}<p>{t('guided.help_repeat')}</p>{/if}
-        <div class="buttons">
-          <button class="button primary main" onclick={() => guided.goTo('alone')}>{t('guided.go_alone')}</button>
-          <button class="button main" onclick={() => guided.goTo('help')}>{t('guided.repeat_help')}</button>
-        </div>
+        {@render nextPart('alone', t('guided.next_alone'))}
+        <button class="more" onclick={() => guided.goTo('help')}>{t('guided.repeat_help')}</button>
       {:else}
         <h2>{t('guided.alone_done')}</h2>
         {#if guided.missed.length === 0}
@@ -202,10 +219,8 @@
         {:else if guided.toReview > 0}
           <p>{t(guided.toReview === 1 ? 'guided.alone_missed_one' : 'guided.alone_missed', { count: guided.toReview })}</p>
         {/if}
-        <div class="buttons">
-          <button class="button primary main" onclick={() => guided.goTo('surprise')}>{t('guided.go_surprise')}</button>
-          <button class="button main" onclick={() => guided.goTo('alone')}>{t('guided.repeat_alone')}</button>
-        </div>
+        {@render nextPart('surprise', t('guided.next_surprise', { count: lesson.surprises.length }))}
+        <button class="more" onclick={() => guided.goTo('alone')}>{t('guided.repeat_alone')}</button>
       {/if}
     {:else}
       {#if guided.right}<p class="right">{t('coach.right')}</p>{/if}
@@ -329,6 +344,27 @@
     font-weight: 700;
   }
 
+  .next {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px 14px;
+    border-radius: var(--radius);
+    background: var(--panel-raised);
+  }
+
+  .next .muted {
+    font-size: 13px;
+  }
+
+  h3 {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .next .button {
+    margin-top: 8px;
+  }
+
   .hint,
   .reply {
     padding-left: 12px;
@@ -399,6 +435,12 @@
     font-weight: 400;
     line-height: 1.4;
     text-align: left;
+  }
+
+  /* Desativado, mas sem apagar: é a resposta que a pessoa precisa ler. */
+  .choice.correct {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    opacity: 1;
   }
 
   .steps {

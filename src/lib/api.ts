@@ -276,7 +276,7 @@ export interface Guided {
   moves: { view: StudyView; mine: boolean; say: LocalText; task: number | null; hint: LocalText | null }[];
   mistakes: GuidedMistake[];
   /** A opção sem `reply` é a certa. */
-  why: { ply: number; question: LocalText; options: { text: LocalText; reply: LocalText | null }[] };
+  why: { ply: number; question: LocalText; options: { text: LocalText; reply: LocalText | null }[]; right: LocalText };
   surprises: { before: StudyView; asked: StudyView; answer: string; after: StudyView; question: LocalText; result: LocalText }[];
 }
 
@@ -323,7 +323,7 @@ export interface OpeningProgress {
 
 // ---------- Partida contra o Stockfish ----------
 
-export type Strength = 'beginner' | 'intermediate' | 'hard';
+export type Strength = 'newcomer' | 'beginner' | 'intermediate' | 'hard';
 
 export interface PlayEnd {
   reason: 'checkmate' | 'stalemate' | 'material' | 'repetition' | 'fifty_moves' | 'resignation';

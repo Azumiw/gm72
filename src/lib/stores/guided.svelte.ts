@@ -15,8 +15,8 @@ const HINT_MOVE = 3;
 export const PARTS = ['goal', 'watch', 'help', 'alone', 'surprise', 'play'] as const;
 export type Part = (typeof PARTS)[number];
 
-/** `theirs`: o tabuleiro está se mexendo sozinho. */
-type Phase = 'mine' | 'theirs' | 'wrong' | 'why' | 'done';
+/** `theirs`: o tabuleiro está se mexendo sozinho. `because`: acertou o porquê e está lendo a explicação. */
+type Phase = 'mine' | 'theirs' | 'wrong' | 'why' | 'because' | 'done';
 
 /** Um lance que não é o da aula. */
 interface Attempt {
@@ -214,11 +214,17 @@ class GuidedStore {
   answerWhy(option: number): void {
     if (this.phase !== 'why' || !this.guided) return;
     if (this.guided.why.options[option]?.reply) {
-      this.right = false;
       if (!this.rejected.includes(option)) this.rejected = [...this.rejected, option];
       return;
     }
-    this.right = true;
+    // Espera a pessoa ler: seguir sozinho parecia que o clique não tinha feito nada.
+    this.phase = 'because';
+  }
+
+  /** Segue a linha depois da explicação do porquê. */
+  resume(): void {
+    if (this.phase !== 'because') return;
+    this.right = false;
     const request = this.#newRequest();
     void this.#guard(request, () => this.#advance(request));
   }

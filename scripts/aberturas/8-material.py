@@ -223,6 +223,7 @@ def guided_lesson(source, moves, sans, start, engine):
             # Sem resposta própria, a opção é a certa.
             "options": [{"text": two(option["text"]), "reply": two(option["reply"]) if "reply" in option else None}
                         for option in source["why"]["options"]],
+            "right": two(source["why"]["right"]),
         },
     }
     for move in source["moves"]:

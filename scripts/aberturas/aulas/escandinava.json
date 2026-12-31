@@ -80,7 +80,8 @@
               {"text": ["Para capturar o peão de c2 no próximo lance.", "To capture the pawn on c2 on the next move."], "reply": ["A dama branca defende c2.", "White's queen defends c2."]},
               {"text": ["Porque o peão fecharia o caminho dele.", "Because the pawn would block its path."]},
               {"text": ["Para defender a minha dama.", "To defend my queen."], "reply": ["De f5 ele não alcança a dama.", "From f5 it does not reach the queen."]}
-            ]
+            ],
+            "right": ["Com o peão em e6, o bispo ficaria preso em casa.", "With the pawn on e6, the bishop would be stuck at home."]
           },
           "surprises": [
             {"instead": "Bc4", "line": "Bd2 Bf5",

@@ -28,7 +28,7 @@ const lesson = {
     goal: text, tasks: [], start: view(START),
     moves: LINE.map((_, index) => ({ view: view(after(index + 1)), mine: index % 2 === 1, say: text, task: null, hint: index % 2 === 1 ? text : null })),
     mistakes: [{ ply: 3, played: 'd5c6', view: view(`${after(3)} d5c6 f1b5`), text, arrows: [], squares: [] }],
-    why: { ply: 1, question: text, options: [{ text, reply: text }, { text, reply: null }] },
+    why: { ply: 1, question: text, options: [{ text, reply: text }, { text, reply: null }], right: text },
     surprises: [{ before: view(after(2)), asked: view(`${after(2)} d2d4`), answer: 'd5d4', after: view(`${after(2)} d2d4 d5d4`), question: text, result: text }],
   },
 } as unknown as Lesson;
@@ -61,6 +61,9 @@ test('com ajuda, a pessoa joga todos os lances dela e responde ao porquê uma ve
   expect(guided.phase).toBe('why');
   expect(guided.rejected).toEqual([0]);
   guided.answerWhy(1);
+  await settle();
+  expect([guided.phase, line()]).toEqual(['because', after(2)]);
+  guided.resume();
   await settle();
   expect(line()).toBe(after(3));
   await play('d5', 'a5');
