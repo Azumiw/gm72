@@ -14,6 +14,7 @@ class ClockStore {
   #limit = Infinity;
   #timer: ReturnType<typeof setInterval> | undefined;
   #onEmpty: (side: Color) => void = () => {};
+  #onTick: (left: number) => void = () => {};
 
   shown(side: Color): number {
     return Math.max(0, this.left[side] - (this.running === side ? this.#elapsed : 0));
@@ -24,13 +25,17 @@ class ClockStore {
     this.left = { white: time, black: time };
   }
 
-  /** Conta o tempo de `side` e avisa se ele acabar. */
-  start(side: Color, onEmpty: (side: Color) => void, limit = Infinity): void {
+  /**
+   * Conta o tempo de `side` e avisa se ele acabar. `onTick` recebe o que resta a
+   * cada atualização do mostrador.
+   */
+  start(side: Color, onEmpty: (side: Color) => void, { limit = Infinity, onTick = (_left: number) => {} } = {}): void {
     this.stop();
     this.running = side;
     this.#since = performance.now();
     this.#limit = limit;
     this.#onEmpty = onEmpty;
+    this.#onTick = onTick;
     this.#timer = setInterval(() => this.#tick(), TICK);
   }
 
@@ -57,7 +62,9 @@ class ClockStore {
   #tick(): void {
     this.#measure();
     const side = this.running;
-    if (!side || this.shown(side) > 0) return;
+    if (!side) return;
+    const left = this.shown(side);
+    if (left > 0) return this.#onTick(left);
     this.stop();
     this.#onEmpty(side);
   }

@@ -78,6 +78,7 @@
       premove={app.settings?.settings.premove}
       shapes={preview.shapes ?? []}
       revision={play.boardRevision}
+      game={play.game}
       promoting={play.promotion !== null}
       onmove={(from, to, premoved) => void play.movePiece(from, to, null, premoved)}
       onpromote={(piece) => {

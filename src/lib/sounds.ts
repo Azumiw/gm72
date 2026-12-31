@@ -2,8 +2,15 @@ import type { Move } from './api';
 import captureUrl from '../assets/sounds/capture.wav';
 import castleUrl from '../assets/sounds/castle.wav';
 import checkUrl from '../assets/sounds/check.wav';
+import drawUrl from '../assets/sounds/draw.wav';
+import lossUrl from '../assets/sounds/loss.wav';
+import lowTimeUrl from '../assets/sounds/low-time.wav';
 import moveUrl from '../assets/sounds/move.wav';
+import premoveUrl from '../assets/sounds/premove.wav';
 import promoteUrl from '../assets/sounds/promote.wav';
+import startUrl from '../assets/sounds/start.wav';
+import tickUrl from '../assets/sounds/tick.wav';
+import winUrl from '../assets/sounds/win.wav';
 import { app } from './stores/app.svelte';
 
 const URLS = {
@@ -12,15 +19,23 @@ const URLS = {
   castle: castleUrl,
   promote: promoteUrl,
   check: checkUrl,
+  // A partida contra o Stockfish.
+  start: startUrl,
+  premove: premoveUrl,
+  lowTime: lowTimeUrl,
+  tick: tickUrl,
+  win: winUrl,
+  loss: lossUrl,
+  draw: drawUrl,
 };
 export type Sound = keyof typeof URLS;
 
 /** Só batidas de madeira. As notas ficam sempre no mesmo tom, senão desafinam. */
-const KNOCKS: readonly Sound[] = ['move', 'capture', 'castle'];
+const KNOCKS: readonly Sound[] = ['move', 'capture', 'castle', 'premove', 'tick'];
 
 const loaded: Partial<Record<Sound, HTMLAudioElement>> = {};
 
-export function play(sound: Sound): void {
+function playNow(sound: Sound): void {
   const volume = app.settings?.settings.volume ?? 0;
   if (volume === 0) return;
   const audio = (loaded[sound] ??= new Audio(URLS[sound]));
@@ -33,6 +48,17 @@ export function play(sound: Sound): void {
   audio.currentTime = 0;
   // Sem placa de som, o jogo segue normalmente.
   audio.play().catch(() => {});
+}
+
+/** Toca agora ou depois de `delay` milissegundos. Devolve como desistir dele ou calá-lo. */
+export function play(sound: Sound, delay = 0): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  if (delay === 0) playNow(sound);
+  else timer = setTimeout(() => playNow(sound), delay);
+  return () => {
+    clearTimeout(timer);
+    loaded[sound]?.pause();
+  };
 }
 
 /** O tabuleiro de um FEN, casa por casa, e quantos lances de cada lado já houve. */

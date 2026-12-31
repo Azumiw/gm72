@@ -18,6 +18,8 @@
     shapes: DrawShape[];
     /** Muda quando o tabuleiro precisa desfazer um movimento recusado. */
     revision: number;
+    /** Muda quando começa outra partida, que aparece em silêncio como a primeira. */
+    game?: number;
     /** Um peão chegou ao fim e espera a escolha da peça. */
     promoting: boolean;
     /**
@@ -31,7 +33,7 @@
     onpromote: (piece: string) => void;
     oncancelpromotion: () => void;
   }
-  let { position, lastMove, flipped, canMove, shapes, revision, promoting, owner = null, premove = false, onmove, onpromote, oncancelpromotion }: Props =
+  let { position, lastMove, flipped, canMove, shapes, revision, game = 0, promoting, owner = null, premove = false, onmove, onpromote, oncancelpromotion }: Props =
     $props();
 
   let element: HTMLElement;
@@ -47,7 +49,7 @@
         showDests: false,
         // A biblioteca só deixa segurar uma peça fora da vez com o pre-move ligado.
         // Com a opção desligada, o que for solto cedo é descartado aqui.
-        events: { set: () => premove || ground?.cancelPremove() },
+        events: { set: () => void (premove ? play('premove') : ground?.cancelPremove()) },
       },
       // Desenhar com o botão direito serve para estudar a posição.
       drawable: {
@@ -103,8 +105,11 @@
 
   // Não é estado: só guarda de onde a posição veio. A primeira aparece em silêncio.
   let heard: string | null = null;
+  let heardGame = 0;
   $effect(() => {
     if (!position) return;
+    if (game !== heardGame) heard = null;
+    heardGame = game;
     const sound = heard && soundBetween(heard, position.fen, lastMove);
     heard = position.fen;
     if (sound) play(sound);

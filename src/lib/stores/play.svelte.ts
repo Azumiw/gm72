@@ -3,6 +3,8 @@ import * as api from '../api';
 import type { Clock, Color, CommandError, PlayChoices, PlayEnd, PlayView, Strength } from '../api';
 import { toCommandError } from '../errors';
 import { t } from '../i18n/index.svelte';
+import { play as playSound, soundBetween } from '../sounds';
+import { TimeWarning } from '../timeWarning';
 import { analysis } from './analysis.svelte';
 import { app } from './app.svelte';
 import { clock } from './clock.svelte';
@@ -10,6 +12,8 @@ import { preview } from './preview.svelte';
 
 /** Tempo para ver o próprio lance antes de o adversário responder. */
 const REPLY_DELAY = 700;
+/** O som da peça termina antes de começar o do resultado. */
+const RESULT_DELAY = 600;
 
 type Phase = 'setup' | 'mine' | 'theirs' | 'over';
 
@@ -48,6 +52,8 @@ class PlayStore {
   promotion = $state.raw<{ from: string; to: string } | null>(null);
   /** Aumenta quando o tabuleiro precisa desfazer um movimento recusado. */
   boardRevision = $state(0);
+  /** Aumenta a cada partida: o tabuleiro volta ao começo sem som de lance. */
+  game = $state(0);
 
   underway = $derived(this.phase === 'mine' || this.phase === 'theirs');
   view = $derived(this.peek ?? this.current);
@@ -65,6 +71,9 @@ class PlayStore {
   #request = 0;
   #peekRequest = 0;
   #remembered = false;
+  #timeWarning = new TimeWarning();
+  /** Cala o som do resultado, que não pode invadir a partida seguinte. */
+  #silenceResult = () => {};
 
   /** Continua uma aula ou um treino: mostra a posição e deixa escolher o nível. */
   async prepare(moves: string[], side: Color, strength?: Strength): Promise<void> {
@@ -113,6 +122,7 @@ class PlayStore {
 
   async #setUp(moves: string[], side: Color): Promise<void> {
     const request = this.#newRequest();
+    this.#silenceResult();
     clock.stop();
     this.clock = null;
     this.start = moves;
@@ -130,7 +140,11 @@ class PlayStore {
   async begin(): Promise<void> {
     const { start } = this;
     if (!start) return;
+    // Quem revia um lance antigo sai dele agora, também em silêncio.
+    this.game++;
     const request = this.#newRequest();
+    this.#silenceResult();
+    this.#timeWarning.reset();
     this.end = null;
     this.clock = this.fromLesson ? null : this.clockChoice;
     if (!this.fromLesson) {
@@ -139,11 +153,19 @@ class PlayStore {
     }
     clock.reset((this.clock?.initial ?? 0) * 1000);
     if (this.#remembered) void app.save({ play: { color: this.color, strength: this.strength, clock: this.clockChoice } });
-    await this.#guard(request, () => this.#show(start, request));
+    await this.#guard(request, async () => {
+      const view = await api.playPosition(start);
+      if (request !== this.#request) return;
+      this.game++;
+      this.current = view;
+      playSound('start');
+      await this.#follow(view, request);
+    });
   }
 
   leave(): void {
     this.#newRequest();
+    this.#silenceResult();
     clock.stop();
     this.clock = null;
     this.start = this.current = this.end = null;
@@ -155,18 +177,36 @@ class PlayStore {
   async #show(moves: string[], request: number): Promise<void> {
     const view = await api.playPosition(moves);
     if (request !== this.#request) return;
+    const before = this.current;
     this.current = view;
+    // Quem toca o som do lance é o tabuleiro. Em outra aba, ou vendo um lance
+    // antigo, ele não mostra esta posição, e a partida continua mesmo assim.
+    if (before && (app.tab !== 'play' || this.peek)) {
+      const sound = soundBetween(before.position.fen, view.position.fen, view.moves.at(-1));
+      if (sound) playSound(sound);
+    }
+    await this.#follow(view, request);
+  }
+
+  /** Segue da posição mostrada: é a vez de alguém, ou a partida acabou. */
+  async #follow(view: PlayView, request: number): Promise<void> {
     if (view.end) {
       clock.stop();
-      this.end = view.end;
-      this.phase = 'over';
+      this.#finish(view.end, RESULT_DELAY);
     } else if (view.position.turn === this.side) {
       this.phase = 'mine';
       this.#countMine();
     } else {
       this.phase = 'theirs';
-      await this.#reply(moves, request);
+      await this.#reply(uciOf(view), request);
     }
+  }
+
+  #finish(end: PlayEnd, delay = 0): void {
+    this.end = end;
+    this.phase = 'over';
+    const result = end.winner === null ? 'draw' : end.winner === this.side ? 'win' : 'loss';
+    this.#silenceResult = playSound(result, delay);
   }
 
   async #reply(moves: string[], request: number): Promise<void> {
@@ -176,7 +216,7 @@ class PlayStore {
     const think = timed ? await api.thinkTime(moves, clock.left[theirs], timed) : REPLY_DELAY;
     if (request !== this.#request) return;
     // O tempo dele é o imitado: se o PC demorar mais, ninguém paga por isso.
-    if (timed) clock.start(theirs, () => void this.#runOut(theirs), think);
+    if (timed) clock.start(theirs, () => void this.#runOut(theirs), { limit: think });
     if (timed && think >= clock.left[theirs]) return;
     const [reply] = await Promise.all([api.opponentMove(moves, this.strength), pause(think)]);
     if (request !== this.#request) return;
@@ -189,7 +229,9 @@ class PlayStore {
 
   /** Conta o tempo da pessoa, que só começa depois do primeiro lance das brancas. */
   #countMine(): void {
-    if (this.clock && this.current?.moves.length) clock.start(this.side, () => void this.#runOut(this.side));
+    if (!this.clock || !this.current?.moves.length) return;
+    this.#timeWarning.resume(clock.left[this.side]);
+    clock.start(this.side, () => void this.#runOut(this.side), { onTick: (left) => this.#timeWarning.hear(left) });
   }
 
   async #runOut(loser: Color): Promise<void> {
@@ -198,7 +240,7 @@ class PlayStore {
     this.phase = 'over';
     await this.#guard(request, async () => {
       const end = await api.outOfTime(uciOf(this.current!), loser);
-      if (request === this.#request) this.end = end;
+      if (request === this.#request) this.#finish(end);
     });
   }
 
@@ -252,8 +294,7 @@ class PlayStore {
     if (!this.underway) return;
     this.#newRequest();
     clock.stop();
-    this.end = { reason: 'resignation', winner: this.side === 'white' ? 'black' : 'white' };
-    this.phase = 'over';
+    this.#finish({ reason: 'resignation', winner: this.side === 'white' ? 'black' : 'white' });
   }
 
   /** Mostra a posição depois do lance `count`; 0 é o tabuleiro inicial. */
