@@ -1,13 +1,14 @@
 <script lang="ts">
   import type { Move } from '../api';
   import { describeError } from '../errors';
-  import { formatSan, formatShare, inLanguage, t } from '../i18n/index.svelte';
+  import { formatShare, inLanguage, t } from '../i18n/index.svelte';
   import { describeMove, describeSituation } from '../moveText';
   import { coach } from '../stores/coach.svelte';
   import { play } from '../stores/play.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
   import MoveChip from './MoveChip.svelte';
+  import MoveText from './MoveText.svelte';
   import NavigationButtons from './NavigationButtons.svelte';
   import SquareText from './SquareText.svelte';
   import VerdictTag from './VerdictTag.svelte';
@@ -68,7 +69,7 @@
 
 {#snippet heading(move: Move)}
   <div class="heading">
-    <h2>{describeMove(move)} <span class="san">{formatSan(move.san)}</span></h2>
+    <h2><MoveText {move} /></h2>
     {#if verdict}<VerdictTag {verdict} label={goodLabel} />{/if}
   </div>
 {/snippet}
@@ -237,12 +238,6 @@
     display: grid;
     justify-items: start;
     gap: 6px;
-  }
-
-  .san {
-    color: var(--text-muted);
-    font-size: 14px;
-    font-weight: 400;
   }
 
   .aside {

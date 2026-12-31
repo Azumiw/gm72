@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { Move } from '../api';
-  import { formatSan, t } from '../i18n/index.svelte';
+  import { t } from '../i18n/index.svelte';
   import { describeMove } from '../moveText';
   import { trainer, type ReviewEntry } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
   import MoveChip from './MoveChip.svelte';
+  import MoveText from './MoveText.svelte';
   import VerdictTag from './VerdictTag.svelte';
 
   let { entries }: { entries: ReviewEntry[] } = $props();
@@ -31,8 +32,7 @@
   <button class="move" aria-expanded={opened === entry} onclick={() => toggle(entry)}>
     <span>
       {move.number}{move.black ? '…' : '.'}
-      <strong>{describeMove(move)}</strong>
-      <span class="muted san">{formatSan(move.san)}</span>
+      <strong><MoveText {move} /></strong>
     </span>
     {#if entry.verdict && entry.kind === 'bad'}<VerdictTag verdict={entry.verdict} />{/if}
   </button>
@@ -105,9 +105,5 @@
 
   .move:hover strong {
     text-decoration: underline;
-  }
-
-  .san {
-    font-size: 14px;
   }
 </style>

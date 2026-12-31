@@ -1,10 +1,10 @@
 <script lang="ts">
   import { describeError } from '../errors';
-  import { formatSan, t } from '../i18n/index.svelte';
-  import { describeMove } from '../moveText';
+  import { t } from '../i18n/index.svelte';
   import { analysis } from '../stores/analysis.svelte';
   import { play } from '../stores/play.svelte';
   import MoveChip from './MoveChip.svelte';
+  import OpponentMove from './OpponentMove.svelte';
 
   /** A ação que espera um "sim": as duas encerram a partida. */
   let { confirming = $bindable() }: { confirming: 'resign' | 'leave' | null } = $props();
@@ -78,7 +78,7 @@
       {:else}
         <h2>{t('trainer.your_turn')}</h2>
         {#if begun && lastMove}
-          <p>{t('play.they_played')}: <strong>{describeMove(lastMove)} <span class="san">{formatSan(lastMove.san)}</span></strong></p>
+          <OpponentMove label={t('play.they_played')} move={lastMove} />
         {:else}
           <p class="muted">{t('play.first_move')}</p>
         {/if}
@@ -152,12 +152,6 @@
 
   .levels .option:hover {
     background: var(--panel-hover);
-  }
-
-  .san {
-    color: var(--text-muted);
-    font-size: 14px;
-    font-weight: 400;
   }
 
   .notice {

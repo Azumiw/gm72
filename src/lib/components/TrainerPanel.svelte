@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { Evaluation, Move } from '../api';
+  import type { Evaluation } from '../api';
   import { describeError } from '../errors';
-  import { formatSan, inLanguage, t } from '../i18n/index.svelte';
+  import { inLanguage, t } from '../i18n/index.svelte';
   import { describeMove, describeSituation, openingResult } from '../moveText';
   import { coach } from '../stores/coach.svelte';
   import { play } from '../stores/play.svelte';
@@ -9,6 +9,8 @@
   import CoachComment from './CoachComment.svelte';
   import CommentParagraph from './CommentParagraph.svelte';
   import MoveChip from './MoveChip.svelte';
+  import MoveText from './MoveText.svelte';
+  import OpponentMove from './OpponentMove.svelte';
   import TrainingReview from './TrainingReview.svelte';
   import VerdictTag from './VerdictTag.svelte';
 
@@ -50,10 +52,6 @@
   });
 </script>
 
-{#snippet title(move: Move)}
-  {describeMove(move)} <span class="san">{formatSan(move.san)}</span>
-{/snippet}
-
 <aside>
   <div class="explanation" bind:this={explanation} aria-live="polite">
     {#if trainer.error}<p class="message" role="alert">{describeError(trainer.error)}</p>{/if}
@@ -66,7 +64,7 @@
     {/if}
 
     {#if trainer.phase === 'wrong' && attempt && wrongMove}
-      <h2>{@render title(wrongMove)}</h2>
+      <h2><MoveText move={wrongMove} /></h2>
       {#if verdict}<div><VerdictTag {verdict} /></div>{/if}
       {#if attempt.comment}
         <CoachComment comment={attempt.comment} onmention={(path) => void trainer.showMention(attempt, path)} />
@@ -84,7 +82,7 @@
     {:else}
       {#if accepted && acceptedMove}
         <section class={['accepted', { taught: accepted.verdict === 'taught' }]}>
-          <h3>{accepted.verdict === 'taught' ? t('coach.right') : ''} {@render title(acceptedMove)}</h3>
+          <h3>{accepted.verdict === 'taught' ? t('coach.right') : ''} <MoveText move={acceptedMove} /></h3>
           {#if accepted.verdict !== 'taught'}
             <!-- Fora da aula não há um lance treinado com que comparar. -->
             <div><VerdictTag verdict={accepted.verdict} label={accepted.view.choice || accepted.verdict !== 'good' ? undefined : t('verdict.good_move')} /></div>
@@ -131,14 +129,14 @@
         <p class="muted">{t('trainer.waiting')}</p>
       {:else}
         <h2>{t('trainer.your_turn')}</h2>
-        {#if lastMove}<p>{t('trainer.they_played')}: <strong>{@render title(lastMove)}</strong></p>{/if}
+        {#if lastMove}<OpponentMove label={t('trainer.they_played')} move={lastMove} />{/if}
         {#if trainer.outside && !trainer.taught}<p class="muted">{t('trainer.outside')}</p>{/if}
         {#if trainer.hint === 0}
           <p class="muted">{t('trainer.move_it')}</p>
         {:else if trainer.hint === 1}
           <p>{t('trainer.hint_piece')}</p>
         {:else if trainer.suggested}
-          <p><strong>{@render title(trainer.suggested)}</strong></p>
+          <p><strong><MoveText move={trainer.suggested} /></strong></p>
         {/if}
         {#if trainer.hint < 2 && trainer.suggested}
           <button class="button main" onclick={() => trainer.showHint()}>
@@ -195,12 +193,6 @@
 
   h3 {
     font-size: 15px;
-  }
-
-  .san {
-    color: var(--text-muted);
-    font-size: 14px;
-    font-weight: 400;
   }
 
   .accepted {
