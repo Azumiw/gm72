@@ -55,6 +55,8 @@ pub struct Settings {
     /// Marcar o próximo lance enquanto o adversário pensa.
     pub premove: bool,
     pub play: PlayChoices,
+    /// Se as partidas contra o Stockfish do app entram no resumo dos erros.
+    pub count_app_games: bool,
     /// Quem é o usuário nos sites de xadrez. Sempre opcional.
     pub player: Player,
 }
@@ -70,6 +72,7 @@ impl Default for Settings {
             volume: MAX_VOLUME,
             premove: false,
             play: PlayChoices::default(),
+            count_app_games: false,
             player: Player::default(),
         }
     }
@@ -201,6 +204,7 @@ mod tests {
             volume: 3,
             premove: true,
             play: PlayChoices { clock: Some(Clock { initial: 180, increment: 2 }), ..Default::default() },
+            count_app_games: true,
             player: Player { lichess: "Ana".into(), asked: true, ..Default::default() },
         };
         settings.save(&path).unwrap();

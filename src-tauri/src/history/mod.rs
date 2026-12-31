@@ -165,6 +165,27 @@ impl History {
         Ok(entries.collect::<Result<_, _>>()?)
     }
 
+    /// Todas as partidas, da jogada há menos tempo à mais antiga, sem as análises.
+    pub fn by_date_played(&self) -> Result<Vec<(i64, Players)>, HistoryError> {
+        let mut statement =
+            self.connection.prepare("SELECT id, white, black, date, analyzed_at, pgn FROM games")?;
+        let mut found = statement
+            .query_map([], |row| {
+                let pgn = row.get_ref(5)?.as_str()?;
+                // No mesmo dia, vale a hora do jogo, se o PGN a tiver. Um "??" conta como o começo do período.
+                let when = (
+                    row.get::<_, String>(3)?.replace('?', "0"),
+                    pgn::tag_in(pgn, "UTCTime").to_owned(),
+                    row.get::<_, i64>(4)?,
+                );
+                let site = pgn::tag_in(pgn, "Site").to_owned();
+                Ok((when, row.get(0)?, Players { white: row.get(1)?, black: row.get(2)?, site }))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        found.sort_by(|(one, ..), (other, ..)| other.cmp(one));
+        Ok(found.into_iter().map(|(_, id, players)| (id, players)).collect())
+    }
+
     /// Os jogadores de cada partida, com o site.
     pub fn players(&self) -> Result<Vec<Players>, HistoryError> {
         let mut statement = self.connection.prepare("SELECT white, black, pgn FROM games")?;
@@ -172,7 +193,7 @@ impl History {
             Ok(Players {
                 white: row.get(0)?,
                 black: row.get(1)?,
-                site: pgn::site_in(row.get_ref(2)?.as_str()?).to_owned(),
+                site: pgn::tag_in(row.get_ref(2)?.as_str()?, "Site").to_owned(),
             })
         })?;
         Ok(found.collect::<Result<_, _>>()?)
@@ -265,6 +286,21 @@ mod tests {
         history.save(&game("Caio"), Quality::Fast, &evaluations(1), 2).unwrap();
         let sites: Vec<_> = history.players().unwrap().into_iter().map(|players| players.site).collect();
         assert_eq!(sites, ["https://lichess.org/abc", ""]);
+    }
+
+    #[test]
+    fn orders_by_when_the_game_was_played() {
+        let history = memory();
+        let save = |name: &str, date: &str, time: &str, analyzed_at: i64| {
+            let pgn = format!("[White \"{name}\"]\n[Date \"{date}\"]\n[UTCTime \"{time}\"]\n\n1. e4 e5 1-0");
+            history.save(&parse_game(&pgn).unwrap(), Quality::Fast, &evaluations(1), analyzed_at).unwrap()
+        };
+        let old = save("a", "2026.01.05", "10:00:00", 9);
+        let late = save("b", "2026.02.05", "21:00:00", 1);
+        let early = save("c", "2026.02.05", "08:00:00", 5);
+        let unknown = save("d", "", "", 99);
+        let ids: Vec<_> = history.by_date_played().unwrap().into_iter().map(|(id, _)| id).collect();
+        assert_eq!(ids, [late, early, old, unknown]);
     }
 
     #[test]

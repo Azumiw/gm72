@@ -144,6 +144,8 @@ export interface Settings {
   volume: number;
   /** Marcar o próximo lance enquanto o adversário pensa. */
   premove: boolean;
+  /** Se as partidas contra o Stockfish do app entram no resumo dos erros. */
+  count_app_games: boolean;
   /** A última escolha na aba Jogar. */
   play: PlayChoices;
   player: Player;
@@ -417,6 +419,27 @@ export const describeLine = (startFen: string | null, moves: string[], base: num
 export const evaluateLine = (startFen: string | null, moves: string[]) =>
   invoke<Evaluation>('evaluate_line', { startFen, moves });
 
+export type MistakeKind = 'allowed_mate' | 'missed_mate' | 'hung_piece' | 'missed_capture' | 'lost_sequence';
+
+/** Um lance que custou pontos. `ply` é a posição antes dele. */
+export interface CostlyMove {
+  game: number;
+  ply: number;
+  kind: MistakeKind;
+  opponent: string;
+  date: string;
+  played: Move;
+}
+
+/** O que mais custou pontos ao usuário nas últimas partidas. */
+export type MistakesOverview =
+  | { state: 'needs_nick' }
+  | { state: 'off' }
+  | { state: 'nothing_repeated' }
+  | { state: 'few_games'; missing: number }
+  | { state: 'found'; games: number; kinds: { kind: MistakeKind; games: number }[]; moves: CostlyMove[] };
+
+export const costlyMistakes = () => invoke<MistakesOverview>('costly_mistakes');
 export const nickQuestion = (id: number) => invoke<NickQuestion | null>('nick_question', { id });
 export const repeatedNicks = () => invoke<Record<Site, string | null>>('repeated_nicks');
 export const listHistory = (player: string) => invoke<HistoryEntry[]>('list_history', { player });

@@ -5,6 +5,7 @@ mod commands;
 mod database;
 mod engine;
 mod history;
+mod mistakes;
 mod openings;
 mod pgn;
 mod play;
@@ -37,6 +38,7 @@ pub fn run() {
             commands::describe_line,
             commands::evaluate_line,
             commands::list_history,
+            commands::costly_mistakes,
             commands::open_from_history,
             commands::delete_from_history,
             commands::openings::list_openings,

@@ -10,10 +10,14 @@ mod scanner;
 
 pub use parser::{Game, GameSummary, PgnError, Tags, parse_game, summarize_games};
 
-/// O campo `Site` de um PGN já guardado, sem ler a partida inteira.
-pub fn site_in(pgn: &str) -> &str {
+/// Um campo de um PGN já guardado, sem ler a partida inteira.
+pub fn tag_in<'a>(pgn: &'a str, name: &str) -> &'a str {
     pgn.lines()
-        .find_map(|line| line.trim().strip_prefix("[Site \"")?.strip_suffix("\"]"))
+        .map(str::trim)
+        .take_while(|line| line.is_empty() || line.starts_with('['))
+        .find_map(|line| {
+            line.strip_prefix('[')?.strip_prefix(name)?.trim_start().strip_prefix('"')?.strip_suffix("\"]")
+        })
         .unwrap_or_default()
         .trim_matches(|c: char| "?.*- ".contains(c))
 }

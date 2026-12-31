@@ -22,9 +22,10 @@ use crate::analysis::{self, EvaluationView, GameView, Line, MoveView, PositionVi
 use crate::database::DatabaseError;
 use crate::engine::{self, Engine};
 use crate::history::{History, HistoryEntry, HistoryError, SavedGame};
+use crate::mistakes::{self, Overview, RECENT_GAMES};
 use crate::openings::Side;
 use crate::pgn::{self, GameSummary, Tags};
-use crate::player::{NickQuestion, Players, Site, most_repeated};
+use crate::player::{NickQuestion, Players, Site, most_repeated, side_against_the_app};
 use crate::progress::Progress as OpeningProgress;
 use crate::settings::{Hardware, Language, MIN_HASH_MB, Quality, Settings, language_for_locale};
 use error::CommandError;
@@ -430,6 +431,28 @@ pub async fn evaluate_line(
 #[tauri::command(async)]
 pub fn list_history(state: State<'_, AppState>, player: String) -> CommandResult<Vec<HistoryEntry>> {
     state.with_history(|history| history.list(&player))
+}
+
+/// O que mais custou pontos ao usuário nas partidas mais recentes dele.
+#[tauri::command(async)]
+pub fn costly_mistakes(state: State<'_, AppState>) -> CommandResult<Overview> {
+    let settings = lock(&state.settings).clone();
+    let player = settings.player;
+    if !player.has_nick() && !settings.count_app_games {
+        return Ok(if player.never { Overview::Off } else { Overview::NeedsNick });
+    }
+    state.with_history(|history| {
+        let games = history
+            .by_date_played()?
+            .into_iter()
+            .filter(|(_, players)| settings.count_app_games || side_against_the_app(players).is_none())
+            .filter_map(|(id, players)| Some((id, player.side_in(&players)?)))
+            // Uma partida com dados estranhos é só ignorada, e a seguinte entra no lugar.
+            .filter_map(|(id, side)| mistakes::in_game(&history.get(id).ok()?, side))
+            .take(RECENT_GAMES)
+            .collect();
+        Ok(mistakes::overview(games))
+    })
 }
 
 #[tauri::command(async)]

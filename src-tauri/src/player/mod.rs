@@ -73,6 +73,10 @@ impl Player {
         }
     }
 
+    pub fn has_nick(&self) -> bool {
+        Site::ALL.iter().any(|&site| !self.nick(site).is_empty())
+    }
+
     /// Arruma o que a tela mandou e nota os nicks apagados em relação a `before`.
     pub fn tidy(&mut self, before: &Player) {
         self.chesscom = self.chesscom.trim().to_owned();
@@ -154,7 +158,9 @@ fn same_nick(one: &str, other: &str) -> bool {
 }
 
 /// Uma partida jogada aqui dentro. Ela é salva com "Você" ou "You", conforme o idioma.
-fn side_against_the_app(players: &Players) -> Option<Side> {
+/// O lado da pessoa numa partida jogada aqui dentro. Ela é salva com "Você" ou
+/// "You", conforme o idioma.
+pub fn side_against_the_app(players: &Players) -> Option<Side> {
     let is_you = |name: &str| ["Você", "You"].contains(&name);
     let is_engine = |name: &str| name.starts_with("Stockfish (");
     if !players.site.is_empty() {

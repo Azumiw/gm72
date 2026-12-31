@@ -5,11 +5,13 @@
   import { formatAccuracy, formatPgnDate, formatTimestamp, t } from '../i18n/index.svelte';
   import { analysis } from '../stores/analysis.svelte';
   import { app } from '../stores/app.svelte';
+  import CostlyMistakes from './CostlyMistakes.svelte';
 
   let search = $state('');
   let entries = $state.raw<HistoryEntry[] | null>(null);
   let error = $state.raw<CommandError | null>(null);
   let confirming = $state<number | null>(null);
+  let removed = $state(0);
 
   let latestSearch = 0;
   async function refresh(player: string) {
@@ -23,9 +25,11 @@
   }
   $effect(() => void refresh(search));
 
-  async function open(id: number) {
+  /** `ply` é a posição em que a partida abre. */
+  async function open(id: number, ply = 0) {
     try {
       await analysis.openFromHistory(id);
+      analysis.goTo(ply);
       app.tab = 'game';
     } catch (thrown) {
       error = toCommandError(thrown);
@@ -36,6 +40,7 @@
     confirming = null;
     try {
       await api.deleteFromHistory(id);
+      removed++;
     } catch (thrown) {
       error = toCommandError(thrown);
     }
@@ -45,6 +50,8 @@
 
 <section class="page history">
   <h1>{t('history.title')}</h1>
+  <!-- Refeito quando uma partida é excluída. -->
+  {#key removed}<CostlyMistakes onopen={(move) => void open(move.game, move.ply)} />{/key}
   <input class="field" type="search" bind:value={search} placeholder={t('history.search')} aria-label={t('history.search')} />
   {#if error}<p class="message" role="alert">{describeError(error)}</p>{/if}
   {#if entries && entries.length > 0}

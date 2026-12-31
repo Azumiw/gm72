@@ -75,6 +75,17 @@
       {/each}
 
       <div>
+        <label for="app-games">{t('settings.app_games')}</label>
+        <p class="muted">{t('settings.app_games_hint')}</p>
+      </div>
+      <input
+        id="app-games"
+        type="checkbox"
+        checked={app.settings.settings.count_app_games}
+        onchange={(event) => app.save({ count_app_games: event.currentTarget.checked })}
+      />
+
+      <div>
         <span>{t('settings.quality')}</span>
         <p class="muted">{t('settings.quality_hint')}</p>
       </div>
