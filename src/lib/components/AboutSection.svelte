@@ -20,6 +20,7 @@
   <h3>{t('about.credits')}</h3>
   <ul>
     <li>{t('about.board')}</li>
+    <li>{t('about.openings')}</li>
     <li>{t('about.pieces')}</li>
     <li>{t('about.rules')}</li>
     <li>{t('about.others')}</li>

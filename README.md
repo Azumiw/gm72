@@ -4,11 +4,16 @@
 
 ## English
 
-Chess game analyzer for Windows. Paste or open a PGN, and gm72 shows you, move by move, what was good, what was a mistake and what would have been better. Everything runs on your computer, with Stockfish 19, no internet needed. The interface is available in English and Portuguese.
+Chess game analyzer for Windows. Paste or open a PGN, and gm72 shows you, move by move, what was good, what was a mistake and what would have been better. It also teaches openings and plays against you. Everything runs on your computer, with Stockfish 19, no internet needed. The interface is available in English and Portuguese.
+
+- **Analysis:** every move rated, accuracy, an advantage graph and the best alternatives in plain words.
+- **Openings:** guided lessons on the Scandinavian Defense (1. e4 d5) for both sides, a trainer whose opponent answers like real players do, and a view of your progress.
+- **Play:** games against Stockfish on four levels, starting from a very easy one, with or without a clock.
+- **History:** your analyzed games and the kind of mistake that has cost you the most.
 
 ### Install
 
-Requires 64-bit Windows 10 or 11. Download `gm72-0.1.0.exe` from the [releases page](https://github.com/Azumiw/gm72/releases/latest) and run it. Administrator rights are not needed.
+Requires 64-bit Windows 10 or 11. Download `gm72-0.2.0.exe` from the [releases page](https://github.com/Azumiw/gm72/releases/latest) and run it. Administrator rights are not needed.
 
 - **Windows may show “Windows protected your PC”.** This happens because the installer has no paid digital signature. Click “More info” and then “Run anyway”, but only if you downloaded the file from the project's official page.
 - gm72 uses WebView2, which comes with Windows 11. If it is missing, the installer downloads it, and that is the only time you need internet.
@@ -21,10 +26,12 @@ Requires 64-bit Windows 10 or 11. Download `gm72-0.1.0.exe` from the [releases p
 | Navigate | ← → arrow keys, Home, End, click the move list or the graph |
 | Try a move | move a piece on the board |
 | Go back to the game | Esc |
-| See past games | **History** |
-| Change language, quality, cores and memory | **Settings** |
+| Learn an opening | **Openings** |
+| Play against Stockfish | **Play** |
+| See past games and your costliest mistakes | **History** |
+| Change language, sounds, your username, quality, cores and memory | **Settings** |
 
-Games and settings are stored in `%APPDATA%\io.github.azumiw.gm72`.
+Games, progress and settings are stored in `%APPDATA%\io.github.azumiw.gm72`.
 
 ### Develop
 
@@ -49,7 +56,7 @@ cargo test           # core tests, using the real Stockfish
 cargo clippy --all-targets
 ```
 
-The Rust core is in `src-tauri/src` (`pgn`, `engine`, `analysis`, `settings`, `history` and `commands`), and the Svelte interface is in `src`. Chess rules and calculations live only in Rust. Code comments are in Portuguese.
+The Rust core is in `src-tauri/src` (`pgn`, `engine`, `analysis`, `openings`, `play`, `player`, `mistakes`, `progress`, `settings`, `history` and `commands`), and the Svelte interface is in `src`. Chess rules and calculations live only in Rust. Code comments are in Portuguese.
 
 ### License
 
@@ -59,11 +66,16 @@ The Rust core is in `src-tauri/src` (`pgn`, `engine`, `analysis`, `settings`, `h
 
 ## Português
 
-Analisador de partidas de xadrez para Windows. Você cola ou abre um PGN, e o gm72 mostra, lance a lance, o que foi bom, o que foi erro e o que era melhor. Tudo roda no seu computador, com o Stockfish 19, sem internet. A interface está disponível em português e inglês.
+Analisador de partidas de xadrez para Windows. Você cola ou abre um PGN, e o gm72 mostra, lance a lance, o que foi bom, o que foi erro e o que era melhor. Ele também ensina aberturas e joga contra você. Tudo roda no seu computador, com o Stockfish 19, sem internet. A interface está disponível em português e inglês.
+
+- **Análise:** cada lance classificado, precisão, gráfico de vantagem e as melhores alternativas em palavras simples.
+- **Aberturas:** aulas guiadas da Defesa Escandinava (1. e4 d5) para os dois lados, um treinador em que o adversário responde como jogadores de verdade e uma tela com a sua evolução.
+- **Jogar:** partidas contra o Stockfish em quatro níveis, a partir de um bem fácil, com ou sem relógio.
+- **Histórico:** suas partidas analisadas e o tipo de erro que mais te custou pontos.
 
 ### Instalar
 
-Requer Windows 10 ou 11 de 64 bits. Baixe o `gm72-0.1.0.exe` na [página de versões](https://github.com/Azumiw/gm72/releases/latest) e execute. Não precisa de administrador.
+Requer Windows 10 ou 11 de 64 bits. Baixe o `gm72-0.2.0.exe` na [página de versões](https://github.com/Azumiw/gm72/releases/latest) e execute. Não precisa de administrador.
 
 - **O Windows pode mostrar “O Windows protegeu o computador”.** Isso acontece porque o instalador não tem assinatura digital paga. Clique em “Mais informações” e depois em “Executar assim mesmo”, mas só se você baixou o arquivo da página oficial do projeto.
 - O gm72 usa o WebView2, que já vem no Windows 11. Se faltar, o instalador o baixa, e só nessa hora é preciso internet.
@@ -76,10 +88,12 @@ Requer Windows 10 ou 11 de 64 bits. Baixe o `gm72-0.1.0.exe` na [página de vers
 | Navegar | setas ← →, Home, End, clique na lista ou no gráfico |
 | Testar um lance | mova uma peça no tabuleiro |
 | Voltar à partida | Esc |
-| Ver partidas antigas | **Histórico** |
-| Mudar idioma, qualidade, núcleos e memória | **Configurações** |
+| Aprender uma abertura | **Aberturas** |
+| Jogar contra o Stockfish | **Jogar** |
+| Ver partidas antigas e o que mais custou pontos | **Histórico** |
+| Mudar idioma, sons, seu nick, qualidade, núcleos e memória | **Configurações** |
 
-As partidas e as configurações ficam em `%APPDATA%\io.github.azumiw.gm72`.
+As partidas, o progresso e as configurações ficam em `%APPDATA%\io.github.azumiw.gm72`.
 
 ### Desenvolver
 
@@ -104,7 +118,7 @@ cargo test           # testes do núcleo, com o Stockfish de verdade
 cargo clippy --all-targets
 ```
 
-O núcleo em Rust fica em `src-tauri/src` (`pgn`, `engine`, `analysis`, `settings`, `history` e `commands`), e a interface em Svelte, em `src`. As regras de xadrez e os cálculos ficam só no Rust. Os comentários do código estão em português.
+O núcleo em Rust fica em `src-tauri/src` (`pgn`, `engine`, `analysis`, `openings`, `play`, `player`, `mistakes`, `progress`, `settings`, `history` e `commands`), e a interface em Svelte, em `src`. As regras de xadrez e os cálculos ficam só no Rust. Os comentários do código estão em português.
 
 ### Licença
 

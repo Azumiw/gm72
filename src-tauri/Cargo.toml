@@ -1,6 +1,6 @@
 [package]
 name = "gm72"
-version = "0.1.0"
+version = "0.2.0"
 description = "Chess game analyzer powered by Stockfish"
 license = "GPL-3.0-or-later"
 edition = "2024"

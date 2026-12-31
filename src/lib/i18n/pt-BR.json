@@ -442,11 +442,12 @@
 
   "about.title": "Sobre o gm72",
   "about.version": "Versão {version}",
-  "about.description": "Analisador de partidas de xadrez que funciona no seu computador.",
+  "about.description": "Analisa partidas de xadrez, ensina aberturas e joga com você, tudo no seu computador.",
   "about.license": "O gm72 é software livre, sob a licença GNU GPL versão 3 ou posterior, e vem sem nenhuma garantia.",
   "about.engine": "Motor de análise",
   "about.engine_text": "Stockfish 19, dos desenvolvedores do Stockfish (GPL 3). Código-fonte da versão exata:",
   "about.credits": "Créditos",
+  "about.openings": "Aberturas: partidas e nomes dos bancos abertos do Lichess (CC0) e ideias do livro Chess Opening Theory, do Wikibooks (CC BY-SA 4.0). Textos escritos com IA e conferidos por programa.",
   "about.pieces": "Peças “cburnett”, de Colin M. L. Burnett (GPL 2 ou posterior).",
   "about.board": "Tabuleiro chessground, fórmulas de precisão e de chance de vitória: projeto Lichess.",
   "about.rules": "Regras do xadrez e leitura de PGN: shakmaty e pgn-reader, de Niklas Fiekas.",

@@ -1,6 +1,8 @@
 # Mudanças
 
-## Ainda não publicado
+## 0.2.0 (31/12/2026)
+
+Aprender aberturas e jogar contra o Stockfish.
 
 - Nova aba Aberturas, com o Coach: 19 aulas da Defesa Escandinava, 10 de pretas e 9 de brancas. O coach explica cada lance, faz perguntas que se respondem movendo a peça e mostra erros comuns e armadilhas. Um lance fora da aula é julgado pelo Stockfish.
 - As oito aulas principais, quatro de cada lado, são em partes: ver a linha uma vez, jogá-la com ajuda, jogá-la sozinho, responder a lances diferentes do adversário e seguir para uma partida. As aulas parecidas com a primeira mostram só o que muda. Dá para entrar direto em "Fazer sozinho".

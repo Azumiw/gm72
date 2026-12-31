@@ -14,6 +14,14 @@ O gm72 é distribuído sob a licença GPL-3.0-or-later (veja `LICENSE`).
 - Tabuleiro: [chessground](https://github.com/lichess-org/chessground), GPL-3.0-or-later.
 - Fórmulas de chance de vitória e de precisão, reescritas a partir de [scalachess](https://github.com/lichess-org/scalachess) (`eval.scala`) e [lila](https://github.com/lichess-org/lila) (`AccuracyPercent.scala`).
 
+## Material de aberturas
+
+- Partidas usadas para medir o que as pessoas jogam: [banco de dados aberto do Lichess](https://database.lichess.org) (novembro de 2026), CC0. O app traz só os números e as posições, sem nomes de jogadores.
+- Nomes das aberturas: [chess-openings](https://github.com/lichess-org/chess-openings), do Lichess, CC0.
+- Ideias dos primeiros lances, reescritas a partir do livro [Chess Opening Theory](https://en.wikibooks.org/wiki/Chess_Opening_Theory), dos autores do Wikibooks, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Avaliações dos lances: Stockfish 19.
+- Os textos foram escritos com o Claude, uma inteligência artificial da Anthropic, e conferidos por programa.
+
 ## Peças “cburnett”
 
 - De [Colin M. L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett), GPL-2.0-or-later. Vêm dentro do chessground.

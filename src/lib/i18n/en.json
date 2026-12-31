@@ -442,11 +442,12 @@
 
   "about.title": "About gm72",
   "about.version": "Version {version}",
-  "about.description": "A chess game analyzer that runs on your computer.",
+  "about.description": "Analyzes chess games, teaches openings and plays with you, all on your computer.",
   "about.license": "gm72 is free software under the GNU GPL version 3 or later, and comes with no warranty.",
   "about.engine": "Analysis engine",
   "about.engine_text": "Stockfish 19, by the Stockfish developers (GPL 3). Source code of this exact version:",
   "about.credits": "Credits",
+  "about.openings": "Openings: games and names from the open Lichess databases (CC0), and ideas from the Wikibooks book Chess Opening Theory (CC BY-SA 4.0). Texts written with AI and checked by a program.",
   "about.pieces": "“cburnett” pieces by Colin M. L. Burnett (GPL 2 or later).",
   "about.board": "chessground board, accuracy and win-chance formulas: the Lichess project.",
   "about.rules": "Chess rules and PGN reading: shakmaty and pgn-reader, by Niklas Fiekas.",
