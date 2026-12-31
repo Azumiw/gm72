@@ -43,7 +43,8 @@
     <span>{t('progress.trainings', { count: data.training_count })}</span>
   </p>
 
-  {#if data.training_count > 0}
+  <!-- Jogar a aula sozinho também traz posições para rever, antes de qualquer treino. -->
+  {#if data.training_count > 0 || data.review.length > 0}
     <section>
       <h3>{t('progress.review')}</h3>
       {#if data.review.length === 0}

@@ -120,6 +120,82 @@ pub struct Chapter {
     pub ideas: Vec<Text>,
     pub setup: Text,
     pub plan: Text,
+    /// A aula em que a pessoa joga a linha inteira. Sem ela, vale o passo a passo.
+    pub guided: Option<GuidedScript>,
+}
+
+/// Os textos da aula guiada. Os lances são os do capítulo.
+#[derive(Debug, Deserialize)]
+pub struct GuidedScript {
+    pub goal: Text,
+    pub tasks: Vec<Task>,
+    /// Um por lance do capítulo.
+    pub moves: Vec<MoveScript>,
+    pub mistakes: Vec<Mistake>,
+    pub why: Why,
+    pub surprises: Vec<Surprise>,
+}
+
+/// Um dos objetivos da abertura, que dá sentido a vários lances.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Task {
+    pub name: Text,
+    pub text: Text,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct MoveScript {
+    /// O motivo do lance, em uma frase.
+    pub say: Text,
+    /// Índice em `tasks`.
+    pub task: Option<usize>,
+    /// O que o lance anterior mudou. Só nos lances de quem aprende.
+    pub hint: Option<Text>,
+}
+
+/// Um caminho que sai da linha no lugar do lance `ply`.
+#[derive(Debug, Deserialize)]
+pub struct Branch {
+    pub ply: usize,
+    pub line: Vec<String>,
+    /// Valor da posição no fim de `line`.
+    pub score: RawScore,
+}
+
+/// Um erro comum de quem aprende, com a resposta que o castiga.
+#[derive(Debug, Deserialize)]
+pub struct Mistake {
+    #[serde(flatten)]
+    pub branch: Branch,
+    pub text: Text,
+    #[serde(default)]
+    pub arrows: Vec<String>,
+    #[serde(default)]
+    pub squares: Vec<String>,
+}
+
+/// A única pergunta respondida com botões, feita depois do lance `ply`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Why {
+    pub ply: usize,
+    pub question: Text,
+    pub options: Vec<WhyOption>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WhyOption {
+    pub text: Text,
+    /// Por que a opção está errada. A certa não tem.
+    pub reply: Option<Text>,
+}
+
+/// O adversário joga outra coisa; o último lance de `line` é a resposta.
+#[derive(Debug, Deserialize)]
+pub struct Surprise {
+    #[serde(flatten)]
+    pub branch: Branch,
+    pub question: Text,
+    pub result: Text,
 }
 
 /// "O que você jogaria aqui?", feita antes do lance `ply` do capítulo.

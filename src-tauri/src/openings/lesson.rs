@@ -6,6 +6,7 @@
 
 use serde::Serialize;
 
+use super::guided::{GuidedView, guided};
 use super::material::{Chapter, Opening, Side, Text};
 use super::study::{ChoiceView, StudyView, study, study_with};
 
@@ -15,6 +16,8 @@ pub struct ChapterSummary {
     pub name: Text,
     /// Lances do capítulo depois dos que definem a abertura.
     pub move_count: usize,
+    /// Dá para começar jogando a linha sozinho.
+    pub guided: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -26,6 +29,8 @@ pub struct LessonView {
     pub steps: Vec<Step>,
     /// Quantos lances definem a abertura e não são estudados.
     pub start_ply: usize,
+    /// Quando existe, a tela usa esta aula no lugar dos passos.
+    pub guided: Option<GuidedView>,
 }
 
 #[derive(Debug, Serialize)]
@@ -71,6 +76,7 @@ pub fn chapter_summaries(opening: &Opening, side: Side) -> Vec<ChapterSummary> {
             id: chapter.id.clone(),
             name: chapter.name.clone(),
             move_count: chapter.moves.len(),
+            guided: chapter.guided.is_some(),
         })
         .collect()
 }
@@ -84,6 +90,10 @@ pub fn lesson(opening: &Opening, side: Side, chapter_id: &str) -> Option<LessonV
         name: chapter.name.clone(),
         steps: steps(opening, side, chapter)?,
         start_ply: opening.start.len(),
+        guided: match &chapter.guided {
+            Some(script) => Some(guided(opening, side, chapter, script)?),
+            None => None,
+        },
     })
 }
 

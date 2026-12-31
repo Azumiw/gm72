@@ -186,6 +186,8 @@ export interface ChapterSummary {
   id: string;
   name: LocalText;
   move_count: number;
+  /** Dá para começar jogando a linha sozinho. */
+  guided: boolean;
 }
 
 export interface OpeningSummary {
@@ -254,12 +256,38 @@ export type LessonStep = { view: StudyView } & (
   | { kind: 'end'; ideas: LocalText[]; setup: LocalText; plan: LocalText }
 );
 
+/** Um erro comum, já com o castigo no tabuleiro. */
+export interface GuidedMistake {
+  /** O lance da linha que era o certo. */
+  ply: number;
+  played: string;
+  view: StudyView;
+  text: LocalText;
+  arrows: [from: string, to: string][];
+  squares: string[];
+}
+
+/** A aula em que a pessoa vê a linha, joga com ajuda e depois sozinha. */
+export interface Guided {
+  goal: LocalText;
+  tasks: { name: LocalText; text: LocalText }[];
+  start: StudyView;
+  /** `view` é a posição depois do lance; `task`, um índice em `tasks`. */
+  moves: { view: StudyView; mine: boolean; say: LocalText; task: number | null; hint: LocalText | null }[];
+  mistakes: GuidedMistake[];
+  /** A opção sem `reply` é a certa. */
+  why: { ply: number; question: LocalText; options: { text: LocalText; reply: LocalText | null }[] };
+  surprises: { before: StudyView; asked: StudyView; answer: string; after: StudyView; question: LocalText; result: LocalText }[];
+}
+
 export interface Lesson {
   opening: string;
   side: Color;
   chapter: string;
   name: LocalText;
   steps: LessonStep[];
+  /** Quando existe, vale no lugar dos passos. */
+  guided: Guided | null;
   /** Quantos lances definem a abertura e não são estudados. */
   start_ply: number;
 }

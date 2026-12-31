@@ -30,6 +30,62 @@
             }
           }
         ],
+        "guided": {
+          "goal": ["É assim que as suas peças vão ficar. São três tarefas:", "This is where your pieces will end up. There are three tasks:"],
+          "tasks": [
+            {"name": ["Dama segura", "Safe queen"], "text": ["Dama segura, com a volta aberta.", "Safe queen, with her way home open."]},
+            {"name": ["Peças para fora", "Pieces out"], "text": ["Peças para fora: os dois cavalos.", "Pieces out: both knights."]},
+            {"name": ["A ordem certa", "The right order"], "text": ["A ordem certa: o bispo de c8 sai antes do peão de e7.", "The right order: the bishop on c8 comes out before the pawn on e7 moves."]}
+          ],
+          "moves": [
+            {"san": "exd5", "say": ["As brancas capturam o seu peão. Você já recupera.", "White captures your pawn. You are about to win it back."]},
+            {"san": "Qxd5", "say": ["A dama recupera o peão. Os dois lados ficam iguais de novo.", "The queen wins the pawn back. Both sides are even again."],
+              "hint": ["As brancas capturaram um peão seu. Dá para pegar de volta?", "White captured one of your pawns. Can you take it back?"]},
+            {"san": "Nc3", "say": ["O cavalo sai e ataca a sua dama. Ela precisa ir embora.", "The knight comes out and attacks your queen. She has to leave."]},
+            {"san": "Qa5", "task": 1, "say": ["Na lateral é mais difícil atacá-la, e ela ainda olha para o cavalo de c3.", "On the side she is harder to attack, and she still eyes White's c3 knight."],
+              "hint": ["O cavalo está atacando a sua dama. Que casa fica longe das peças brancas?", "The knight is attacking your queen. Which square is far from White's pieces?"]},
+            {"san": "d4", "say": ["O peão ocupa o centro e abre caminho para o bispo de c1.", "The pawn takes the center and opens the way for the bishop on c1."]},
+            {"san": "Nf6", "task": 2, "say": ["O cavalo vigia o centro e deixa você mais perto do roque.", "The knight watches the center and brings you closer to castling."],
+              "hint": ["As brancas ocuparam o centro, e você só tem a dama em jogo. Que peça pode ajudar?", "White took the center, and only your queen is in play. Which piece can help?"]},
+            {"san": "Nf3", "say": ["O cavalo defende o peão de d4.", "The knight defends the pawn on d4."]},
+            {"san": "c6", "task": 1, "say": ["Abre a volta da dama: se for atacada, ela vai para c7 ou d8.", "It opens the queen's way home: if attacked, she goes to c7 or d8."],
+              "hint": ["Ninguém ataca a dama agora. Mas, se atacarem, ela tem por onde voltar?", "Nobody attacks the queen now. But if they do, does she have a way back?"]},
+            {"san": "Bc4", "say": ["O bispo mira f7, um peão que só o seu rei defende.", "The bishop aims at f7, a pawn that only your king defends."]},
+            {"san": "Bf5", "task": 3, "say": ["Sai agora, porque o peão em e6 fecharia o caminho dele.", "It comes out now, because a pawn on e6 would block its path."],
+              "hint": ["As brancas já têm três peças em jogo. Qual peça sua ficaria presa se o peão de e7 andasse?", "White already has three pieces in play. Which of your pieces would be stuck if the e7 pawn moved?"]},
+            {"san": "Bd2", "say": ["O bispo se esconde atrás do cavalo e aponta para a sua dama.", "The bishop hides behind the knight and points at your queen."]},
+            {"san": "e6", "task": 3, "say": ["Agora pode: o bispo já saiu. O peão ainda protege f7 do bispo branco.", "Now it can: the bishop is out. The pawn also shields f7 from White's bishop."],
+              "hint": ["O bispo de d2 aponta para a dama, mas ela tem volta. E o seu bispo de f8, tem saída?", "The bishop on d2 points at your queen, but she has a way back. Does your f8 bishop have a way out?"]},
+            {"san": "O-O", "say": ["As brancas guardam o rei no canto.", "White tucks the king into the corner."]},
+            {"san": "Nbd7", "task": 2, "say": ["O segundo cavalo sai e apoia o primeiro, sem fechar a volta da dama.", "The second knight comes out and supports the first, without blocking the queen's way home."],
+              "hint": ["As brancas só guardaram o rei. Qual dos seus cavalos ainda está em casa?", "White only tucked the king away. Which of your knights is still at home?"]}
+          ],
+          "mistakes": [
+            {"instead": "Qa5", "line": "Qc6 Bb5", "arrows": ["b5c6"], "squares": ["e8"],
+              "text": ["O bispo ataca a dama, e o rei está atrás dela. As brancas ganham a dama por um bispo.", "The bishop attacks the queen, and the king is behind her. White wins the queen for a bishop."]},
+            {"instead": "Qa5", "line": "Qe6+ Be2", "squares": ["c8", "e7"],
+              "text": ["O xeque acabou, e as brancas tiraram mais uma peça. A sua dama ficou na frente do bispo de c8 e do peão de e7.", "The check is over, and White brought out one more piece. Your queen stands in front of the bishop on c8 and the pawn on e7."]},
+            {"instead": "Bf5", "line": "e6", "squares": ["c8", "e6"],
+              "text": ["O peão fechou o caminho do bispo de c8, e ele ficou preso.", "The pawn blocked the path of the bishop on c8, and now it is stuck."]}
+          ],
+          "why": {
+            "after": "e6",
+            "question": ["Por que o bispo saiu antes deste peão?", "Why did the bishop come out before this pawn?"],
+            "options": [
+              {"text": ["Para capturar o peão de c2 no próximo lance.", "To capture the pawn on c2 on the next move."], "reply": ["A dama branca defende c2.", "White's queen defends c2."]},
+              {"text": ["Porque o peão fecharia o caminho dele.", "Because the pawn would block its path."]},
+              {"text": ["Para defender a minha dama.", "To defend my queen."], "reply": ["De f5 ele não alcança a dama.", "From f5 it does not reach the queen."]}
+            ]
+          },
+          "surprises": [
+            {"instead": "Bc4", "line": "Bd2 Bf5",
+              "question": ["As brancas jogaram Bispo para d2, e não para c4. O que esse lance mudou?", "White played Bishop to d2, not to c4. What did this move change?"],
+              "result": ["Quase nada. A dama já tem volta, e a mesma montagem serve.", "Almost nothing. The queen already has a way back, and the same setup works."]},
+            {"instead": "d4", "line": "b4 Qxb4",
+              "question": ["As brancas jogaram Peão para b4. O que esse lance mudou?", "White played Pawn to b4. What did this move change?"],
+              "result": ["Ele atacou a sua dama, mas estava sem defesa. Antes de fugir, veja se dá para capturar.", "It attacked your queen, but nothing defended it. Before running, see if you can capture."]}
+          ]
+        },
         "ideas": [
           ["Depois que a dama chega a a5, deixe-a em paz e traga as outras peças.", "Once the queen reaches a5, leave her alone and bring out the other pieces."],
           ["O peão em c6 abre a volta da dama para casa.", "The pawn on c6 opens the queen's way home."],

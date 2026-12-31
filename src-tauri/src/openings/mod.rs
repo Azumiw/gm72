@@ -3,10 +3,12 @@
 //! - `material`: o arquivo com posições, explicações e aulas;
 //! - `study`: uma posição do estudo, com a explicação do último lance;
 //! - `lesson`: a aula do Coach, passo a passo;
+//! - `guided`: a aula em que a pessoa joga a linha inteira;
 //! - `training`: o adversário do Treinador.
 //!
 //! O material é gerado uma vez por `scripts/aberturas` e vai dentro do programa.
 
+mod guided;
 mod lesson;
 mod material;
 mod study;

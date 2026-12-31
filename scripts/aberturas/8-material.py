@@ -190,6 +190,54 @@ def lesson_line(text, start, table, learner, engine, comments, notes):
     return result, first, board
 
 
+def two(pair):
+    return dict(zip(("pt", "en"), pair, strict=True))
+
+
+def guided_lesson(source, moves, sans, start, engine):
+    """A aula em seis partes: ver uma vez, fazer com ajuda, fazer sozinho."""
+    boards = [start.copy(stack=False)]
+    for uci in moves:
+        boards.append(boards[-1].copy(stack=False))
+        boards[-1].push_uci(uci)
+    if [move["san"] for move in source["moves"]] != sans:
+        raise ValueError(f"os lances da aula guiada não são os da linha: {sans}")
+
+    def branch(item):
+        """Um caminho que sai da linha no lugar do lance `instead`."""
+        ply = sans.index(item["instead"])
+        line = ucis(boards[ply], item["line"].split())
+        before = boards[ply].copy(stack=False)
+        for uci in line[:-1]:
+            before.push_uci(uci)
+        return {"ply": ply, "line": line, "score": score(engine.evaluate(before, [line[-1]])[line[-1]])}
+
+    result = {
+        "goal": two(source["goal"]),
+        "tasks": [{"name": two(task["name"]), "text": two(task["text"])} for task in source["tasks"]],
+        "moves": [], "mistakes": [], "surprises": [],
+        "why": {
+            "ply": sans.index(source["why"]["after"]), "question": two(source["why"]["question"]),
+            # Sem resposta própria, a opção é a certa.
+            "options": [{"text": two(option["text"]), "reply": two(option["reply"]) if "reply" in option else None}
+                        for option in source["why"]["options"]],
+        },
+    }
+    for move in source["moves"]:
+        entry = {"say": two(move["say"])}
+        if "task" in move:
+            entry["task"] = move["task"] - 1             # no roteiro as tarefas contam a partir de 1
+        if "hint" in move:
+            entry["hint"] = two(move["hint"])
+        result["moves"].append(entry)
+    for mistake in source["mistakes"]:
+        marks = {field: mistake[field] for field in ("arrows", "squares") if field in mistake}
+        result["mistakes"].append({**branch(mistake), "text": two(mistake["text"]), **marks})
+    for surprise in source["surprises"]:
+        result["surprises"].append({**branch(surprise), "question": two(surprise["question"]), "result": two(surprise["result"])})
+    return result
+
+
 def chapters(source, side, start, table, comments, engine):
     learner = chess.BLACK if side == "black" else chess.WHITE
     result = []
@@ -209,7 +257,6 @@ def chapters(source, side, start, table, comments, engine):
             if [s["uci"] for s in steps[:first]] != moves[:first] or steps[first]["uci"] == moves[first]:
                 raise ValueError(f"o desvio não sai da linha: {detour['line']}")
             detours.append({"ply": first, "steps": steps[first:]})
-        two = lambda pair: dict(zip(("pt", "en"), pair, strict=True))
         result.append({
             "id": chapter["id"], "name": two(chapter["name"]), "moves": moves,
             "intro": [two(p) for p in chapter["intro"]],
@@ -218,6 +265,8 @@ def chapters(source, side, start, table, comments, engine):
             "ideas": [two(p) for p in chapter["ideas"]],
             "setup": two(chapter["setup"]), "plan": two(chapter["plan"]),
         })
+        if "guided" in chapter:
+            result[-1]["guided"] = guided_lesson(chapter["guided"], moves, sans, start, engine)
         print(f"  {side} {chapter['id']}: {len(moves)} lances, {len(asks)} perguntas, {len(detours)} desvios, fim {end.board_fen()}")
     return result
 

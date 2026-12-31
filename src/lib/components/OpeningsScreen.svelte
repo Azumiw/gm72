@@ -4,6 +4,7 @@
   import { inLanguage, t } from '../i18n/index.svelte';
   import { coach } from '../stores/coach.svelte';
   import CoachScreen from './CoachScreen.svelte';
+  import GuidedScreen from './GuidedScreen.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import PieceIcon from './PieceIcon.svelte';
   import PlayScreen from './PlayScreen.svelte';
@@ -34,6 +35,8 @@
 
 {#if play.start}
   <PlayScreen />
+{:else if coach.lesson?.guided}
+  <GuidedScreen />
 {:else if coach.lesson}
   <CoachScreen />
 {:else if trainer.opening}
@@ -77,6 +80,9 @@
                 <span class="chapter">{inLanguage(chapter.name)}</span>
                 {#if mark}<span class={['mark', { seen: mark === 'seen' }]}>{t(`openings.${mark}`)}</span>{/if}
               </button>
+              {#if chapter.guided}
+                <button class="alone" onclick={() => void coach.open(opening.id, chapter.id, 'alone')}>{t('guided.play_alone')}</button>
+              {/if}
             </li>
           {/each}
         </ol>
@@ -129,6 +135,22 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 4px;
+  }
+
+  li .alone {
+    flex: none;
+    width: auto;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  li .alone:hover {
+    color: var(--text);
   }
 
   li button {

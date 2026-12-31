@@ -3,6 +3,7 @@ import * as api from '../api';
 import type { Color, CommandError, Judgement, Lesson, LessonStep, OpeningSummary, StudyView } from '../api';
 import { toCommandError } from '../errors';
 import { analysis } from './analysis.svelte';
+import { guided, type Part } from './guided.svelte';
 import { preview } from './preview.svelte';
 
 /** Lances que a pessoa quis ver ou jogar, saindo do passo atual da aula. */
@@ -59,8 +60,10 @@ class CoachStore {
     }
   }
 
-  async open(opening: string, chapter: string): Promise<void> {
+  /** `part` é por onde começar, nas aulas guiadas. */
+  async open(opening: string, chapter: string, part?: Part): Promise<void> {
     this.#leave();
+    guided.leave();
     const request = this.#request;
     try {
       const lesson = await api.openLesson(opening, this.side, chapter);
@@ -68,6 +71,7 @@ class CoachStore {
       this.lesson = lesson;
       this.step = 0;
       this.flipped = lesson.side === 'black';
+      if (lesson.guided) guided.begin(lesson, part);
     } catch (thrown) {
       if (request === this.#request) this.error = toCommandError(thrown);
     }
@@ -75,6 +79,7 @@ class CoachStore {
 
   close(): void {
     this.#leave();
+    guided.leave();
     this.lesson = null;
   }
 

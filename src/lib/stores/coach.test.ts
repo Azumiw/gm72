@@ -33,7 +33,7 @@ const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  const lesson: Lesson = { opening: 'x', side: 'black', chapter: 'main', name: text, steps, start_ply: 2 };
+  const lesson: Lesson = { opening: 'x', side: 'black', chapter: 'main', name: text, steps, start_ply: 2, guided: null };
   vi.mocked(api.openLesson).mockResolvedValue(lesson);
   vi.mocked(api.cancelAnalysis).mockResolvedValue(undefined as never);
   vi.mocked(api.studyPosition).mockImplementation(async (_opening, _side, moves) => view(moves.join(' ')));
