@@ -5,6 +5,9 @@ import { app } from './app.svelte';
 
 export const heard: { sound: string; at: number }[] = [];
 export const sounds = () => heard.map(({ sound }) => sound);
+/** Só os que começaram, sem os que foram calados. */
+export const played = () => heard.filter(({ sound }) => !sound.startsWith('cala '));
+export const playedNames = () => played().map(({ sound }) => sound);
 
 /** Esquece o que já tocou e volta o relógio dos horários a zero. */
 export function listenAgain(): void {

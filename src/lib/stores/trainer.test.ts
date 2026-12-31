@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import * as api from '../api';
 import type { Evaluation, Judgement, Move, OpeningSummary, StudyView } from '../api';
 import { coach } from './coach.svelte';
+import { listen, played, playedNames } from './heardSounds';
 import { trainer } from './trainer.svelte';
 
 vi.mock('../api');
@@ -178,4 +179,54 @@ test('se não der para salvar, o fim do treino aparece com o aviso', async () =>
   await play('d5', 'a5');
   expect(trainer.phase).toBe('done');
   expect(trainer.error?.code).toBe('progress_failed');
+});
+
+test('o treino toca acerto em cada lance, e no último só a conclusão', async () => {
+  listen();
+  trainer.showHint();
+  await play('d8', 'd5');
+  expect(played()).toEqual([{ sound: 'right', at: 150 }]);
+  await play('d5', 'a5');
+  expect(playedNames()).toEqual(['right', 'finished']);
+});
+
+test('um lance ruim toca o som de erro, precise ou não ser refeito', async () => {
+  listen();
+  await play('g8', 'f6');
+  expect(playedNames()).toEqual(['wrong']);
+  trainer.tryAgain();
+  // Este passa. O treino só acaba depois que o adversário fica sem resposta.
+  judged('mistake');
+  await play('c7', 'c6');
+  expect(playedNames()).toEqual(['wrong', 'wrong', 'finished']);
+});
+
+test('um erro que passa toca o som de erro antes da resposta do adversário', async () => {
+  listen();
+  judged('mistake');
+  vi.mocked(api.outsideReply).mockResolvedValueOnce('d2d4');
+  vi.mocked(api.evaluateLine).mockResolvedValue({ lines: [] } as unknown as Evaluation);
+  await play('c7', 'c6');
+  expect(playedNames()).toEqual(['wrong']);
+});
+
+test('lance bom ou impreciso fora da aula fica só com o som da peça', async () => {
+  for (const verdict of ['good', 'inaccuracy']) {
+    listen();
+    void trainer.start('x', 'black');
+    await vi.runAllTimersAsync();
+    judged(verdict);
+    vi.mocked(api.outsideReply).mockResolvedValueOnce('d2d4');
+    vi.mocked(api.evaluateLine).mockResolvedValue({ lines: [] } as unknown as Evaluation);
+    await play('c7', 'c6');
+    expect(playedNames()).toEqual([]);
+  }
+});
+
+test('um treino interrompido por falha não toca a conclusão', async () => {
+  listen();
+  judged('good');
+  vi.mocked(api.outsideReply).mockRejectedValueOnce({ code: 'engine_failed' });
+  await play('c7', 'c6');
+  expect([trainer.stopped, playedNames()]).toEqual([true, []]);
 });

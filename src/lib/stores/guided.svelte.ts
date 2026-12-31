@@ -2,6 +2,7 @@
 import * as api from '../api';
 import type { CommandError, Guided, GuidedMistake, Judgement, Lesson, Move, StudyView, TrainingAnswer } from '../api';
 import { toCommandError } from '../errors';
+import { playAnswer } from '../sounds';
 import { analysis } from './analysis.svelte';
 import { preview } from './preview.svelte';
 
@@ -183,6 +184,7 @@ class GuidedStore {
     const answers = this.#answers;
     this.#answers = [];
     this.phase = this.missed.length > 0 ? 'theirs' : 'done';
+    if (this.phase === 'done') playAnswer('finished');
     // Entra em "Para rever", mas não no gráfico: repetir a linha que acabou de
     // ver é mais fácil do que um treino e faria a evolução parecer melhor.
     await api.saveTraining(lesson.opening, lesson.side, 'beginner', true, answers);
@@ -193,9 +195,11 @@ class GuidedStore {
   /** Cada lance perdido volta uma vez, logo depois da linha. */
   async #retry(position: number, request: number): Promise<void> {
     this.phase = 'theirs';
+    const index = this.missed[position];
+    // Já no último lance refeito, senão o som de acerto e este tocariam seguidos.
+    if (index === undefined) playAnswer('finished');
     await pause(REPLY_DELAY);
     if (request !== this.#request) return;
-    const index = this.missed[position];
     if (index === undefined) {
       this.retrying = null;
       this.index = this.guided?.moves.length ?? 0;
@@ -211,6 +215,7 @@ class GuidedStore {
 
   async #accept(request: number): Promise<void> {
     this.right = true;
+    playAnswer('right');
     if (this.part === 'review') return this.#remember(request);
     if (this.part === 'surprise') {
       this.phase = 'done';
@@ -237,11 +242,14 @@ class GuidedStore {
   answerWhy(option: number): void {
     if (this.phase !== 'why' || !this.guided) return;
     if (this.guided.why.options[option]?.reply) {
-      if (!this.rejected.includes(option)) this.rejected = [...this.rejected, option];
+      if (this.rejected.includes(option)) return;
+      this.rejected = [...this.rejected, option];
+      playAnswer('wrong', 0);
       return;
     }
     // Espera a pessoa ler: seguir sozinho parecia que o clique não tinha feito nada.
     this.phase = 'because';
+    playAnswer('right', 0);
   }
 
   /** Segue a linha depois da explicação do porquê. */
@@ -345,6 +353,8 @@ class GuidedStore {
     const bad = verdict !== undefined && verdict !== 'good' && verdict !== 'taught';
     if (bad) {
       this.#stumbled = true;
+      // Um lance só impreciso não merece o som de erro.
+      if (verdict !== 'inaccuracy') playAnswer('wrong');
       // Errar também traz a ajuda, mas só um pedido mostra o lance inteiro.
       if (this.part === 'help') this.hint = Math.max(this.hint, Math.min(this.hint + 1, HINT_PIECE));
     }

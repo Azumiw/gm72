@@ -3,14 +3,17 @@ import captureUrl from '../assets/sounds/capture.wav';
 import castleUrl from '../assets/sounds/castle.wav';
 import checkUrl from '../assets/sounds/check.wav';
 import drawUrl from '../assets/sounds/draw.wav';
+import finishedUrl from '../assets/sounds/finished.wav';
 import lossUrl from '../assets/sounds/loss.wav';
 import lowTimeUrl from '../assets/sounds/low-time.wav';
 import moveUrl from '../assets/sounds/move.wav';
 import premoveUrl from '../assets/sounds/premove.wav';
 import promoteUrl from '../assets/sounds/promote.wav';
+import rightUrl from '../assets/sounds/right.wav';
 import startUrl from '../assets/sounds/start.wav';
 import tickUrl from '../assets/sounds/tick.wav';
 import winUrl from '../assets/sounds/win.wav';
+import wrongUrl from '../assets/sounds/wrong.wav';
 import { app } from './stores/app.svelte';
 
 const URLS = {
@@ -27,6 +30,10 @@ const URLS = {
   win: winUrl,
   loss: lossUrl,
   draw: drawUrl,
+  // As aulas e o Treinador.
+  right: rightUrl,
+  wrong: wrongUrl,
+  finished: finishedUrl,
 };
 export type Sound = keyof typeof URLS;
 
@@ -59,6 +66,19 @@ export function play(sound: Sound, delay = 0): () => void {
     clearTimeout(timer);
     loaded[sound]?.pause();
   };
+}
+
+/** Para a nota não cobrir a batida da peça. */
+const AFTER_PIECE = 150;
+let forgetAnswer = () => {};
+
+/**
+ * Diz se o lance da aula foi certo, um pouco depois da peça. Um som novo toma o
+ * lugar do anterior: no último lance, só se ouve o de conclusão.
+ */
+export function playAnswer(sound: 'right' | 'wrong' | 'finished', delay = AFTER_PIECE): void {
+  forgetAnswer();
+  forgetAnswer = play(sound, delay);
 }
 
 /** O tabuleiro de um FEN, casa por casa, e quantos lances de cada lado já houve. */

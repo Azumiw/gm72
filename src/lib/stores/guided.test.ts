@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import * as api from '../api';
 import type { Judgement, Lesson, Move, StudyView, Verdict } from '../api';
 import { guided } from './guided.svelte';
+import { listen, listenAgain, played, playedNames } from './heardSounds';
 
 vi.mock('../api');
 
@@ -202,4 +203,91 @@ test('sair no meio descarta o lance que o adversário ia jogar', async () => {
   await settle();
   expect(guided.lesson).toBeNull();
   expect(guided.index).toBe(0);
+});
+
+test('com ajuda, cada resposta tem o seu som, e o fim da parte não é o fim da aula', async () => {
+  listen();
+  guided.begin(lesson, 'help');
+  await settle();
+  // O lance que o app joga sozinho e o pedido de dica não têm som de resposta.
+  guided.showHint();
+  expect(playedNames()).toEqual([]);
+  listenAgain();
+  await play('d8', 'd5');
+  expect(played()).toEqual([{ sound: 'right', at: 150 }]);
+  guided.answerWhy(0);
+  guided.answerWhy(0);
+  guided.answerWhy(1);
+  guided.resume();
+  await settle();
+  await play('d5', 'a5');
+  expect(playedNames()).toEqual(['right', 'wrong', 'right', 'right']);
+});
+
+test('sozinho e sem erros, o último lance só tem o som de conclusão', async () => {
+  listen();
+  guided.begin(lesson, 'alone');
+  await settle();
+  await play('d8', 'd5');
+  listenAgain();
+  await play('d5', 'a5');
+  expect(played()).toEqual([{ sound: 'finished', at: 150 }]);
+});
+
+test('sozinho e com erro, a conclusão espera o lance refeito', async () => {
+  listen();
+  guided.begin(lesson, 'alone');
+  await settle();
+  await play('d8', 'd5');
+  await play('d5', 'c6');
+  guided.tryAgain();
+  await play('d5', 'a5');
+  expect(playedNames()).toEqual(['right', 'wrong', 'right']);
+  await play('d5', 'a5');
+  expect(playedNames()).toEqual(['right', 'wrong', 'right', 'finished']);
+});
+
+test('se o adversário joga por último, a conclusão vem depois do lance dele', async () => {
+  listen();
+  const moves = lesson.guided!.moves.slice(0, 3);
+  guided.begin({ ...lesson, guided: { ...lesson.guided!, moves } }, 'alone');
+  await settle();
+  listenAgain();
+  await play('d8', 'd5');
+  expect(played()).toEqual([{ sound: 'right', at: 150 }, { sound: 'finished', at: 950 }]);
+});
+
+test('lance bom fora da aula, impreciso ou sem opinião não toca o som de erro', async () => {
+  listen();
+  guided.begin(lesson, 'alone');
+  await settle();
+  await play('g8', 'f6');
+  guided.tryAgain();
+  vi.mocked(api.judgeMove).mockResolvedValueOnce({ verdict: 'inaccuracy', evaluation: null } as unknown as Judgement);
+  await play('h7', 'h5');
+  expect(guided.attempt?.kind).toBe('bad');
+  guided.tryAgain();
+  vi.mocked(api.judgeMove).mockRejectedValueOnce({ code: 'engine_failed' });
+  vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+  await play('h7', 'h5');
+  expect(playedNames()).toEqual([]);
+  guided.tryAgain();
+  vi.mocked(api.judgeMove).mockResolvedValueOnce({ verdict: 'mistake', evaluation: null } as unknown as Judgement);
+  await play('h7', 'h5');
+  expect(playedNames()).toEqual(['wrong']);
+});
+
+test('Relembrar e o desvio têm som de acerto; Assistir, não', async () => {
+  listen();
+  guided.begin(lesson, undefined, [{ ...view(after(1)), next: [{ mine: true, move: move('d8d5') }] } as unknown as StudyView]);
+  await play('d8', 'd5');
+  expect(playedNames()).toEqual(['right']);
+  guided.goTo('surprise');
+  await settle();
+  await play('d5', 'd4');
+  expect(playedNames().filter((sound) => sound === 'right')).toHaveLength(2);
+  listenAgain();
+  guided.goTo('watch');
+  await play('d8', 'd5');
+  expect(playedNames()).toEqual([]);
 });

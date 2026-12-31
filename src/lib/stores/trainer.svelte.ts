@@ -2,6 +2,7 @@
 import * as api from '../api';
 import type { Color, CommandError, Evaluation, Judgement, Level, Move, StudyView, TrainingAnswer, Verdict } from '../api';
 import { toCommandError } from '../errors';
+import { playAnswer } from '../sounds';
 import { analysis } from './analysis.svelte';
 import { coach } from './coach.svelte';
 import { preview } from './preview.svelte';
@@ -153,6 +154,7 @@ class TrainerStore {
 
   async #finish(): Promise<void> {
     this.phase = 'done';
+    if (!this.stopped) playAnswer('finished');
     const answers = this.#answers;
     if (!this.opening || answers.length === 0) return;
     this.#answers = [];
@@ -178,6 +180,7 @@ class TrainerStore {
       const view = await api.studyPosition(opening, this.side, [...moves, tried.uci]);
       if (request !== this.#request) return;
       if (current.next.some((choice) => choice.move.uci === tried.uci)) {
+        playAnswer('right');
         this.total++;
         if (!this.#stumbled) this.hits++;
         this.#answers.push({ line: moves, first_try: !this.#stumbled });
@@ -220,6 +223,7 @@ class TrainerStore {
         fromLesson: this.taught !== null,
       });
     }
+    if (!good && verdict !== 'inaccuracy') playAnswer('wrong');
     if (redo) {
       this.#stumbled = true;
       this.phase = 'wrong';
