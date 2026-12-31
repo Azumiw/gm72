@@ -47,6 +47,8 @@ pub fn run() {
             commands::openings::judge_move,
             commands::play::play_position,
             commands::play::opponent_move,
+            commands::play::think_time,
+            commands::play::out_of_time,
             commands::play::game_pgn,
             commands::progress::get_progress,
             commands::progress::get_warm_up,

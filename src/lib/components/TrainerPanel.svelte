@@ -34,8 +34,7 @@
   function keepPlaying(): void {
     if (!trainer.current) return;
     // O nível do treino é o palpite; dá para trocar antes de começar.
-    play.strength = trainer.level;
-    void play.prepare(trainer.current.moves.map((move) => move.uci), trainer.side);
+    void play.prepare(trainer.current.moves.map((move) => move.uci), trainer.side, trainer.level);
   }
 
   function showProgress(): void {

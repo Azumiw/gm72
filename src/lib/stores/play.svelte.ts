@@ -1,10 +1,11 @@
-// Estado da partida contra o Stockfish, que continua uma aula ou um treino.
+// Estado da partida contra o Stockfish. Só há uma por vez, e ela fica na aba Jogar.
 import * as api from '../api';
-import type { Color, CommandError, PlayEnd, PlayView, Strength } from '../api';
+import type { Clock, Color, CommandError, PlayChoices, PlayEnd, PlayView, Strength } from '../api';
 import { toCommandError } from '../errors';
 import { t } from '../i18n/index.svelte';
 import { analysis } from './analysis.svelte';
 import { app } from './app.svelte';
+import { clock } from './clock.svelte';
 import { preview } from './preview.svelte';
 
 /** Tempo para ver o próprio lance antes de o adversário responder. */
@@ -23,16 +24,24 @@ function pgnDate(): string {
 }
 
 class PlayStore {
-  /** Os lances da abertura, de onde a partida começa. `null` sem partida. */
+  /** Os lances de onde a partida começa: os da abertura, ou nenhum. `null` sem partida. */
   start = $state.raw<string[] | null>(null);
+  /** Continua uma aula ou um treino, e a saída volta para lá. */
+  fromLesson = $state(false);
+  /** Uma partida pedida pela aula com outra em andamento: espera a resposta. */
+  pending = $state.raw<{ moves: string[]; side: Color; strength: Strength } | null>(null);
   side = $state<Color>('black');
+  /** As escolhas para uma partida nova; `clock` é o relógio desta. */
+  color = $state<PlayChoices['color']>('random');
+  clockChoice = $state.raw<Clock | null>(null);
+  clock = $state.raw<Clock | null>(null);
   strength = $state<Strength>('newcomer');
   phase = $state<Phase>('setup');
   current = $state.raw<PlayView | null>(null);
   /** Uma posição anterior, vista por curiosidade. */
   peek = $state.raw<PlayView | null>(null);
   end = $state.raw<PlayEnd | null>(null);
-  /** O Stockfish foi usado por outra tela e o lance dele ainda não veio. */
+  /** O pedido do lance falhou, e a pessoa pode tentar de novo. */
   waiting = $state(false);
   flipped = $state(false);
   error = $state.raw<CommandError | null>(null);
@@ -40,6 +49,7 @@ class PlayStore {
   /** Aumenta quando o tabuleiro precisa desfazer um movimento recusado. */
   boardRevision = $state(0);
 
+  underway = $derived(this.phase === 'mine' || this.phase === 'theirs');
   view = $derived(this.peek ?? this.current);
   canMove = $derived(this.phase === 'mine' && this.peek === null);
   /** Quantos lances sobram ao voltar um da pessoa, ou `null` se ela ainda não jogou. */
@@ -47,15 +57,64 @@ class PlayStore {
     const mine = this.current?.moves.findLastIndex((move) => move.black === (this.side === 'black')) ?? -1;
     return this.start && mine >= this.start.length ? mine : null;
   });
-  canTakeBack = $derived((this.phase === 'mine' || this.phase === 'theirs') && this.#beforeMine !== null);
+  canTakeBack = $derived(this.underway && !this.clock && this.#beforeMine !== null);
+  /** O leitor de PGN recusa uma partida sem lances. */
+  canAnalyze = $derived((this.current?.moves.length ?? 0) > 0);
 
   /** Identifica o pedido mais recente; respostas de pedidos antigos são ignoradas. */
   #request = 0;
   #peekRequest = 0;
+  #remembered = false;
 
-  /** Mostra a posição e deixa escolher o nível. */
-  async prepare(moves: string[], side: Color): Promise<void> {
+  /** Continua uma aula ou um treino: mostra a posição e deixa escolher o nível. */
+  async prepare(moves: string[], side: Color, strength?: Strength): Promise<void> {
+    this.#remember();
+    app.tab = 'play';
+    const wanted = { moves, side, strength: strength ?? this.strength };
+    if (this.underway) {
+      this.pending = wanted;
+      return;
+    }
+    this.strength = wanted.strength;
+    this.fromLesson = true;
+    await this.#setUp(moves, side);
+  }
+
+  /** Começa a partida que a aula pediu, no lugar da que estava em andamento. */
+  async replace(): Promise<void> {
+    const { pending } = this;
+    if (!pending) return;
+    this.phase = 'over';
+    await this.prepare(pending.moves, pending.side, pending.strength);
+  }
+
+  /** Uma partida do tabuleiro inicial. */
+  async prepareNew(): Promise<void> {
+    this.#remember();
+    this.fromLesson = false;
+    await this.#setUp([], this.color === 'black' ? 'black' : 'white');
+  }
+
+  choose(color: PlayChoices['color']): void {
+    this.color = color;
+    this.side = color === 'black' ? 'black' : 'white';
+    this.flipped = color === 'black';
+  }
+
+  /** A última escolha, guardada nas configurações. */
+  #remember(): void {
+    const saved = app.settings?.settings.play;
+    if (this.#remembered || !saved) return;
+    this.#remembered = true;
+    this.color = saved.color;
+    this.strength = saved.strength;
+    this.clockChoice = saved.clock;
+  }
+
+  async #setUp(moves: string[], side: Color): Promise<void> {
     const request = this.#newRequest();
+    clock.stop();
+    this.clock = null;
     this.start = moves;
     this.side = side;
     this.flipped = side === 'black';
@@ -73,13 +132,24 @@ class PlayStore {
     if (!start) return;
     const request = this.#newRequest();
     this.end = null;
+    this.clock = this.fromLesson ? null : this.clockChoice;
+    if (!this.fromLesson) {
+      this.side = this.color === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : this.color;
+      this.flipped = this.side === 'black';
+    }
+    clock.reset((this.clock?.initial ?? 0) * 1000);
+    if (this.#remembered) void app.save({ play: { color: this.color, strength: this.strength, clock: this.clockChoice } });
     await this.#guard(request, () => this.#show(start, request));
   }
 
   leave(): void {
     this.#newRequest();
+    clock.stop();
+    this.clock = null;
     this.start = this.current = this.end = null;
     this.phase = 'setup';
+    if (this.fromLesson) app.tab = 'openings';
+    this.fromLesson = false;
   }
 
   async #show(moves: string[], request: number): Promise<void> {
@@ -87,10 +157,12 @@ class PlayStore {
     if (request !== this.#request) return;
     this.current = view;
     if (view.end) {
+      clock.stop();
       this.end = view.end;
       this.phase = 'over';
     } else if (view.position.turn === this.side) {
       this.phase = 'mine';
+      this.#countMine();
     } else {
       this.phase = 'theirs';
       await this.#reply(moves, request);
@@ -98,16 +170,39 @@ class PlayStore {
   }
 
   async #reply(moves: string[], request: number): Promise<void> {
-    // Um pedido ao motor cancelaria a análise da partida que está em andamento.
-    if (analysis.isAnalyzing) {
-      this.waiting = true;
-      return;
+    const theirs = this.side === 'white' ? 'black' : 'white';
+    // O primeiro lance das brancas não gasta tempo.
+    const timed = moves.length > 0 ? this.clock : null;
+    const think = timed ? await api.thinkTime(moves, clock.left[theirs], timed) : REPLY_DELAY;
+    if (request !== this.#request) return;
+    // O tempo dele é o imitado: se o PC demorar mais, ninguém paga por isso.
+    if (timed) clock.start(theirs, () => void this.#runOut(theirs), think);
+    if (timed && think >= clock.left[theirs]) return;
+    const [reply] = await Promise.all([api.opponentMove(moves, this.strength), pause(think)]);
+    if (request !== this.#request) return;
+    if (timed) {
+      clock.stop();
+      clock.add(theirs, timed.increment * 1000);
     }
-    const [reply] = await Promise.all([api.opponentMove(moves, this.strength), pause(REPLY_DELAY)]);
-    if (request === this.#request) await this.#show([...moves, reply], request);
+    await this.#show([...moves, reply], request);
   }
 
-  /** Pede de novo o lance do adversário, quando o Stockfish volta a estar livre. */
+  /** Conta o tempo da pessoa, que só começa depois do primeiro lance das brancas. */
+  #countMine(): void {
+    if (this.clock && this.current?.moves.length) clock.start(this.side, () => void this.#runOut(this.side));
+  }
+
+  async #runOut(loser: Color): Promise<void> {
+    if (!this.current) return;
+    const request = this.#newRequest();
+    this.phase = 'over';
+    await this.#guard(request, async () => {
+      const end = await api.outOfTime(uciOf(this.current!), loser);
+      if (request === this.#request) this.end = end;
+    });
+  }
+
+  /** Pede de novo o lance do adversário, depois de um erro. */
   async resume(): Promise<void> {
     const { current } = this;
     if (this.phase !== 'theirs' || !current) return;
@@ -120,11 +215,17 @@ class PlayStore {
     const { current } = this;
     if (!current || !this.canMove) return;
     const request = this.#newRequest();
+    // O tempo para quando a peça é solta; conferir o lance não é culpa da pessoa.
+    const timed = clock.stop() !== null;
     await this.#guard(request, async () => {
       const moves = uciOf(current);
       const tried = await api.tryMove(null, moves, from, to, promotion);
       if (request !== this.#request) return;
-      if (tried.kind === 'played') return this.#show([...moves, tried.uci], request);
+      if (tried.kind === 'played') {
+        if (timed && this.clock) clock.add(this.side, this.clock.increment * 1000);
+        return this.#show([...moves, tried.uci], request);
+      }
+      this.#countMine();
       // Parar para perguntar a peça tiraria a rapidez, que é o motivo do pre-move.
       if (tried.kind === 'promotion_needed' && premoved) return this.movePiece(from, to, 'q');
       if (tried.kind === 'promotion_needed') this.promotion = { from, to };
@@ -148,8 +249,9 @@ class PlayStore {
   }
 
   resign(): void {
-    if (this.phase !== 'mine' && this.phase !== 'theirs') return;
+    if (!this.underway) return;
     this.#newRequest();
+    clock.stop();
     this.end = { reason: 'resignation', winner: this.side === 'white' ? 'black' : 'white' };
     this.phase = 'over';
   }
@@ -190,7 +292,7 @@ class PlayStore {
     await this.#guard(request, async () => {
       const opponent = `Stockfish (${t(`play.${this.strength}`)})`;
       const names = this.side === 'white' ? [t('play.you'), opponent] : [opponent, t('play.you')];
-      const pgn = await api.gamePgn(uciOf(current), end, names[0]!, names[1]!, pgnDate());
+      const pgn = await api.gamePgn(uciOf(current), end, this.clock, names[0]!, names[1]!, pgnDate());
       if (request !== this.#request) return;
       await analysis.open({ pgn });
       app.tab = 'game';
@@ -198,9 +300,9 @@ class PlayStore {
   }
 
   #newRequest(): number {
-    if (this.phase === 'theirs' && !this.waiting) void api.cancelAnalysis().catch((error: unknown) => console.error(error));
     this.waiting = false;
     this.promotion = null;
+    this.pending = null;
     this.error = null;
     this.backFromPeek();
     return ++this.#request;
@@ -214,7 +316,10 @@ class PlayStore {
       if (request !== this.#request) return;
       if (error.code !== 'cancelled') this.error = error;
       // Sem isto a partida esperaria para sempre um lance que não vem.
-      if (this.phase === 'theirs') this.waiting = true;
+      if (this.phase === 'theirs') {
+        this.waiting = true;
+        clock.stop();
+      } else if (this.phase === 'mine') this.#countMine();
       this.boardRevision++;
     }
   }

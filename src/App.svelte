@@ -4,12 +4,16 @@
   import NickDialog from './lib/components/NickDialog.svelte';
   import ImportScreen from './lib/components/ImportScreen.svelte';
   import OpeningsScreen from './lib/components/OpeningsScreen.svelte';
+  import PlayScreen from './lib/components/PlayScreen.svelte';
   import SettingsScreen from './lib/components/SettingsScreen.svelte';
+  import { clockText } from './lib/clockText';
   import { t } from './lib/i18n/index.svelte';
   import { analysis } from './lib/stores/analysis.svelte';
+  import { clock } from './lib/stores/clock.svelte';
+  import { play } from './lib/stores/play.svelte';
   import { app, type Tab } from './lib/stores/app.svelte';
 
-  const TABS: Tab[] = ['new', 'game', 'openings', 'history', 'settings'];
+  const TABS: Tab[] = ['new', 'game', 'play', 'openings', 'history', 'settings'];
 </script>
 
 <div class="app">
@@ -23,6 +27,10 @@
           aria-current={app.tab === tab ? 'page' : undefined}
         >
           {t(`nav.${tab}`)}
+          <!-- O tempo continua correndo em outra aba, e aqui isso fica à vista. -->
+          {#if tab === 'play' && play.clock && play.underway && app.tab !== 'play'}
+            <span class={['time', 'numbers', { mine: play.phase === 'mine' }]}>{clockText(clock.shown(play.side))}</span>
+          {/if}
         </button>
       {/each}
     </nav>
@@ -32,6 +40,8 @@
     <div class="import" hidden={app.tab !== 'new'}><ImportScreen /></div>
     {#if app.tab === 'game' && analysis.game}
       <AnalysisScreen />
+    {:else if app.tab === 'play'}
+      <PlayScreen />
     {:else if app.tab === 'openings'}
       <OpeningsScreen />
     {:else if app.tab === 'history'}
@@ -89,6 +99,18 @@
     background: var(--panel-raised);
     color: var(--text);
     box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .time {
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--panel-raised);
+  }
+
+  .time.mine {
+    background: var(--eval-white);
+    color: var(--panel);
   }
 
   main {

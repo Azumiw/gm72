@@ -1,9 +1,10 @@
 <script lang="ts">
-  let { label, onclick }: { label: string; onclick: () => void } = $props();
+  /** `compact` deixa só a seta quando o tabuleiro é pequeno. */
+  let { label, compact = false, onclick }: { label: string; compact?: boolean; onclick: () => void } = $props();
 </script>
 
-<button {onclick}>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7" /></svg>{label}
+<button {onclick} class={{ compact }} aria-label={label} title={compact ? label : undefined}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7" /></svg><span>{label}</span>
 </button>
 
 <style>
@@ -22,6 +23,12 @@
   button:hover {
     background: var(--panel-raised);
     color: var(--text);
+  }
+
+  @container (width < 610px) or (height < 680px) {
+    .compact span {
+      display: none;
+    }
   }
 
   svg {

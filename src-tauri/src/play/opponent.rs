@@ -6,20 +6,25 @@
 
 use std::hash::{BuildHasher, RandomState};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use shakmaty::{Color, Position};
 
 use crate::analysis::{self, Line, PositionEvaluation, Score};
 use crate::engine::{CancelToken, Engine, EngineError, EngineOptions};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Strength {
+    #[default]
     Newcomer,
     Beginner,
     Intermediate,
     Hard,
 }
+
+/// As partidas têm um Stockfish só delas, para a análise não as fazer esperar.
+/// Ele examina poucas posições, então um núcleo e pouca memória bastam.
+pub const ENGINE_OPTIONS: EngineOptions = EngineOptions { threads: 1, hash_mb: 16 };
 
 /// O bastante para o Stockfish limitado, que já erra de propósito.
 const LIMITED_NODES: u64 = 50_000;
@@ -58,25 +63,23 @@ pub fn choose_move(
     engine: &Engine,
     line: &Line,
     strength: Strength,
-    options: EngineOptions,
     cancel: &CancelToken,
 ) -> Result<String, EngineError> {
     if let Some(elo) = strength.elo() {
-        return engine.play(&analysis::request_for(line, LIMITED_NODES), elo, options, cancel);
+        return engine.play(&analysis::request_for(line, LIMITED_NODES), elo, ENGINE_OPTIONS, cancel);
     }
     let habits = if strength == Strength::Newcomer { NEWCOMER } else { BEGINNER };
-    draw_move(engine, line, habits, options, cancel)
+    draw_move(engine, line, habits, cancel)
 }
 
 fn draw_move(
     engine: &Engine,
     line: &Line,
     habits: Habits,
-    options: EngineOptions,
     cancel: &CancelToken,
 ) -> Result<String, EngineError> {
     let evaluation =
-        engine.evaluate_every_move(&analysis::request_for(line, DRAWN_NODES), options, cancel)?;
+        engine.evaluate_every_move(&analysis::request_for(line, DRAWN_NODES), ENGINE_OPTIONS, cancel)?;
     let mover = line.positions().pop().expect("há sempre a posição inicial").turn();
     // O acaso da biblioteca padrão basta para variar a partida.
     let roll = RandomState::new().hash_one(0) as f64 / u64::MAX as f64;
@@ -178,7 +181,6 @@ mod tests {
     #[test]
     #[ignore = "mede a força, leva cerca de um minuto"]
     fn measures_the_drawn_levels() {
-        const OPTIONS: EngineOptions = EngineOptions { threads: 1, hash_mb: 16 };
         let tried: Vec<Habits> = std::env::var("NEWCOMERS").map_or(vec![NEWCOMER], |list| {
             list.split(',')
                 .map(|habits| {
@@ -209,7 +211,7 @@ mod tests {
                             let position = line.positions().pop().unwrap();
                             let their_turn = (position.turn() == Color::White) == (newcomer == Side::White);
                             let habits = if their_turn { tried[which] } else { BEGINNER };
-                            let uci = draw_move(&engine, &line, habits, OPTIONS, &token);
+                            let uci = draw_move(&engine, &line, habits, &token);
                             let uci: UciMove = uci.unwrap().parse().unwrap();
                             line.moves.push(uci.to_move(&position).unwrap());
                         };

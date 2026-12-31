@@ -6,6 +6,7 @@ use std::{fs, io};
 use serde::{Deserialize, Serialize};
 
 use crate::engine::EngineOptions;
+use crate::play::PlayChoices;
 use crate::player::Player;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -53,6 +54,7 @@ pub struct Settings {
     pub volume: u8,
     /// Marcar o próximo lance enquanto o adversário pensa.
     pub premove: bool,
+    pub play: PlayChoices,
     /// Quem é o usuário nos sites de xadrez. Sempre opcional.
     pub player: Player,
 }
@@ -67,6 +69,7 @@ impl Default for Settings {
             engine_details: false,
             volume: MAX_VOLUME,
             premove: false,
+            play: PlayChoices::default(),
             player: Player::default(),
         }
     }
@@ -157,6 +160,7 @@ pub fn language_for_locale(locale: Option<&str>) -> Language {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::play::Clock;
 
     #[test]
     fn follows_the_system_language() {
@@ -196,6 +200,7 @@ mod tests {
             engine_details: true,
             volume: 3,
             premove: true,
+            play: PlayChoices { clock: Some(Clock { initial: 180, increment: 2 }), ..Default::default() },
             player: Player { lichess: "Ana".into(), asked: true, ..Default::default() },
         };
         settings.save(&path).unwrap();

@@ -7,8 +7,6 @@
   import GuidedScreen from './GuidedScreen.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import PieceIcon from './PieceIcon.svelte';
-  import PlayScreen from './PlayScreen.svelte';
-  import { play } from '../stores/play.svelte';
   import { progress } from '../stores/progress.svelte';
   import ProgressPanel from './ProgressPanel.svelte';
   import TrainerScreen from './TrainerScreen.svelte';
@@ -18,7 +16,7 @@
 
   $effect(() => {
     // Ao voltar de uma aula ou de um treino, o progresso pode ter mudado.
-    if (coach.lesson || trainer.opening || play.start) return;
+    if (coach.lesson || trainer.opening) return;
     for (const opening of coach.openings) void progress.load(opening.id, coach.side);
   });
 
@@ -47,9 +45,7 @@
   </li>
 {/snippet}
 
-{#if play.start}
-  <PlayScreen />
-{:else if coach.lesson?.guided}
+{#if coach.lesson?.guided}
   <GuidedScreen />
 {:else if coach.lesson}
   <CoachScreen />

@@ -37,6 +37,8 @@ const MAX_FILE_BYTES: u64 = 20 * 1024 * 1024;
 /// O que o app mantém enquanto está aberto.
 pub struct AppState {
     engine: Engine,
+    /// O Stockfish das partidas, separado para jogar durante uma análise.
+    opponent: Engine,
     hardware: Hardware,
     settings: Mutex<Settings>,
     settings_path: PathBuf,
@@ -55,6 +57,7 @@ impl AppState {
         let settings_path = data_folder.join("settings.json");
         Self {
             engine: Engine::new(engine::find_executable()),
+            opponent: Engine::new(engine::find_executable()),
             hardware: Hardware::detect(),
             settings: Mutex::new(Settings::load(&settings_path)),
             settings_path,
@@ -67,6 +70,7 @@ impl AppState {
 
     pub fn shut_down(&self) {
         self.engine.shut_down();
+        self.opponent.shut_down();
     }
 
     /// Abre o banco só quando precisa. Se falhar, tenta de novo na próxima vez,

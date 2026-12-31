@@ -2,14 +2,15 @@
   import type { Move } from '../api';
   import { describeError } from '../errors';
   import { t } from '../i18n/index.svelte';
-  import { analysis } from '../stores/analysis.svelte';
   import { play } from '../stores/play.svelte';
   import MoveChip from './MoveChip.svelte';
+  import NewGameSetup from './NewGameSetup.svelte';
   import NavigationButtons from './NavigationButtons.svelte';
   import OpponentMove from './OpponentMove.svelte';
 
   /** A ação que espera um "sim": as duas encerram a partida. */
   let { confirming = $bindable() }: { confirming: 'resign' | 'leave' | null } = $props();
+  const asking = $derived(play.underway ? (play.pending ? 'replace' : confirming) : null);
 
   const lastMove = $derived(play.current?.moves.at(-1));
   /** Os lances da abertura já estavam no tabuleiro: ninguém acabou de jogá-los. */
@@ -17,9 +18,14 @@
   const outcome = $derived(!play.end ? null : play.end.winner === null ? 'draw' : play.end.winner === play.side ? 'won' : 'lost');
 
   function confirm() {
-    if (confirming === 'leave') play.leave();
+    if (asking === 'replace') void play.replace();
+    else if (asking === 'leave') play.leave();
     else play.resign();
     confirming = null;
+  }
+
+  function keepPlaying() {
+    confirming = play.pending = null;
   }
 
   /** Um par de lances por linha. */
@@ -53,7 +59,9 @@
       </div>
     {/if}
 
-    {#if play.phase === 'setup'}
+    {#if play.phase === 'setup' && !play.fromLesson}
+      <NewGameSetup />
+    {:else if play.phase === 'setup'}
       <h2 id="strength">{t('play.title')}</h2>
       <p>{t('play.intro')}</p>
       <div class="levels" role="radiogroup" aria-labelledby="strength">
@@ -66,27 +74,30 @@
           </button>
         {/each}
       </div>
-      <button class="button primary main" disabled={!play.current} onclick={() => void play.begin()}>{t('play.begin')}</button>
-    {:else if confirming && play.phase !== 'over'}
-      <h2>{t(`play.confirm_${confirming}`)}</h2>
-      <p>{t(`play.confirm_${confirming}_text`)}</p>
+    {:else if asking}
+      <h2>{t(`play.confirm_${asking}`)}</h2>
+      <p>{t(asking === 'resign' && !play.canAnalyze ? 'play.confirm_resign_early' : `play.confirm_${asking}_text`)}</p>
       <div class="buttons">
-        <button class="button primary main" onclick={() => (confirming = null)}>{t('play.keep_playing')}</button>
-        <button class="button main" onclick={confirm}>{t(confirming === 'leave' ? 'play.leave' : 'play.resign')}</button>
+        <button class="button primary main" onclick={keepPlaying}>{t('play.keep_playing')}</button>
+        <button class="button main" onclick={confirm}>{t(asking === 'leave' ? 'play.leave' : asking === 'replace' ? 'play.replace' : 'play.resign')}</button>
       </div>
     {:else if play.end && outcome}
       <h2>{t(`play.${outcome}`)}</h2>
-      <p>{t(`play.reason_${play.end.reason}`)}</p>
-      <p class="muted">{t('play.analyze_hint')}</p>
+      <p>{t(play.end.reason === 'time' ? `play.reason_time_${outcome}` : `play.reason_${play.end.reason}`)}</p>
+      {#if play.canAnalyze}<p class="muted">{t('play.analyze_hint')}</p>{/if}
       <div class="buttons">
-        <button class="button primary main" onclick={() => void play.analyze()}>{t('play.analyze')}</button>
-        <button class="button main" onclick={() => void play.begin()}>{t('play.again')}</button>
-        <button class="button main" onclick={() => play.leave()}>{t('play.back')}</button>
+        {#if play.canAnalyze}
+          <button class="button primary main" onclick={() => void play.analyze()}>{t('play.analyze')}</button>
+        {/if}
+        <button class={['button main', { primary: !play.canAnalyze }]} onclick={() => void play.begin()}>
+          {t(play.fromLesson ? 'play.again' : 'play.again_new')}
+        </button>
+        <button class="button main" onclick={() => play.leave()}>{t(play.fromLesson ? 'play.back' : 'play.change')}</button>
       </div>
     {:else}
       {#if play.phase === 'theirs'}
         <h2>{t('play.their_turn')}</h2>
-        <p class="muted">{t(play.waiting && analysis.isAnalyzing ? 'play.busy' : 'play.thinking')}</p>
+        <p class="muted">{t('play.thinking')}</p>
       {:else}
         <h2>{t('trainer.your_turn')}</h2>
         {#if begun && lastMove}
@@ -99,10 +110,15 @@
         <button class="button main" disabled={!play.canTakeBack} onclick={() => void play.takeBack()}>{t('play.take_back')}</button>
         <button class="button main" onclick={() => (confirming = 'resign')}>{t('play.resign')}</button>
       </div>
+      {#if play.clock}<p class="note muted">{t('play.clock_rules')}</p>{/if}
     {/if}
   </div>
 
-  {#if play.current && play.view}
+  {#if play.phase === 'setup'}
+    <button class="button primary main" disabled={!play.current} onclick={() => void play.begin()}>{t('play.begin')}</button>
+  {/if}
+
+  {#if play.current && play.view && (play.phase !== 'setup' || play.fromLesson)}
     <section>
       <h3>{t('move.list')}</h3>
       <div class="list" bind:this={line}>
@@ -218,6 +234,11 @@
 
   .main:disabled {
     opacity: 0.5;
+  }
+
+  .note {
+    font-size: 13px;
+    line-height: 1.45;
   }
 
   .list {

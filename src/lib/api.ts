@@ -144,6 +144,8 @@ export interface Settings {
   volume: number;
   /** Marcar o próximo lance enquanto o adversário pensa. */
   premove: boolean;
+  /** A última escolha na aba Jogar. */
+  play: PlayChoices;
   player: Player;
 }
 
@@ -355,8 +357,20 @@ export interface OpeningProgress {
 
 export type Strength = 'newcomer' | 'beginner' | 'intermediate' | 'hard';
 
+/** O ritmo da partida, em segundos. */
+export interface Clock {
+  initial: number;
+  increment: number;
+}
+
+export interface PlayChoices {
+  color: Color | 'random';
+  strength: Strength;
+  clock: Clock | null;
+}
+
 export interface PlayEnd {
-  reason: 'checkmate' | 'stalemate' | 'material' | 'repetition' | 'fifty_moves' | 'resignation';
+  reason: 'checkmate' | 'stalemate' | 'material' | 'repetition' | 'fifty_moves' | 'resignation' | 'time';
   /** `null` é empate. */
   winner: Color | null;
 }
@@ -426,8 +440,11 @@ export const playPosition = (moves: string[]) => invoke<PlayView>('play_position
 export const opponentMove = (moves: string[], strength: Strength) =>
   invoke<string>('opponent_move', { moves, strength });
 /** `date` no formato do PGN: 2026.12.30. */
-export const gamePgn = (moves: string[], end: PlayEnd, white: string, black: string, date: string) =>
-  invoke<string>('game_pgn', { moves, end, white, black, date });
+export const thinkTime = (moves: string[], left: number, clock: Clock) =>
+  invoke<number>('think_time', { moves, left: Math.round(left), clock });
+export const outOfTime = (moves: string[], loser: Color) => invoke<PlayEnd>('out_of_time', { moves, loser });
+export const gamePgn = (moves: string[], end: PlayEnd, clock: Clock | null, white: string, black: string, date: string) =>
+  invoke<string>('game_pgn', { moves, end, clock, white, black, date });
 
 export const getProgress = (opening: string, side: Color) =>
   invoke<OpeningProgress>('get_progress', { opening, side });

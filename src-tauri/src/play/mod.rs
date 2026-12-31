@@ -1,8 +1,10 @@
-//! A partida contra o Stockfish que continua uma aula ou um treino.
+//! A partida contra o Stockfish, do começo ou da posição de uma aula ou de um treino.
 //!
+//! - `clock`: quanto o adversário pensa e o fim por tempo;
 //! - `opponent`: escolhe os lances do adversário em cada nível;
 //! - este arquivo: diz quando a partida acabou, conta o material e escreve o PGN.
 
+mod clock;
 mod opponent;
 
 use serde::{Deserialize, Serialize};
@@ -11,7 +13,27 @@ use shakmaty::{Chess, Color, Position};
 
 use crate::analysis::{Line, MoveView};
 use crate::openings::Side;
+pub use clock::{Clock, out_of_time, think_time};
 pub use opponent::{Strength, choose_move};
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ColorChoice {
+    White,
+    Black,
+    #[default]
+    Random,
+}
+
+/// A última escolha da pessoa na aba Jogar.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PlayChoices {
+    pub color: ColorChoice,
+    pub strength: Strength,
+    /// `None` é sem relógio.
+    pub clock: Option<Clock>,
+}
 
 /// Por que a partida acabou.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,6 +48,8 @@ pub enum EndReason {
     /// 50 lances de cada lado sem captura nem movimento de peão.
     FiftyMoves,
     Resignation,
+    /// O tempo de um lado acabou.
+    Time,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -113,7 +137,7 @@ fn same_position(one: &Chess, other: &Chess) -> bool {
 }
 
 /// Escreve a partida em PGN, para a análise abri-la como qualquer outra.
-pub fn to_pgn(line: &Line, end: End, white: &str, black: &str, date: &str) -> String {
+pub fn to_pgn(line: &Line, end: End, clock: Option<Clock>, white: &str, black: &str, date: &str) -> String {
     let result = match end.winner {
         Some(Side::White) => "1-0",
         Some(Side::Black) => "0-1",
@@ -123,6 +147,12 @@ pub fn to_pgn(line: &Line, end: End, white: &str, black: &str, date: &str) -> St
     for (name, value) in [("White", white), ("Black", black), ("Date", date), ("Result", result)] {
         let value = value.replace('\\', "\\\\").replace('"', "\\\"");
         pgn.push_str(&format!("[{name} \"{value}\"]\n"));
+    }
+    if let Some(clock) = clock {
+        pgn.push_str(&format!("[TimeControl \"{}+{}\"]\n", clock.initial, clock.increment));
+    }
+    if end.reason == EndReason::Time {
+        pgn.push_str("[Termination \"Time forfeit\"]\n");
     }
     pgn.push('\n');
     let mut position = line.start.clone();
@@ -138,14 +168,14 @@ pub fn to_pgn(line: &Line, end: End, white: &str, black: &str, date: &str) -> St
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use shakmaty::uci::UciMove;
 
     use super::*;
     use crate::analysis::describe_and_play;
     use crate::pgn::parse_game;
 
-    fn line(moves: &str) -> Line {
+    pub fn line(moves: &str) -> Line {
         let mut position = Chess::default();
         let moves = moves
             .split_whitespace()
@@ -202,11 +232,17 @@ mod tests {
     fn the_analysis_can_read_the_written_game() {
         let played = line("e2e4 d7d5 e4d5 d8d5 b1c3 d5a5");
         let end = End { reason: EndReason::Resignation, winner: Some(Side::White) };
-        let game = parse_game(&to_pgn(&played, end, "Stockfish \"fraco\"", "Você", "2026.12.30")).unwrap();
+        let game =
+            parse_game(&to_pgn(&played, end, None, "Stockfish \"fraco\"", "Você", "2026.12.30")).unwrap();
         assert_eq!(game.moves, played.moves);
         assert_eq!(
             [&game.tags.white, &game.tags.black, &game.tags.date, &game.tags.result],
             ["Stockfish \"fraco\"", "Você", "2026.12.30", "1-0"]
         );
+        let end = End { reason: EndReason::Time, winner: None };
+        let clock = Some(Clock { initial: 180, increment: 2 });
+        let timed = to_pgn(&played, end, clock, "a", "b", "2026.12.30");
+        assert!(timed.contains("[TimeControl \"180+2\"]\n[Termination \"Time forfeit\"]"));
+        assert_eq!(parse_game(&timed).unwrap().tags.result, "1/2-1/2");
     }
 }
