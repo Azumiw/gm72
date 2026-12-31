@@ -15,6 +15,8 @@ interface TestLine {
 class AnalysisStore {
   game = $state.raw<Game | null>(null);
   quality = $state<Quality | null>(null);
+  /** O número da partida no histórico, depois de analisada. */
+  historyId = $state<number | null>(null);
   ply = $state(0);
   flipped = $state(false);
   progress = $state.raw<Progress | null>(null);
@@ -65,11 +67,14 @@ class AnalysisStore {
     if (request !== this.#request) return;
     this.#show(opened);
     this.ply = 0;
+    // Sempre definido, senão o giro da partida anterior passaria para esta.
+    this.flipped = opened.you === 'black';
   }
 
   #show(opened: api.OpenedGame): void {
     this.game = opened.game;
     this.quality = opened.quality;
+    this.historyId = opened.history_id;
     this.error = opened.warning;
   }
 
@@ -103,6 +108,7 @@ class AnalysisStore {
     this.#request++;
     this.game = null;
     this.quality = null;
+    this.historyId = null;
     this.testLine = null;
     this.promotion = null;
     this.progress = null;

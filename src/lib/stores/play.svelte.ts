@@ -189,7 +189,6 @@ class PlayStore {
       const pgn = await api.gamePgn(uciOf(current), end, names[0]!, names[1]!, pgnDate());
       if (request !== this.#request) return;
       await analysis.open({ pgn });
-      analysis.flipped = this.side === 'black';
       app.tab = 'game';
     });
   }

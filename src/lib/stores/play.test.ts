@@ -125,5 +125,5 @@ test('acaba no mate ou na desistência, e a partida vai para a análise', async 
   expect(white).toContain('Stockfish');
   expect(black).not.toContain('Stockfish');
   expect(opened).toHaveBeenCalledWith({ pgn: 'pgn' });
-  expect([app.tab, analysis.flipped]).toEqual(['game', true]);
+  expect(app.tab).toBe('game');
 });

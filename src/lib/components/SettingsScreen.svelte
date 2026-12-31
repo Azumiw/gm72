@@ -3,6 +3,7 @@
   import { describeError } from '../errors';
   import { LANGUAGE_NAMES, t } from '../i18n/index.svelte';
   import { app } from '../stores/app.svelte';
+  import { SITES } from '../sites';
   import AboutSection from './AboutSection.svelte';
   import QualitySelect from './QualitySelect.svelte';
   import VolumeSlider from './VolumeSlider.svelte';
@@ -45,6 +46,22 @@
 
       <label for="volume">{t('settings.volume')}</label>
       <VolumeSlider id="volume" />
+
+      {#each SITES as [site, name] (site)}
+        <div>
+          <label for={site}>{t('nick.field', { site: name })}</label>
+          <p class="muted">{t('nick.field_hint')}</p>
+        </div>
+        <input
+          id={site}
+          class="field"
+          maxlength="50"
+          spellcheck="false"
+          autocomplete="off"
+          value={app.settings.settings.player[site]}
+          onchange={(event) => app.savePlayer({ [site]: event.currentTarget.value })}
+        />
+      {/each}
 
       <div>
         <span>{t('settings.quality')}</span>

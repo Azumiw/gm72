@@ -1,6 +1,7 @@
 <script lang="ts">
   import AnalysisScreen from './lib/components/AnalysisScreen.svelte';
   import HistoryScreen from './lib/components/HistoryScreen.svelte';
+  import NickDialog from './lib/components/NickDialog.svelte';
   import ImportScreen from './lib/components/ImportScreen.svelte';
   import OpeningsScreen from './lib/components/OpeningsScreen.svelte';
   import SettingsScreen from './lib/components/SettingsScreen.svelte';
@@ -40,6 +41,7 @@
     {/if}
   </main>
 </div>
+{#if app.settings && !app.settings.settings.player.asked}<NickDialog />{/if}
 
 <style>
   .app {

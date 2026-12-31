@@ -11,7 +11,7 @@ const evaluation = { score: { kind: 'cp', value: 20 }, white_win_percent: 52, si
 
 function opened(): OpenedGame {
   const game = { pgn: 'x', start_fen: null, positions: [position, position], moves: [move], summary: {} };
-  return { game: game as unknown as Game, history_id: 1, quality: 'normal', warning: null };
+  return { game: game as unknown as Game, history_id: 1, quality: 'normal', you: null, warning: null };
 }
 
 let calls: string[];
@@ -53,6 +53,17 @@ test('uma avaliação que chega atrasada é descartada', async () => {
   await showing;
   expect(analysis.testLine).toBeNull();
   expect(analysis.position?.evaluation).toBeNull();
+});
+
+test('o tabuleiro abre do lado da pessoa, e o giro não passa para a partida seguinte', async () => {
+  vi.mocked(api.openFromHistory).mockResolvedValueOnce({ ...opened(), you: 'black' });
+  await analysis.openFromHistory(2);
+  expect(analysis.flipped).toBe(true);
+  await analysis.openFromHistory(1);
+  expect(analysis.flipped).toBe(false);
+  analysis.flipped = true;
+  await analysis.analyze('fast');
+  expect(analysis.flipped).toBe(true);
 });
 
 test('a linha de teste não muda a partida', async () => {

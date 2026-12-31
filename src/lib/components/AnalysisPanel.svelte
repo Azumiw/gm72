@@ -7,6 +7,7 @@
   import AdvantageGraph from './AdvantageGraph.svelte';
   import EngineLines from './EngineLines.svelte';
   import MoveList from './MoveList.svelte';
+  import NickQuestion from './NickQuestion.svelte';
   import NavigationButtons from './NavigationButtons.svelte';
   import QualitySelect from './QualitySelect.svelte';
   import SummaryTable from './SummaryTable.svelte';
@@ -38,6 +39,10 @@
     </div>
   {:else}
     <EngineLines />
+  {/if}
+
+  {#if !analysis.isAnalyzing && analysis.historyId !== null}
+    {#key analysis.historyId}<NickQuestion id={analysis.historyId} />{/key}
   {/if}
 
   {#if analysis.game?.summary}

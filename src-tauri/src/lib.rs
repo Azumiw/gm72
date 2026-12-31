@@ -8,6 +8,7 @@ mod history;
 mod openings;
 mod pgn;
 mod play;
+mod player;
 mod progress;
 mod settings;
 
@@ -25,6 +26,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_settings,
             commands::save_settings,
+            commands::nick_question,
+            commands::repeated_nicks,
             commands::import_text,
             commands::import_file,
             commands::open_game,

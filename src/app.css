@@ -40,6 +40,8 @@
   --detour: #2d4256;
   --detour-line: #5b8db8;
 
+  --backdrop: rgb(0 0 0 / 60%);
+
   --radius: 8px;
   color-scheme: dark;
   font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;

@@ -6,6 +6,7 @@ use std::{fs, io};
 use serde::{Deserialize, Serialize};
 
 use crate::engine::EngineOptions;
+use crate::player::Player;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -50,6 +51,8 @@ pub struct Settings {
     pub engine_details: bool,
     /// Volume dos sons das peças, de 0 (mudo) a `MAX_VOLUME`.
     pub volume: u8,
+    /// Quem é o usuário nos sites de xadrez. Sempre opcional.
+    pub player: Player,
 }
 
 impl Default for Settings {
@@ -61,6 +64,7 @@ impl Default for Settings {
             hash_mb: None,
             engine_details: false,
             volume: MAX_VOLUME,
+            player: Player::default(),
         }
     }
 }
@@ -188,6 +192,7 @@ mod tests {
             hash_mb: None,
             engine_details: true,
             volume: 3,
+            player: Player { lichess: "Ana".into(), asked: true, ..Default::default() },
         };
         settings.save(&path).unwrap();
         settings.save(&path).unwrap();

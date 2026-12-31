@@ -1,6 +1,6 @@
 // Estado geral: configurações, idioma e qual aba está aberta.
 import * as api from '../api';
-import type { CommandError, Settings, SettingsView } from '../api';
+import type { CommandError, Player, Settings, SettingsView } from '../api';
 import { toCommandError } from '../errors';
 import { setLanguage } from '../i18n/index.svelte';
 
@@ -23,6 +23,11 @@ class AppStore {
     } catch (thrown) {
       this.settingsError = toCommandError(thrown);
     }
+  }
+
+  /** Muda os nicks ou as respostas sobre eles. */
+  async savePlayer(changes: Partial<Player>): Promise<void> {
+    if (this.settings) await this.save({ player: { ...this.settings.settings.player, ...changes } });
   }
 
   /** O idioma é preferência pessoal, não ajuste de desempenho, então é mantido. */

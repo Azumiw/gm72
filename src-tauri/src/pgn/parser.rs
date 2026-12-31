@@ -18,6 +18,8 @@ pub struct Tags {
     pub white_elo: String,
     pub black_elo: String,
     pub event: String,
+    /// Onde foi jogada: um endereço no Lichess, "Chess.com" no outro.
+    pub site: String,
     pub date: String,
     pub result: String,
 }
@@ -215,6 +217,7 @@ impl Visitor for Collector {
             b"WhiteElo" => self.tags.white_elo = known,
             b"BlackElo" => self.tags.black_elo = known,
             b"Event" => self.tags.event = known,
+            b"Site" => self.tags.site = known,
             b"Date" => self.tags.date = known,
             b"Result" => self.tags.result = value,
             b"FEN" => self.read_fen(&value),

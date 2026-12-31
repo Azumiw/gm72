@@ -112,6 +112,8 @@ export interface OpenedGame {
   game: Game;
   history_id: number | null;
   quality: Quality | null;
+  /** O lado do usuário, se ele é um dos jogadores. */
+  you: Color | null;
   warning: CommandError | null;
 }
 
@@ -140,6 +142,28 @@ export interface Settings {
   engine_details: boolean;
   /** Dos sons das peças: de 0 (mudo) a 10. */
   volume: number;
+  player: Player;
+}
+
+export type Site = 'chesscom' | 'lichess';
+
+/** Os nicks do usuário e o que ele já respondeu sobre eles. */
+export interface Player {
+  chesscom: string;
+  lichess: string;
+  /** A janela da primeira vez já foi respondida. */
+  asked: boolean;
+  /** "Não quero usar nick". */
+  never: boolean;
+  /** Nicks que não são dele. */
+  refused: string[];
+  /** Sites em que ele apagou o nick. */
+  silenced: Site[];
+}
+
+export interface NickQuestion {
+  site: Site;
+  names: string[];
 }
 
 export interface SettingsView {
@@ -377,6 +401,8 @@ export const describeLine = (startFen: string | null, moves: string[], base: num
 export const evaluateLine = (startFen: string | null, moves: string[]) =>
   invoke<Evaluation>('evaluate_line', { startFen, moves });
 
+export const nickQuestion = (id: number) => invoke<NickQuestion | null>('nick_question', { id });
+export const repeatedNicks = () => invoke<Record<Site, string | null>>('repeated_nicks');
 export const listHistory = (player: string) => invoke<HistoryEntry[]>('list_history', { player });
 export const openFromHistory = (id: number) => invoke<OpenedGame>('open_from_history', { id });
 export const deleteFromHistory = (id: number) => invoke<void>('delete_from_history', { id });

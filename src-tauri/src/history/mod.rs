@@ -10,7 +10,8 @@ use serde::Serialize;
 
 use crate::analysis::{Line, PositionEvaluation, fen_of, game_accuracies};
 use crate::database::{self, DatabaseError};
-use crate::pgn::Game;
+use crate::pgn::{self, Game};
+use crate::player::Players;
 use crate::settings::Quality;
 
 /// Para mudar o esquema, acrescente um item; nunca altere os que já existem.
@@ -164,6 +165,19 @@ impl History {
         Ok(entries.collect::<Result<_, _>>()?)
     }
 
+    /// Os jogadores de cada partida, com o site.
+    pub fn players(&self) -> Result<Vec<Players>, HistoryError> {
+        let mut statement = self.connection.prepare("SELECT white, black, pgn FROM games")?;
+        let found = statement.query_map([], |row| {
+            Ok(Players {
+                white: row.get(0)?,
+                black: row.get(1)?,
+                site: pgn::site_in(row.get_ref(2)?.as_str()?).to_owned(),
+            })
+        })?;
+        Ok(found.collect::<Result<_, _>>()?)
+    }
+
     pub fn find(&self, game: &Game) -> Result<Option<SavedGame>, HistoryError> {
         let id = self
             .connection
@@ -241,6 +255,16 @@ mod tests {
         history.delete(old).unwrap();
         assert_eq!(ids(""), [new]);
         assert!(matches!(history.get(old), Err(HistoryError::NotFound)));
+    }
+
+    #[test]
+    fn lists_players_with_the_site() {
+        let history = memory();
+        let pgn = "[Site \"https://lichess.org/abc\"]\n[White \"Ana\"]\n[Black \"Bia\"]\n\n1. e4 e5 1-0";
+        history.save(&parse_game(pgn).unwrap(), Quality::Fast, &evaluations(1), 1).unwrap();
+        history.save(&game("Caio"), Quality::Fast, &evaluations(1), 2).unwrap();
+        let sites: Vec<_> = history.players().unwrap().into_iter().map(|players| players.site).collect();
+        assert_eq!(sites, ["https://lichess.org/abc", ""]);
     }
 
     #[test]

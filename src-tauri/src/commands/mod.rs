@@ -22,7 +22,9 @@ use crate::analysis::{self, EvaluationView, GameView, Line, MoveView, PositionVi
 use crate::database::DatabaseError;
 use crate::engine::{self, Engine};
 use crate::history::{History, HistoryEntry, HistoryError, SavedGame};
-use crate::pgn::{self, GameSummary};
+use crate::openings::Side;
+use crate::pgn::{self, GameSummary, Tags};
+use crate::player::{NickQuestion, Players, Site, most_repeated};
 use crate::progress::Progress as OpeningProgress;
 use crate::settings::{Hardware, Language, MIN_HASH_MB, Quality, Settings, language_for_locale};
 use error::CommandError;
@@ -122,12 +124,51 @@ pub fn get_settings(state: State<'_, AppState>) -> SettingsView {
 }
 
 #[tauri::command(async)]
-pub fn save_settings(state: State<'_, AppState>, settings: Settings) -> CommandResult<SettingsView> {
+pub fn save_settings(state: State<'_, AppState>, mut settings: Settings) -> CommandResult<SettingsView> {
+    settings.player.tidy(&lock(&state.settings).player);
     settings
         .save(&state.settings_path)
         .map_err(|error| CommandError::with_detail("settings_not_saved", error))?;
     *lock(&state.settings) = settings;
     Ok(settings_view(&state))
+}
+
+// ---------- Nick ----------
+
+fn players_of(tags: &Tags) -> Players {
+    Players { white: tags.white.clone(), black: tags.black.clone(), site: tags.site.clone() }
+}
+
+/// O lado do usuário na partida, se o app souber quem ele é.
+fn your_side(state: &AppState, tags: &Tags) -> Option<Side> {
+    lock(&state.settings).player.side_in(&players_of(tags))
+}
+
+/// Se a tela deve perguntar quem é o usuário nesta partida do histórico.
+#[tauri::command(async)]
+pub fn nick_question(state: State<'_, AppState>, id: i64) -> CommandResult<Option<NickQuestion>> {
+    let player = lock(&state.settings).player.clone();
+    state.with_history(|history| {
+        let Ok(game) = pgn::parse_game(&history.get(id)?.pgn) else { return Ok(None) };
+        let current = players_of(&game.tags);
+        Ok(player.question(&current, &history.players()?))
+    })
+}
+
+#[derive(Serialize)]
+pub struct RepeatedNicks {
+    chesscom: Option<String>,
+    lichess: Option<String>,
+}
+
+/// Os nicks que se repetem no histórico, para a janela da primeira vez.
+#[tauri::command(async)]
+pub fn repeated_nicks(state: State<'_, AppState>) -> CommandResult<RepeatedNicks> {
+    let analyzed = state.with_history(|history| history.players())?;
+    Ok(RepeatedNicks {
+        chesscom: most_repeated(Site::Chesscom, &analyzed),
+        lichess: most_repeated(Site::Lichess, &analyzed),
+    })
 }
 
 // ---------- Importação ----------
@@ -170,6 +211,8 @@ pub struct OpenedGame {
     game: GameView,
     history_id: Option<i64>,
     quality: Option<Quality>,
+    /// O lado do usuário, se ele é um dos jogadores.
+    you: Option<Side>,
     /// A análise deu certo, mas não pôde ser salva no histórico.
     warning: Option<CommandError>,
 }
@@ -180,12 +223,13 @@ pub struct Progress {
     total: usize,
 }
 
-fn opened_from_history(saved: &SavedGame) -> CommandResult<OpenedGame> {
+fn opened_from_history(state: &AppState, saved: &SavedGame) -> CommandResult<OpenedGame> {
     let game = pgn::parse_game(&saved.pgn)?;
     Ok(OpenedGame {
         game: analysis::game_view(&game, &saved.evaluations),
         history_id: Some(saved.id),
         quality: Some(saved.quality),
+        you: your_side(state, &game.tags),
         warning: None,
     })
 }
@@ -195,12 +239,13 @@ fn opened_from_history(saved: &SavedGame) -> CommandResult<OpenedGame> {
 pub fn open_game(state: State<'_, AppState>, pgn: String) -> CommandResult<OpenedGame> {
     let game = pgn::parse_game(&pgn)?;
     match state.with_history(|history| history.find(&game)) {
-        Ok(Some(saved)) => opened_from_history(&saved),
+        Ok(Some(saved)) => opened_from_history(&state, &saved),
         // Um problema no histórico não impede de ver e analisar a partida.
         Ok(None) | Err(_) => Ok(OpenedGame {
             game: analysis::game_view(&game, &[]),
             history_id: None,
             quality: None,
+            you: your_side(&state, &game.tags),
             warning: None,
         }),
     }
@@ -241,6 +286,7 @@ pub async fn analyze_game(
             game: analysis::game_view(&game, &evaluations),
             history_id,
             quality: Some(quality),
+            you: your_side(&state, &game.tags),
             warning,
         })
     })
@@ -385,7 +431,7 @@ pub fn list_history(state: State<'_, AppState>, player: String) -> CommandResult
 #[tauri::command(async)]
 pub fn open_from_history(state: State<'_, AppState>, id: i64) -> CommandResult<OpenedGame> {
     let saved = state.with_history(|history| history.get(id))?;
-    opened_from_history(&saved)
+    opened_from_history(&state, &saved)
 }
 
 #[tauri::command(async)]
