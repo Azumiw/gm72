@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { OpeningSummary } from '../api';
+  import type { ChapterSummary, OpeningSummary } from '../api';
   import { describeError } from '../errors';
   import { inLanguage, t } from '../i18n/index.svelte';
   import { coach } from '../stores/coach.svelte';
@@ -22,16 +22,30 @@
     for (const opening of coach.openings) void progress.load(opening.id, coach.side);
   });
 
-  /** Como cada capítulo aparece na lista. Sem o progresso, nada é marcado. */
-  function chapterMark(opening: OpeningSummary, index: number): 'seen' | 'start_here' | 'next_here' | null {
+  /** Como cada capítulo aparece na lista. Só a trilha convida a continuar. */
+  function chapterMark(opening: OpeningSummary, chapter: ChapterSummary): 'seen' | 'start_here' | 'next_here' | null {
     const seen = progress.of(opening.id, coach.side)?.lessons;
     if (!seen) return null;
-    const chapters = opening[coach.side];
-    if (seen.includes(chapters[index]!.id)) return 'seen';
-    if (index !== chapters.findIndex((chapter) => !seen.includes(chapter.id))) return null;
-    return index === 0 ? 'start_here' : 'next_here';
+    if (seen.includes(chapter.id)) return 'seen';
+    const trail = opening[coach.side].filter((other) => other.guided);
+    if (chapter !== trail.find((other) => !seen.includes(other.id))) return null;
+    return chapter === trail[0] ? 'start_here' : 'next_here';
   }
 </script>
+
+{#snippet lesson(opening: OpeningSummary, chapter: ChapterSummary, number: number)}
+  {const mark = $derived(chapterMark(opening, chapter))}
+  <li>
+    <button onclick={() => void coach.open(opening.id, chapter.id)}>
+      <span class="number numbers">{number}</span>
+      <span class="chapter">{inLanguage(chapter.name)}</span>
+      {#if mark}<span class={['mark', { seen: mark === 'seen' }]}>{t(`openings.${mark}`)}</span>{/if}
+    </button>
+    {#if chapter.guided}
+      <button class="alone" onclick={() => void coach.open(opening.id, chapter.id, 'alone')}>{t('guided.play_alone')}</button>
+    {/if}
+  </li>
+{/snippet}
 
 {#if play.start}
   <PlayScreen />
@@ -69,23 +83,22 @@
       {#if coach.mode === 'trainer'}
         <TrainerSetup opening={opening.id} />
       {:else if coach.mode === 'progress'}
-        <ProgressPanel opening={opening.id} lessonCount={opening[coach.side].length} />
+        <ProgressPanel opening={opening.id} trail={opening[coach.side].filter((chapter) => chapter.guided).map((chapter) => chapter.id)} />
       {:else}
+        {const trail = $derived(opening[coach.side].filter((chapter) => chapter.guided))}
+        {const others = $derived(opening[coach.side].filter((chapter) => !chapter.guided))}
         <ol>
-          {#each opening[coach.side] as chapter, index (chapter.id)}
-            {const mark = $derived(chapterMark(opening, index))}
-            <li>
-              <button onclick={() => void coach.open(opening.id, chapter.id)}>
-                <span class="number numbers">{index + 1}</span>
-                <span class="chapter">{inLanguage(chapter.name)}</span>
-                {#if mark}<span class={['mark', { seen: mark === 'seen' }]}>{t(`openings.${mark}`)}</span>{/if}
-              </button>
-              {#if chapter.guided}
-                <button class="alone" onclick={() => void coach.open(opening.id, chapter.id, 'alone')}>{t('guided.play_alone')}</button>
-              {/if}
-            </li>
-          {/each}
+          {#each trail as chapter, index (chapter.id)}{@render lesson(opening, chapter, index + 1)}{/each}
         </ol>
+        {#if others.length > 0}
+          <details>
+            <summary>{t('openings.more')} <span class="muted">({others.length})</span></summary>
+            <p class="muted">{t('openings.more_hint')}</p>
+            <ol>
+              {#each others as chapter, index (chapter.id)}{@render lesson(opening, chapter, trail.length + index + 1)}{/each}
+            </ol>
+          </details>
+        {/if}
       {/if}
     {/each}
     <p class="note muted">{t('openings.ai_note')}</p>
@@ -188,5 +201,25 @@
 
   .note {
     font-size: 13px;
+  }
+
+  details {
+    margin-top: 14px;
+  }
+
+  summary {
+    padding: 8px 4px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  summary:hover {
+    color: var(--accent);
+  }
+
+  details p {
+    margin: 0 4px 10px;
+    font-size: 14px;
   }
 </style>

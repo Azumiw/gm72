@@ -3,7 +3,9 @@
 ## Ainda não publicado
 
 - Nova aba Aberturas, com o Coach: 19 aulas da Defesa Escandinava, 10 de pretas e 9 de brancas. O coach explica cada lance, faz perguntas que se respondem movendo a peça e mostra erros comuns e armadilhas. Um lance fora da aula é julgado pelo Stockfish.
-- A primeira aula de pretas tem um formato novo, em seis partes: ver a linha uma vez, jogá-la com ajuda, jogá-la sozinho, responder a lances diferentes do adversário e seguir para uma partida. Dá para entrar direto em "Fazer sozinho".
+- As oito aulas principais, quatro de cada lado, são em partes: ver a linha uma vez, jogá-la com ajuda, jogá-la sozinho, responder a lances diferentes do adversário e seguir para uma partida. As aulas parecidas com a primeira mostram só o que muda. Dá para entrar direto em "Fazer sozinho".
+- As outras onze aulas ficam em "Mais variações" e são opcionais.
+- A primeira aula do dia começa relembrando até três posições das aulas anteriores, primeiro as que a pessoa errou.
 - Treinador, na mesma aba: você joga a abertura e o adversário responde como jogadores iniciantes ou intermediários respondem. Só um lance muito ruim precisa ser refeito; os outros seguem, com o Stockfish como adversário quando a partida sai da aula. No fim, uma mensagem conforme a vantagem e a lista dos lances que dava para melhorar, com a explicação de cada um.
 - Evolução, na mesma aba: o app lembra as aulas vistas e os treinos terminados, compara o começo com agora e lista as posições para rever, que podem ser treinadas direto dali.
 - No fim de uma aula ou de um treino, "Continuar jogando" segue a partida contra o Stockfish, em quatro níveis, do "Primeiros passos" ao "Difícil". Dá para voltar um lance ou desistir, e a partida terminada abre direto na análise. A tela mostra as peças capturadas e quem tem mais pontos em peças, e dá para rever os lances anteriores pelos botões ou pelas setas do teclado.

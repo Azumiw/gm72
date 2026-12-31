@@ -14,7 +14,7 @@ mod material;
 mod study;
 mod training;
 
-pub use lesson::{ChapterSummary, LessonView, chapter_summaries, lesson};
+pub use lesson::{ChapterSummary, LessonView, asked_lines, chapter_summaries, lesson};
 pub use material::{Opening, Side, Text, find, openings};
 pub use study::{StudyView, Verdict, position_key, study};
 pub use training::{Level, replies_outside, reply, reply_outside};

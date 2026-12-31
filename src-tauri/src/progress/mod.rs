@@ -131,6 +131,26 @@ impl Progress {
         Ok(chapters.collect::<Result<_, _>>()?)
     }
 
+    /// Os capítulos vistos, começando pelo que a pessoa viu há mais tempo.
+    pub fn lessons_by_age(&self, opening: &str, side: Side) -> Result<Vec<String>, DatabaseError> {
+        let mut statement = self.connection.prepare(
+            "SELECT chapter FROM lessons WHERE opening = ?1 AND side = ?2 ORDER BY finished_at, rowid",
+        )?;
+        let chapters = statement.query_map([opening, side.name()], |row| row.get(0))?;
+        Ok(chapters.collect::<Result<_, _>>()?)
+    }
+
+    /// Quando a pessoa terminou uma aula ou um treino pela última vez.
+    pub fn last_studied(&self, opening: &str, side: Side) -> Result<Option<i64>, DatabaseError> {
+        Ok(self.connection.query_row(
+            "SELECT max(finished_at) FROM (
+                 SELECT finished_at FROM lessons WHERE opening = ?1 AND side = ?2
+                 UNION ALL SELECT finished_at FROM trainings WHERE opening = ?1 AND side = ?2)",
+            [opening, side.name()],
+            |row| row.get(0),
+        )?)
+    }
+
     /// `review` marca o treino de uma posição só, aberto pela lista de revisão.
     pub fn save_training(
         &mut self,

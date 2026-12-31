@@ -3,7 +3,7 @@
   import { inLanguage, t } from '../i18n/index.svelte';
   import { describeMove } from '../moveText';
   import { coach } from '../stores/coach.svelte';
-  import { guided, HINT_MOVE, HINT_PIECE, HINT_TEXT, PARTS, type Part } from '../stores/guided.svelte';
+  import { guided, HINT_MOVE, HINT_PIECE, HINT_TEXT, type Part } from '../stores/guided.svelte';
   import { play } from '../stores/play.svelte';
   import { trainer } from '../stores/trainer.svelte';
   import CoachComment from './CoachComment.svelte';
@@ -46,6 +46,10 @@
     expanded = false;
     explanation.scrollTop = 0;
   });
+  $effect(() => {
+    // Numa janela pequena, o botão de continuar ficaria escondido embaixo.
+    if (guided.phase === 'because') explanation.scrollTop = explanation.scrollHeight;
+  });
 
   function practice(): void {
     const { lesson } = guided;
@@ -66,7 +70,7 @@
 <!-- Um quadro, e não só um botão: seguir em frente não pode parecer repetir. -->
 {#snippet nextPart(part: Part, text: string)}
   <section class="next">
-    <p class="muted">{t('guided.next_part', { part: PARTS.indexOf(part) + 1, total: PARTS.length })}</p>
+    <p class="muted">{t('guided.next_part', { part: guided.parts.indexOf(part) + 1, total: guided.parts.length })}</p>
     <h3>{t(`guided.part_${part}`)}</h3>
     <p>{text}</p>
     <button class="button primary main" onclick={() => guided.goTo(part)}>{t('guided.go_next')}</button>
@@ -87,9 +91,9 @@
 <aside>
   <nav aria-label={t('guided.parts')}>
     <div class="bars">
-      {#each PARTS as part (part)}
+      {#each guided.parts as part (part)}
         <button
-          class={{ current: part === guided.part, before: PARTS.indexOf(part) < PARTS.indexOf(guided.part) }}
+          class={{ current: part === guided.part, before: guided.parts.indexOf(part) < guided.parts.indexOf(guided.part) }}
           aria-label={t(`guided.part_${part}`)}
           aria-current={part === guided.part ? 'step' : undefined}
           title={t(`guided.part_${part}`)}
@@ -98,7 +102,7 @@
       {/each}
     </div>
     <p class="muted">
-      {t('guided.part', { part: PARTS.indexOf(guided.part) + 1, total: PARTS.length, name: t(`guided.part_${guided.part}`) })}
+      {t('guided.part', { part: guided.parts.indexOf(guided.part) + 1, total: guided.parts.length, name: t(`guided.part_${guided.part}`) })}
     </p>
   </nav>
 
@@ -123,11 +127,15 @@
       <ol>
         {#each lesson.tasks as { text } (text.en)}<li><SquareText text={inLanguage(text)} /></li>{/each}
       </ol>
-      <button class="button primary main" onclick={() => guided.goTo('watch')}>{t('guided.start_watching')}</button>
+      {#if lesson.watch}
+        <button class="button primary main" onclick={() => guided.goTo('watch')}>{t(lesson.new_from > 0 ? 'guided.start_changes' : 'guided.start_watching')}</button>
+      {:else}
+        <button class="button primary main" onclick={() => guided.goTo('help')}>{t('guided.start_trying')}</button>
+      {/if}
     {:else if guided.part === 'watch' && guided.shown}
       {const shown = $derived(guided.shown)}
       {const played = $derived(shown.view.moves.at(-1))}
-      <p class="muted numbers">{t('guided.move_of', { move: guided.index, total })}</p>
+      <p class="muted numbers">{t('guided.move_of', { move: guided.index - lesson.new_from, total: total - lesson.new_from })}</p>
       {#if played}<h2><MoveText move={played} /></h2>{/if}
       <p class="say"><SquareText text={inLanguage(shown.say)} /></p>
       {#if taskIndex !== null}{@render task(taskIndex)}{/if}
@@ -158,6 +166,16 @@
         {/if}
         <button class="button primary main" onclick={() => guided.tryAgain()}>{t('coach.try_again')}</button>
       {/if}
+    {:else if guided.part === 'review'}
+      <p class="muted">{t('guided.review_of', { number: guided.warmUp + 1, total: guided.warmUps.length })}</p>
+      {#if guided.phase === 'mine'}
+        {#if lastMove}<OpponentMove label={t(`guided.they_played_${theirColor}`)} move={lastMove} />{/if}
+        <h2>{t('guided.review_ask')}</h2>
+        {@render hints(t('guided.need_help'))}
+      {:else}
+        <p class="right">{t('coach.right')}</p>
+      {/if}
+      <button class="more" onclick={() => guided.goTo('goal')}>{t('guided.review_skip')}</button>
     {:else if guided.part === 'surprise' && guided.currentSurprise}
       <p class="muted">{t('guided.surprise_of', { number: guided.surprise + 1, total: lesson.surprises.length })}</p>
       {#if guided.phase === 'theirs'}
@@ -184,7 +202,7 @@
       <div class="stack">
         <button class="button primary" onclick={keepPlaying}>{t('play.continue')}</button>
         <button class="button" onclick={practice}>{t('guided.trainer')}</button>
-        {#if coach.nextChapter}
+        {#if coach.nextChapter?.guided}
           <button class="button" onclick={() => void coach.open(coach.lesson!.opening, coach.nextChapter!.id)}>{t('guided.next_lesson')}</button>
         {/if}
       </div>
@@ -223,12 +241,21 @@
         <button class="more" onclick={() => guided.goTo('alone')}>{t('guided.repeat_alone')}</button>
       {/if}
     {:else}
-      {#if guided.right}<p class="right">{t('coach.right')}</p>{/if}
+      {#if guided.right}
+        {const learned = $derived(guided.learned === null ? null : lesson.moves[guided.learned])}
+        <p>
+          <span class="right">{t('coach.right')}</span>
+          {#if learned}<SquareText text={inLanguage(learned.say)} />{/if}
+        </p>
+      {/if}
       {#if guided.phase === 'theirs'}
         <p class="muted">{t('trainer.waiting')}</p>
       {:else}
         {#if guided.retrying !== null}<p>{t('guided.retry', { move: guided.retrying + 1, total: guided.missed.length })}</p>{/if}
         {#if lastMove}<OpponentMove label={t(`guided.they_played_${theirColor}`)} move={lastMove} />{/if}
+        {#if guided.part === 'help' && !lesson.watch && guided.index > lesson.new_from && guided.shown}
+          <p><SquareText text={inLanguage(guided.shown.say)} /></p>
+        {/if}
         <h2>{t('trainer.your_turn')}</h2>
         {#if taskIndex !== null}{@render task(taskIndex)}{/if}
         {@render hints(t(guided.part === 'help' ? 'guided.hint' : 'guided.need_help'))}
@@ -239,7 +266,7 @@
   {#if guided.part === 'watch' && !guided.peek}
     <!-- Fora da área que rola: o botão fica sempre no mesmo lugar. -->
     <div class="steps">
-      <button class="button" disabled={guided.index <= 1} onclick={() => guided.watchPrevious()}>{t('coach.previous')}</button>
+      <button class="button" disabled={guided.index <= guided.watchFrom} onclick={() => guided.watchPrevious()}>{t('coach.previous')}</button>
       {#if guided.index < total}
         <button class="button primary" onclick={() => guided.watchNext()}>{t('coach.next')}</button>
       {:else}
@@ -269,7 +296,8 @@
 
   .bars {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
     gap: 5px;
   }
 

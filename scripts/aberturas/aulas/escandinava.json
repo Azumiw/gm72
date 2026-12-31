@@ -118,6 +118,44 @@
             "notes": {"Bc4": ["O bispo já mira f7, um peão que só o seu rei defende, e as brancas podem rocar no próximo lance. Você só tem a dama em jogo. Por isso os cavalos e os bispos vêm antes desse peão.", "The bishop already aims at f7, a pawn only your king guards, and White can castle next move. You only have the queen in play. That is why knights and bishops come before this pawn."]}
           }
         ],
+        "guided": {
+          "from": "Nf3",
+          "watch": false,
+          "goal": ["As suas peças vão ficar assim. Quase tudo é igual à linha principal:", "Your pieces will end up here. Almost everything is like the main line:"],
+          "tasks": [
+            {"name": ["Mesma montagem", "Same setup"], "text": ["Mesma montagem: cavalo em f6, bispo em f5, peões em e6 e c6.", "Same setup: knight on f6, bishop on f5, pawns on e6 and c6."]},
+            {"name": ["Olho na dama", "Watch the queen"], "text": ["Novidade: a dama recua antes do perigo.", "What is new: the queen steps back before the danger."]}
+          ],
+          "moves": [
+            {"san": "Nf3", "say": ["As brancas tiram o cavalo e não ocupam o centro com um peão.", "White brings out the knight and does not take the center with a pawn."]},
+            {"san": "Nf6", "task": 1, "say": ["O mesmo lance da linha principal: o cavalo sai e vigia o centro.", "The same move as the main line: the knight comes out and watches the center."], "hint": ["As brancas só tiraram mais uma peça. Que cavalo seu entra em jogo primeiro, como na linha principal?", "White only brought out one more piece. Which knight comes out first, as in the main line?"]},
+            {"san": "Be2", "say": ["O bispo sai pouco e prepara o roque. Ele não ameaça nada.", "The bishop takes a small step and prepares castling. It threatens nothing."]},
+            {"san": "Bf5", "task": 1, "say": ["O bispo sai antes que o peão de e7 feche o caminho.", "The bishop comes out before the e7 pawn blocks its path."], "hint": ["As brancas jogaram com calma. Qual peça sua ficaria presa se o peão de e7 andasse?", "White played quietly. Which of your pieces would be stuck if the e7 pawn moved?"]},
+            {"san": "O-O", "say": ["As brancas guardam o rei no canto.", "White tucks the king into the corner."]},
+            {"san": "e6", "task": 1, "say": ["O bispo já saiu, então o peão pode abrir a porta do outro.", "The bishop is out, so the pawn can open the door for the other one."], "hint": ["O seu bispo de c8 já saiu. Como abrir a porta para o bispo de f8?", "Your c8 bishop is already out. How do you open the door for the f8 bishop?"]},
+            {"san": "d3", "say": ["Um passo curto: o peão firma e4 e não ataca nada.", "A short step: the pawn supports e4 and attacks nothing."]},
+            {"san": "c6", "task": 2, "say": ["Abre a volta da dama para c7 ou d8.", "It opens the queen's way back to c7 or d8."], "hint": ["As brancas não ameaçam nada agora. Se atacarem a dama, ela tem por onde voltar?", "White threatens nothing now. If they attack the queen, does she have a way back?"]},
+            {"san": "Bd2", "say": ["O bispo se esconde atrás do cavalo de c3. É um sinal de perigo.", "The bishop hides behind the knight on c3. That is a warning sign."]},
+            {"san": "Qc7", "task": 2, "say": ["A dama sai da mira do bispo antes que o cavalo de c3 ande.", "The queen leaves the bishop's aim before the c3 knight moves."], "hint": ["O bispo está atrás do cavalo de c3, na linha da sua dama. Para onde ela pode recuar?", "The bishop is behind the c3 knight, in line with your queen. Where can she step back?"]}
+          ],
+          "mistakes": [
+            {"instead": "Bf5", "line": "e6", "squares": ["c8", "e6"], "text": ["O peão fechou o caminho do bispo de c8, e ele ficou preso.", "The pawn blocked the path of the bishop on c8, and now it is stuck."]}
+          ],
+          "why": {
+            "after": "Qc7",
+            "question": ["Por que a dama recuou, se ninguém a atacava?", "Why did the queen step back if nobody was attacking her?"],
+            "options": [
+              {"text": ["Para atacar o peão de c2.", "To attack the pawn on c2."], "reply": ["O seu próprio peão de c6 está na frente dela.", "Your own c6 pawn stands in front of her."]},
+              {"text": ["Porque, se o cavalo sair, o bispo ataca a dama.", "Because if the knight moves, the bishop attacks the queen."]},
+              {"text": ["Porque em a5 ela impedia o roque.", "Because on a5 she prevented castling."], "reply": ["Ela não estava no caminho do seu rei.", "She was not in your king's way."]}
+            ],
+            "right": ["O bispo de d2 já estava apontado para ela, atrás do cavalo.", "The bishop on d2 was already pointing at her, behind the knight."]
+          },
+          "surprises": [
+            {"instead": "Be2", "line": "d4 c6", "question": ["As brancas jogaram Peão para d4, e não Bispo para e2. O que esse lance mudou?", "White played Pawn to d4, not Bishop to e2. What did this move change?"], "result": ["Quase nada: virou a linha principal. A sua dama ganhou o caminho de volta.", "Almost nothing: it became the main line. Your queen got her way back."]},
+            {"instead": "Nc3", "line": "Nf3 Bg4", "question": ["As brancas jogaram Cavalo para f3, e não para c3. O que esse lance mudou?", "White played Knight to f3, not to c3. What did this move change?"], "result": ["Ninguém atacou a sua dama. Ela pode ficar, e o seu bispo sai atacando o cavalo.", "Nobody attacked your queen. She can stay, and your bishop comes out attacking the knight."]}
+          ]
+        },
         "ideas": [
           ["A mesma ordem funciona: cavalo em f6, bispo em f5, peão em e6 e peão em c6.", "The same order works: knight to f6, bishop to f5, pawn to e6 and pawn to c6."],
           ["Bispo branco em d2 é o sinal para olhar a sua dama.", "A white bishop on d2 is the signal to look at your queen."],
@@ -246,6 +284,48 @@
           "c5": ["O peão de d4 segura o de e5. Como você ataca essa base?", "The pawn on d4 holds up the one on e5. How do you attack that base?"]
         },
         "detours": [],
+        "guided": {
+          "goal": ["Aqui o plano é outro: o centro fica fechado. Três tarefas:", "The plan is different here: the center stays closed. There are three tasks:"],
+          "tasks": [
+            {"name": ["Bispo primeiro", "Bishop first"], "text": ["Bispo primeiro: ele sai antes do peão de e7.", "Bishop first: it comes out before the e7 pawn."]},
+            {"name": ["Atacar a base", "Hit the base"], "text": ["Atacar a base: o peão de d4 segura o de e5.", "Hit the base: the d4 pawn holds up e5."]},
+            {"name": ["Cavalos para fora", "Knights out"], "text": ["Cavalos para fora, sem fechar o bispo de f8.", "Knights out, without blocking the f8 bishop."]}
+          ],
+          "moves": [
+            {"san": "e5", "say": ["O peão passa pelo seu e tira a casa f6 do seu cavalo.", "The pawn walks past yours and takes f6 away from your knight."]},
+            {"san": "Bf5", "task": 1, "say": ["Sai agora, antes que o peão em e6 feche o caminho.", "It comes out now, before a pawn on e6 blocks the way."], "hint": ["O peão branco passou e não capturou. Qual peça sua ficaria presa se o peão de e7 andasse?", "White's pawn went past and did not capture. Which of your pieces would be stuck if the e7 pawn moved?"]},
+            {"san": "d4", "say": ["Este peão segura o de e5. Ele é a base.", "This pawn holds up the one on e5. It is the base."]},
+            {"san": "e6", "task": 1, "say": ["O bispo já saiu. O peão defende d5 e abre a porta do outro.", "The bishop is out. The pawn defends d5 and opens the door for the other."], "hint": ["O seu bispo já saiu. Que peão defende d5 e abre a porta do bispo de f8?", "Your bishop is out. Which pawn defends d5 and opens the door for the f8 bishop?"]},
+            {"san": "Bd3", "say": ["O bispo branco ataca o seu e oferece uma troca.", "White's bishop attacks yours and offers a trade."]},
+            {"san": "Bxd3", "say": ["Você aceita a troca: uma peça por outra igual.", "You accept the trade: one piece for an equal one."], "hint": ["O bispo branco está atacando o seu. Dá para resolver isso com uma captura?", "White's bishop is attacking yours. Can a capture solve that?"]},
+            {"san": "Qxd3", "say": ["A dama recaptura, e o material fica igual.", "The queen recaptures, and the material is even."]},
+            {"san": "c5", "task": 2, "say": ["O peão bate na base: sem d4, o peão de e5 fica fraco.", "The pawn hits the base: without d4, the e5 pawn becomes weak."], "hint": ["Os bispos foram trocados. Que peão seu pode atacar a base das brancas, em d4?", "The bishops were traded. Which of your pawns can attack White's base on d4?"]},
+            {"san": "c3", "say": ["Mais um peão vem segurar d4.", "One more pawn comes to hold d4."]},
+            {"san": "Nc6", "task": 3, "say": ["O cavalo sai e também ataca d4.", "The knight comes out and also attacks d4."], "hint": ["As brancas reforçaram d4. Que cavalo pode sair e atacar esse peão?", "White supported d4. Which knight can come out and attack that pawn?"]},
+            {"san": "Nf3", "say": ["O cavalo defende os peões de d4 e e5.", "The knight defends the pawns on d4 and e5."]},
+            {"san": "Nge7", "task": 3, "say": ["O peão de e5 controla f6, então o cavalo sai pelo outro lado.", "The e5 pawn controls f6, so the knight goes out the other way."], "hint": ["O cavalo de g8 quer sair, mas o peão branco controla f6. Que casa fica livre, perto do rei?", "The g8 knight wants to come out, but White's pawn controls f6. Which square is free, near the king?"]},
+            {"san": "O-O", "say": ["As brancas guardam o rei. O seu peão de c5 ficou sem defesa.", "White tucks the king away. Your pawn on c5 has no defender now."]},
+            {"san": "Ng6", "task": 3, "say": ["O cavalo sai da frente, e o bispo de f8 volta a defender c5.", "The knight steps aside, and the f8 bishop defends c5 again."], "hint": ["O peão de c5 ficou sem defesa. Que peça está na frente do bispo de f8?", "The c5 pawn has no defender. Which piece stands in front of the f8 bishop?"]}
+          ],
+          "mistakes": [
+            {"instead": "Bf5", "line": "e6", "squares": ["c8", "e6"], "text": ["O peão fechou o caminho do bispo de c8, e ele ficou preso.", "The pawn blocked the path of the bishop on c8, and now it is stuck."]},
+            {"instead": "Bxd3", "line": "c5 Bxf5 exf5", "squares": ["f5", "f7"], "text": ["A ideia é boa, mas veio cedo. As brancas trocam os bispos, e os seus peões ficam um atrás do outro.", "The idea is good, but too early. White trades the bishops, and your pawns end up one behind the other."]}
+          ],
+          "why": {
+            "after": "c5",
+            "question": ["Por que atacar d4, e não e5?", "Why attack d4 and not e5?"],
+            "options": [
+              {"text": ["Porque d4 está sem defesa.", "Because nothing defends d4."], "reply": ["A dama branca defende d4.", "White's queen defends d4."]},
+              {"text": ["Para trocar as damas.", "To trade the queens."], "reply": ["Esse lance não põe uma dama contra a outra.", "This move does not bring the queens face to face."]},
+              {"text": ["Porque d4 segura o peão de e5.", "Because d4 holds up the pawn on e5."]}
+            ],
+            "right": ["Se a base cai, o peão da frente perde o apoio.", "If the base falls, the pawn in front loses its support."]
+          },
+          "surprises": [
+            {"instead": "Bd3", "line": "Nf3 c5", "question": ["As brancas jogaram Cavalo para f3 e não ofereceram a troca de bispos. O que esse lance mudou?", "White played Knight to f3 and did not offer to trade bishops. What did this move change?"], "result": ["Quase nada. A base continua em d4, e é ali que você bate.", "Almost nothing. The base is still on d4, and that is where you hit."]},
+            {"instead": "Nf3", "line": "Ne2 Qc7", "question": ["As brancas jogaram Cavalo para e2, e não para f3. O que esse lance mudou?", "White played Knight to e2, not to f3. What did this move change?"], "result": ["De e2 o cavalo não defende e5. A sua dama e o seu cavalo atacam esse peão juntos.", "From e2 the knight does not defend e5. Your queen and knight attack that pawn together."]}
+          ]
+        },
         "ideas": [
           ["O bispo de c8 sai antes do peão em e6, aqui também.", "The bishop on c8 comes out before the pawn goes to e6, here too."],
           ["Ataque a base da corrente de peões, que é d4, e não a ponta.", "Attack the base of the pawn chain, which is d4, and not its tip."],
@@ -267,6 +347,41 @@
           "Bd6": ["O peão de f4 e o cavalo de f3 atacam e5. Você tem só um defensor. Qual peça ajuda?", "The pawn on f4 and the knight on f3 attack e5. You have only one defender. Which piece helps?"]
         },
         "detours": [],
+        "guided": {
+          "goal": ["Aqui o plano é outro: você ganha espaço e segura o centro. São três tarefas:", "The plan is different here: you gain space and hold the center. There are three tasks:"],
+          "tasks": [
+            {"name": ["Ganhar espaço", "Gain space"], "text": ["Ganhar espaço: o peão ataca o cavalo.", "Gain space: the pawn attacks the knight."]},
+            {"name": ["Peões unidos", "Pawns together"], "text": ["Peões unidos: c5 e e5 apoiam d4.", "Pawns together: c5 and e5 support d4."]},
+            {"name": ["Defender e5", "Defend e5"], "text": ["Defender e5: conte quem ataca e quem defende.", "Defend e5: count attackers and defenders."]}
+          ],
+          "moves": [
+            {"san": "Nc3", "say": ["O cavalo defende o peão de e4, mas fica ao alcance do seu peão.", "The knight defends the e4 pawn, but your pawn can reach it."]},
+            {"san": "d4", "task": 1, "say": ["O peão ataca o cavalo, e as brancas gastam um lance fugindo.", "The pawn attacks the knight, and White spends a move running away."], "hint": ["O cavalo branco saiu cedo. Algum peão seu pode atacá-lo?", "White's knight came out early. Can one of your pawns attack it?"]},
+            {"san": "Nce2", "say": ["O cavalo recua e tapa a saída do bispo de f1.", "The knight goes back and blocks the bishop on f1."]},
+            {"san": "e5", "task": 2, "say": ["O peão defende o de d4 e toma mais espaço.", "The pawn defends the one on d4 and takes more space."], "hint": ["O cavalo ataca o seu peão avançado. Que peão pode defendê-lo e abrir a saída do bispo de f8?", "The knight attacks your advanced pawn. Which pawn can defend it and open the way for the f8 bishop?"]},
+            {"san": "d3", "say": ["Um lance discreto: firma e4 e abre o bispo de c1.", "A modest move: it supports e4 and opens the bishop on c1."]},
+            {"san": "c5", "task": 2, "say": ["Mais um peão apoia d4. Os três juntos apertam as brancas.", "One more pawn supports d4. The three together leave White cramped."], "hint": ["O peão de d4 está longe de casa. Que outro peão pode apoiá-lo?", "The d4 pawn is far from home. Which other pawn can support it?"]},
+            {"san": "f4", "say": ["O peão ataca e5 e tenta quebrar o seu centro.", "The pawn attacks e5 and tries to break your center."]},
+            {"san": "Nc6", "task": 3, "say": ["O cavalo sai e defende e5.", "The knight comes out and defends e5."], "hint": ["O peão de f4 ataca e5. Que cavalo pode sair e defender?", "The f4 pawn attacks e5. Which knight can come out and defend?"]},
+            {"san": "Nf3", "say": ["Mais um ataque em e5: agora são dois.", "One more attacker on e5: now there are two."]},
+            {"san": "Bd6", "task": 3, "say": ["Dois atacantes, dois defensores: e5 está seguro.", "Two attackers, two defenders: e5 is safe."], "hint": ["São dois ataques em e5 e só uma defesa. Que bispo pode ajudar?", "There are two attackers on e5 and only one defender. Which bishop can help?"]}
+          ],
+          "mistakes": [],
+          "why": {
+            "after": "d4",
+            "question": ["Por que avançar o peão, e não capturar em e4?", "Why push the pawn instead of capturing on e4?"],
+            "options": [
+              {"text": ["Porque o avanço ataca o cavalo e ganha tempo.", "Because the push attacks the knight and gains time."]},
+              {"text": ["Porque eu perderia o peão de graça.", "Because I would lose the pawn for nothing."], "reply": ["Seria uma troca igual: um peão por outro.", "It would be an even trade: one pawn for another."]},
+              {"text": ["Para a minha dama dar xeque.", "So that my queen gives check."], "reply": ["Esse avanço não abre um xeque.", "This push does not open a check."]}
+            ],
+            "right": ["O cavalo precisa fugir, e você joga de novo com mais espaço.", "The knight has to run, and you move again with more space."]
+          },
+          "surprises": [
+            {"instead": "d3", "line": "Ng3 Nc6", "question": ["As brancas jogaram Cavalo para g3, e não Peão para d3. O que esse lance mudou?", "White played Knight to g3, not Pawn to d3. What did this move change?"], "result": ["Quase nada. O centro continua seu, e o cavalo defende os dois peões.", "Almost nothing. The center is still yours, and the knight defends both pawns."]},
+            {"instead": "Nf3", "line": "fxe5 Nxe5", "question": ["As brancas capturaram o seu peão de e5. O que esse lance mudou?", "White captured your pawn on e5. What did this move change?"], "result": ["Você ficou com um peão a menos. O cavalo recupera na hora e fica no centro.", "You were a pawn down. The knight wins it back at once and stays in the center."]}
+          ]
+        },
         "ideas": [
           ["Peão que ataca cavalo ganha tempo.", "A pawn that attacks a knight gains time."],
           ["Peões lado a lado se ajudam: c5 apoia d4, e e5 também.", "Pawns side by side help each other: c5 supports d4, and so does e5."],
@@ -333,6 +448,51 @@
           "Ne5": ["O bispo de c4 já mira f7. Qual peça pode se juntar a ele?", "The bishop on c4 already aims at f7. Which piece can join it?"]
         },
         "detours": [{"line": "exd5 Qxd5 Nc3 Qa5 Nf3 | e5 Bc4"}],
+        "guided": {
+          "goal": ["É assim que as suas peças vão ficar. São três tarefas:", "This is where your pieces will end up. There are three tasks:"],
+          "tasks": [
+            {"name": ["Incomodar a dama", "Bother the queen"], "text": ["Incomodar a dama: o cavalo sai atacando.", "Bother the queen: the knight comes out attacking."]},
+            {"name": ["Peças para fora", "Pieces out"], "text": ["Peças para fora, com um peão em d4.", "Pieces out, with a pawn on d4."]},
+            {"name": ["Mirar f7", "Aim at f7"], "text": ["Mirar f7: bispo em c4 e cavalo em e5.", "Aim at f7: bishop on c4, knight on e5."]}
+          ],
+          "start": [
+            {"say": ["O seu peão ocupa o centro e abre caminho para a dama e o bispo.", "Your pawn takes the center and opens the way for the queen and bishop."], "hint": ["Nenhuma peça saiu ainda. Que peão ocupa o centro e abre caminho para o bispo de f1?", "No piece is out yet. Which pawn takes the center and opens the way for the f1 bishop?"]},
+            {"say": ["As pretas atacam esse peão na hora. Esta é a Defesa Escandinava.", "Black attacks that pawn right away. This is the Scandinavian Defense."]}
+          ],
+          "moves": [
+            {"san": "exd5", "say": ["Você captura. As pretas vão gastar tempo para recuperar o peão.", "You capture. Black will spend time winning the pawn back."], "hint": ["O peão preto está atacando o seu. Dá para resolver com uma captura?", "Black's pawn is attacking yours. Can a capture solve that?"]},
+            {"san": "Qxd5", "say": ["A dama recupera o peão, mas saiu cedo demais.", "The queen wins the pawn back, but she came out too early."]},
+            {"san": "Nc3", "task": 1, "say": ["O cavalo entra em jogo e ataca a dama no mesmo lance.", "The knight comes into play and attacks the queen in one move."], "hint": ["A dama preta está no centro. Que peça pode sair e atacá-la ao mesmo tempo?", "Black's queen is in the center. Which piece can come out and attack her at once?"]},
+            {"san": "Qa5", "say": ["A dama foge para a lateral e olha para o seu cavalo.", "The queen runs to the side and eyes your knight."]},
+            {"san": "Nf3", "task": 2, "say": ["O segundo cavalo sai e vigia o centro.", "The second knight comes out and watches the center."], "hint": ["A dama gastou mais um lance. Que outro cavalo pode entrar em jogo?", "The queen spent one more move. Which other knight can come into play?"]},
+            {"san": "Nf6", "say": ["As pretas tiram a primeira peça além da dama.", "Black brings out the first piece besides the queen."]},
+            {"san": "d4", "task": 2, "say": ["O peão ocupa o centro e abre a saída do bispo de c1.", "The pawn takes the center and opens the way for the c1 bishop."], "hint": ["Os seus dois cavalos já saíram. Que peão ocupa o centro e abre o bispo de c1?", "Both of your knights are out. Which pawn takes the center and opens the bishop on c1?"]},
+            {"san": "c6", "say": ["O peão abre uma volta para a dama.", "The pawn opens a way back for the queen."]},
+            {"san": "Bd2", "task": 1, "say": ["O bispo se esconde atrás do cavalo e aponta para a dama.", "The bishop hides behind the knight and points at the queen."], "hint": ["O cavalo de c3 não pode sair, porque o rei está atrás dele. Que bispo entra no meio?", "The c3 knight cannot move, because the king is behind it. Which bishop steps in between?"]},
+            {"san": "Qc7", "say": ["A dama percebe o perigo e recua. É o terceiro lance dela.", "The queen sees the danger and steps back. It is her third move."]},
+            {"san": "Bc4", "task": 3, "say": ["O bispo mira f7, um peão que só o rei preto defende.", "The bishop aims at f7, a pawn that only Black's king defends."], "hint": ["A dama recuou de novo. Que peça sua ainda pode sair e mirar f7?", "The queen stepped back again. Which of your pieces can still come out and aim at f7?"]},
+            {"san": "Bf5", "say": ["O bispo preto sai, mas f7 continua só com o rei.", "Black's bishop comes out, but only the king still defends f7."]},
+            {"san": "Ne5", "task": 3, "say": ["O cavalo se junta ao bispo: dois atacantes contra f7.", "The knight joins the bishop: two attackers against f7."], "hint": ["O seu bispo já mira f7. Que peça pode se juntar a ele?", "Your bishop already aims at f7. Which piece can join it?"]},
+            {"san": "e6", "say": ["O peão fecha o caminho do seu bispo até f7.", "The pawn blocks your bishop's path to f7."]}
+          ],
+          "mistakes": [
+            {"instead": "Ne5", "line": "O-O", "squares": ["f7"], "text": ["O roque é seguro, mas dá tempo às pretas. Antes, existe uma ameaça mais forte.", "Castling is safe, but it gives Black time. There is a stronger threat first."]}
+          ],
+          "why": {
+            "after": "Ne5",
+            "question": ["Por que o cavalo avançou antes do roque?", "Why did the knight jump forward before castling?"],
+            "options": [
+              {"text": ["Para defender o peão de d4.", "To defend the pawn on d4."], "reply": ["De e5 ele deixa de defender d4.", "From e5 it no longer defends d4."]},
+              {"text": ["Porque agora dois atacam f7, e só o rei defende.", "Because now two pieces attack f7, and only the king defends."]},
+              {"text": ["Para trocar as damas.", "To trade the queens."], "reply": ["Esse lance não põe uma dama contra a outra.", "This move does not bring the queens face to face."]}
+            ],
+            "right": ["As pretas precisam se defender agora, e você continua no comando.", "Black has to defend right now, and you stay in charge."]
+          },
+          "surprises": [
+            {"instead": "Nf6", "line": "c6 d4", "question": ["As pretas jogaram Peão para c6, e não Cavalo para f6. O que esse lance mudou?", "Black played Pawn to c6, not Knight to f6. What did this move change?"], "result": ["Quase nada. Você ocupa o centro do mesmo jeito.", "Almost nothing. You take the center just the same."]},
+            {"instead": "c6", "line": "Bg4 h3", "question": ["As pretas jogaram Bispo para g4, e não Peão para c6. O que esse lance mudou?", "Black played Bishop to g4, not Pawn to c6. What did this move change?"], "result": ["O bispo ataca o seu cavalo. O peão obriga o bispo a escolher: trocar ou recuar.", "The bishop attacks your knight. The pawn makes the bishop choose: trade or step back."]}
+          ]
+        },
         "ideas": [
           ["Ataque a dama com um lance que já traz uma peça.", "Attack the queen with a move that also brings out a piece."],
           ["O bispo em d2 livra o cavalo de c3 e cria uma surpresa contra a dama.", "The bishop on d2 frees the knight on c3 and sets up a surprise against the queen."],
@@ -354,6 +514,43 @@
           "Re1": ["Os dois reis estão guardados. Qual peça sua pode ocupar uma coluna sem peões brancos?", "Both kings are tucked away. Which of your pieces can take a file with no white pawns?"]
         },
         "detours": [],
+        "guided": {
+          "from": "Qd8",
+          "watch": false,
+          "goal": ["As suas peças vão ficar assim. A dama voltou, e você tem tempo de sobra:", "Your pieces will end up here. The queen went home, and you have time to spare:"],
+          "tasks": [
+            {"name": ["Mesma ordem", "Same order"], "text": ["Mesma ordem: cavalos, peão em d4 e bispo em c4.", "Same order: knights, pawn on d4 and bishop on c4."]},
+            {"name": ["Rei e torre", "King and rook"], "text": ["Novidade: roque e torre na coluna aberta.", "What is new: castling and a rook on the open file."]}
+          ],
+          "moves": [
+            {"san": "Qd8", "say": ["A dama volta para casa. Ela gastou dois lances para nada.", "The queen goes back home. She spent two moves for nothing."]},
+            {"san": "Nf3", "task": 1, "say": ["O segundo cavalo sai: já são dois contra nenhum.", "The second knight comes out: that is two against none."], "hint": ["A dama voltou, e as pretas não têm peça em jogo. Que outro cavalo você traz?", "The queen went home, and Black has no piece in play. Which other knight do you bring?"]},
+            {"san": "Nf6", "say": ["As pretas tiram a primeira peça.", "Black brings out the first piece."]},
+            {"san": "d4", "task": 1, "say": ["O peão ocupa o centro, com o cavalo e a dama na defesa.", "The pawn takes the center, defended by the knight and the queen."], "hint": ["Os seus dois cavalos já saíram. Que peão ocupa o centro e abre o bispo de c1?", "Both of your knights are out. Which pawn takes the center and opens the bishop on c1?"]},
+            {"san": "e6", "say": ["O peão abre um bispo preto e fecha o outro.", "The pawn opens one black bishop and shuts in the other."]},
+            {"san": "Bc4", "task": 1, "say": ["O bispo sai, e o caminho para o roque fica livre.", "The bishop comes out, and the way to castle is clear."], "hint": ["Falta uma peça sair para você poder rocar. Qual é?", "One more piece has to come out before you can castle. Which one?"]},
+            {"san": "Be7", "say": ["O bispo sai e prepara o roque das pretas.", "The bishop comes out and prepares Black's castling."]},
+            {"san": "O-O", "task": 2, "say": ["O rei fica guardado, e a torre entra em jogo.", "The king is safe, and the rook comes into play."], "hint": ["O caminho entre o seu rei e a torre está livre. O que dá para fazer num lance só?", "The way between your king and rook is clear. What can you do in a single move?"]},
+            {"san": "O-O", "say": ["As pretas também guardam o rei.", "Black tucks the king away too."]},
+            {"san": "Re1", "task": 2, "say": ["A torre ocupa a coluna em que você não tem mais peão.", "The rook takes the file where you no longer have a pawn."], "hint": ["Os dois reis estão guardados. Que peça sua pode ir para uma coluna sem peão branco?", "Both kings are safe. Which of your pieces can go to a file without a white pawn?"]},
+            {"san": "a6", "say": ["O peão prepara b5, para atacar o seu bispo.", "The pawn prepares b5, to attack your bishop."]}
+          ],
+          "mistakes": [],
+          "why": {
+            "after": "Re1",
+            "question": ["Por que a torre foi para essa coluna?", "Why did the rook go to that file?"],
+            "options": [
+              {"text": ["Para defender o bispo de c4.", "To defend the bishop on c4."], "reply": ["De e1 ela não alcança c4.", "From e1 it does not reach c4."]},
+              {"text": ["Para dar mais espaço ao rei.", "To give the king more room."], "reply": ["O rei já estava seguro em g1.", "The king was already safe on g1."]},
+              {"text": ["Porque não há peão meu no caminho dela.", "Because none of my pawns is in its way."]}
+            ],
+            "right": ["Sem peão seu na frente, a torre olha até o lado das pretas.", "With no pawn of yours in front, the rook looks all the way to Black's side."]
+          },
+          "surprises": [
+            {"instead": "Nf6", "line": "e6 d4", "question": ["As pretas jogaram Peão para e6, e não Cavalo para f6. O que esse lance mudou?", "Black played Pawn to e6, not Knight to f6. What did this move change?"], "result": ["Quase nada. O centro está livre, e você o ocupa.", "Almost nothing. The center is free, and you take it."]},
+            {"instead": "e6", "line": "Bg4 Be2", "question": ["As pretas jogaram Bispo para g4, e não Peão para e6. O que esse lance mudou?", "Black played Bishop to g4, not Pawn to e6. What did this move change?"], "result": ["O seu cavalo ficou preso na frente da dama. O seu bispo entra no meio e solta o cavalo.", "Your knight was stuck in front of the queen. Your bishop steps in between and frees it."]}
+          ]
+        },
         "ideas": [
           ["Tempo é uma vantagem de verdade: você tem mais peças em jogo.", "Time is a real advantage: you have more pieces in play."],
           ["Cavalos, peão em d4, bispo, roque e torre. Essa ordem serve para muitas aberturas.", "Knights, pawn to d4, bishop, castle and rook. That order works in many openings."],
@@ -381,6 +578,46 @@
             "notes": {"Qxh2": ["O cavalo era quem cuidava de h2. A dama captura mais um peão e já ataca a sua torre de g1. Antes de mover uma peça para atacar, veja o que ela estava defendendo.", "The knight was the one guarding h2. The queen takes another pawn and already attacks your rook on g1. Before you move a piece to attack, look at what it was defending."]}
           }
         ],
+        "guided": {
+          "from": "Qe6+",
+          "goal": ["É assim que as suas peças vão ficar. O xeque assusta, mas ajuda você:", "This is where your pieces will end up. The check looks scary, but helps you:"],
+          "tasks": [
+            {"name": ["Tapar o xeque", "Block the check"], "text": ["Tapar o xeque com uma peça útil.", "Block the check with a useful piece."]},
+            {"name": ["Caçar a dama", "Chase the queen"], "text": ["Caçar a dama: cada ataque ganha tempo.", "Chase the queen: each attack gains time."]},
+            {"name": ["Dar um peão", "Give a pawn"], "text": ["Dar o peão de g2 e trazer peças.", "Give the g2 pawn and bring out pieces."]}
+          ],
+          "moves": [
+            {"san": "Qe6+", "say": ["A dama dá xeque, mas tapa o próprio bispo de c8.", "The queen gives check, but blocks her own bishop on c8."]},
+            {"san": "Be2", "task": 1, "say": ["O bispo tapa o xeque e já entra em jogo.", "The bishop blocks the check and comes into play."], "hint": ["O seu rei está em xeque. Que peça tapa o caminho e ainda sai para jogar?", "Your king is in check. Which piece blocks the way and also comes into play?"]},
+            {"san": "Qg6", "say": ["A dama ataca o peão de g2. É só um peão.", "The queen attacks the pawn on g2. It is only a pawn."]},
+            {"san": "Nf3", "task": 3, "say": ["Você deixa o peão e traz mais uma peça.", "You leave the pawn and bring out one more piece."], "hint": ["A dama mira g2. Se ela capturar, a sua torre poderá atacá-la. Que cavalo você traz agora?", "The queen aims at g2. If she captures, your rook can attack her. Which knight do you bring now?"]},
+            {"san": "Qxg2", "say": ["A dama captura o peão e ataca a sua torre.", "The queen captures the pawn and attacks your rook."]},
+            {"san": "Rg1", "task": 2, "say": ["A torre foge e ataca a dama no mesmo lance.", "The rook escapes and attacks the queen in one move."], "hint": ["A dama ataca a sua torre. Para onde a torre vai e ataca de volta?", "The queen attacks your rook. Where can the rook go and attack back?"]},
+            {"san": "Qh3", "say": ["É a única saída boa da dama.", "It is the queen's only good way out."]},
+            {"san": "d4", "say": ["O peão ocupa o centro e abre o bispo de c1.", "The pawn takes the center and opens the bishop on c1."], "hint": ["A dama fugiu. Que peão ocupa o centro e abre o bispo de c1?", "The queen ran away. Which pawn takes the center and opens the bishop on c1?"]},
+            {"san": "Nf6", "say": ["As pretas enfim tiram outra peça.", "Black finally brings out another piece."]},
+            {"san": "Rg3", "task": 2, "say": ["A torre ataca a dama de novo, protegida pelos peões.", "The rook attacks the queen again, protected by the pawns."], "hint": ["A dama está perto das suas peças. Que peça já em jogo pode atacá-la outra vez?", "The queen is close to your pieces. Which piece in play can attack her again?"]},
+            {"san": "Qh5", "say": ["A dama foge de novo. É o sexto lance dela.", "The queen runs again. It is her sixth move."]}
+          ],
+          "mistakes": [
+            {"instead": "Be2", "line": "Qe2", "squares": ["f1"], "text": ["A dama tapa o xeque, mas fecha o bispo de f1 e permite a troca de damas.", "The queen blocks the check, but shuts in the f1 bishop and allows a queen trade."]},
+            {"instead": "Nf3", "line": "Bf3", "squares": ["f3"], "text": ["O bispo defende g2, mas anda duas vezes e não traz uma peça nova.", "The bishop defends g2, but it moves twice and brings out no new piece."]}
+          ],
+          "why": {
+            "after": "Rg1",
+            "question": ["Por que valeu a pena dar o peão de g2?", "Why was it worth giving up the pawn on g2?"],
+            "options": [
+              {"text": ["Porque a dama ficou sem saída.", "Because the queen has no way out."], "reply": ["Ela ainda escapa por h3.", "She still escapes through h3."]},
+              {"text": ["Porque a dama perde tempo, e eu trago peças.", "Because the queen loses time, and I bring out pieces."]},
+              {"text": ["Porque o peão de g2 não servia para nada.", "Because the g2 pawn was useless."], "reply": ["Ele servia, sim. Você o trocou por tempo.", "It was useful. You traded it for time."]}
+            ],
+            "right": ["As pretas só têm a dama em jogo. Você já tem quatro peças.", "Black only has the queen in play. You already have four pieces."]
+          },
+          "surprises": [
+            {"instead": "Qg6", "line": "Nc6 d4", "question": ["As pretas jogaram Cavalo para c6, e não Dama para g6. O que esse lance mudou?", "Black played Knight to c6, not Queen to g6. What did this move change?"], "result": ["Quase nada. Você ocupa o centro e ainda pode avançar contra a dama e o cavalo.", "Almost nothing. You take the center and can later push against the queen and the knight."]},
+            {"instead": "Qxg2", "line": "Nc6 Nb5", "question": ["As pretas jogaram Cavalo para c6 e deixaram o peão de g2. O que esse lance mudou?", "Black played Knight to c6 and left the g2 pawn alone. What did this move change?"], "result": ["Ninguém defende c7. O seu cavalo ameaça capturar ali, com xeque, e atacar a torre.", "Nothing defends c7. Your knight threatens to capture there, with check, and attack the rook."]}
+          ]
+        },
         "ideas": [
           ["Um xeque só é bom quando traz algum ganho. Este não traz.", "A check is only good when it gains something. This one does not."],
           ["O bispo em e2 responde ao xeque e prepara o roque.", "The bishop on e2 answers the check and prepares castling."],
@@ -411,6 +648,46 @@
           },
           {"line": "exd5 Qxd5 Nc3 Qe5+ Be2 Bg4 d4 | Qe6 f3 Bf5 g4 Bg6"}
         ],
+        "guided": {
+          "from": "Qe5+",
+          "goal": ["É assim que as suas peças vão ficar. A dama no centro é um alvo:", "This is where your pieces will end up. A queen in the center is a target:"],
+          "tasks": [
+            {"name": ["Tapar o xeque", "Block the check"], "text": ["Tapar o xeque com uma peça útil.", "Block the check with a useful piece."]},
+            {"name": ["Atacar com peão", "Attack with a pawn"], "text": ["Atacar a dama com um peão.", "Attack the queen with a pawn."]},
+            {"name": ["Rei seguro", "Safe king"], "text": ["Rei seguro: roque logo depois da troca.", "Safe king: castle right after the trade."]}
+          ],
+          "moves": [
+            {"san": "Qe5+", "say": ["A dama dá xeque, mas fica exposta no meio do tabuleiro.", "The queen gives check, but stands exposed in the middle of the board."]},
+            {"san": "Be2", "task": 1, "say": ["O bispo tapa o xeque e entra em jogo.", "The bishop blocks the check and comes into play."], "hint": ["O seu rei está em xeque. Que peça tapa o caminho e ainda sai para jogar?", "Your king is in check. Which piece blocks the way and also comes into play?"]},
+            {"san": "Bg4", "say": ["O bispo ataca o seu, mas a dama continua exposta.", "The bishop attacks yours, but the queen is still exposed."]},
+            {"san": "d4", "task": 2, "say": ["O peão ataca a dama e ocupa o centro.", "The pawn attacks the queen and takes the center."], "hint": ["A dama está no meio do tabuleiro. Que peão pode atacá-la e abrir o bispo de c1?", "The queen is in the middle of the board. Which pawn can attack her and open the c1 bishop?"]},
+            {"san": "Bxe2", "say": ["As pretas trocam os bispos antes de salvar a dama.", "Black trades the bishops before saving the queen."]},
+            {"san": "Ngxe2", "say": ["O cavalo recaptura e fecha a coluna do seu rei.", "The knight recaptures and closes the file of your king."], "hint": ["As pretas capturaram o seu bispo. Que cavalo ainda em casa pode recapturar?", "Black captured your bishop. Which knight still at home can recapture?"]},
+            {"san": "Qa5", "say": ["A dama foge e prende o cavalo de c3 na frente do rei.", "The queen runs and pins the c3 knight in front of the king."]},
+            {"san": "O-O", "task": 3, "say": ["O rei sai da mira da dama, e o cavalo fica livre.", "The king leaves the queen's aim, and the knight is free."], "hint": ["O cavalo de c3 está preso na frente do seu rei. Como você tira o rei dali?", "The c3 knight is stuck in front of your king. How do you get the king out of there?"]},
+            {"san": "c6", "say": ["O peão abre uma volta para a dama.", "The pawn opens a way back for the queen."]},
+            {"san": "Re1", "say": ["A torre vai para a coluna do rei preto.", "The rook goes to the file of Black's king."], "hint": ["O rei preto ainda está no meio. Que peça sua pode ir para a coluna dele?", "Black's king is still in the middle. Which of your pieces can go to his file?"]},
+            {"san": "Nf6", "say": ["As pretas enfim tiram um cavalo.", "Black finally brings out a knight."]}
+          ],
+          "mistakes": [
+            {"instead": "d4", "line": "Nf3 Bxf3 gxf3", "squares": ["f3", "e2"], "text": ["O bispo captura o cavalo, e o de e2 não pode recapturar: o rei está atrás dele. Os seus peões ficam dobrados.", "The bishop captures the knight, and yours on e2 cannot recapture: the king is behind it. Your pawns end up doubled."]},
+            {"instead": "O-O", "line": "Bd2", "squares": ["e1"], "text": ["O bispo solta o cavalo, mas o seu rei continua no meio do tabuleiro.", "The bishop frees the knight, but your king is still in the middle of the board."]}
+          ],
+          "why": {
+            "after": "d4",
+            "question": ["Por que atacar a dama com o peão, e não com o cavalo em f3?", "Why attack the queen with the pawn, and not with the knight on f3?"],
+            "options": [
+              {"text": ["Porque o bispo de g4 capturaria o cavalo.", "Because the bishop on g4 would capture the knight."]},
+              {"text": ["Porque de f3 o cavalo não ataca a dama.", "Because from f3 the knight does not attack the queen."], "reply": ["Ele ataca, sim: de f3 ele alcança e5.", "It does: from f3 it reaches e5."]},
+              {"text": ["Porque o peão dá xeque.", "Because the pawn gives check."], "reply": ["Esse lance não dá xeque.", "This move does not give check."]}
+            ],
+            "right": ["E o seu bispo de e2 não poderia recapturar: o rei está atrás dele.", "And your bishop on e2 could not recapture: the king is behind it."]
+          },
+          "surprises": [
+            {"instead": "Bg4", "line": "Nc6 Nf3", "question": ["As pretas jogaram Cavalo para c6, e não Bispo para g4. O que esse lance mudou?", "Black played Knight to c6, not Bishop to g4. What did this move change?"], "result": ["Nenhum bispo ataca f3. O seu cavalo sai sem medo e ataca a dama.", "No bishop attacks f3. Your knight comes out safely and attacks the queen."]},
+            {"instead": "Bxe2", "line": "Qe6 f3", "question": ["As pretas fugiram com a dama e não trocaram os bispos. O que esse lance mudou?", "Black moved the queen away and did not trade bishops. What did this move change?"], "result": ["O bispo de g4 ficou para trás. O seu peão o ataca, e ele precisa fugir.", "The bishop on g4 was left behind. Your pawn attacks it, and it has to run."]}
+          ]
+        },
         "ideas": [
           ["Dama no meio do tabuleiro é alvo: ataque-a com um peão.", "A queen in the middle of the board is a target: attack her with a pawn."],
           ["Peça cravada não defende de verdade. O bispo de e2 não podia retomar em f3.", "A pinned piece does not really defend. The bishop on e2 could not take back on f3."],

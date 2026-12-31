@@ -129,6 +129,10 @@ pub struct Chapter {
 pub struct GuidedScript {
     pub goal: Text,
     pub tasks: Vec<Task>,
+    /// Lances iguais aos da aula principal, no começo do capítulo. Zero se tudo é novo.
+    pub new_from: usize,
+    /// Uma aula quase igual à principal começa pela tentativa, sem "Assistir".
+    pub watch: bool,
     /// Um por lance que define a abertura: a aula começa do tabuleiro inicial.
     pub start: Vec<MoveScript>,
     /// Um por lance do capítulo.

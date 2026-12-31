@@ -12,7 +12,8 @@ const HINT_TEXT = 1;
 const HINT_PIECE = 2;
 const HINT_MOVE = 3;
 
-export const PARTS = ['goal', 'watch', 'help', 'alone', 'surprise', 'play'] as const;
+/** `review` só existe na primeira aula do dia. */
+const PARTS = ['review', 'goal', 'watch', 'help', 'alone', 'surprise', 'play'] as const;
 export type Part = (typeof PARTS)[number];
 
 /** `theirs`: o tabuleiro está se mexendo sozinho. `because`: acertou o porquê e está lendo a explicação. */
@@ -55,6 +56,13 @@ class GuidedStore {
   /** Qual dos lances perdidos está sendo refeito, ou `null` durante a linha. */
   retrying = $state<number | null>(null);
   surprise = $state(0);
+  /** Posições de aulas anteriores, para relembrar antes da aula. */
+  warmUps = $state.raw<StudyView[]>([]);
+  warmUp = $state(0);
+  /** A posição relembrada, depois do lance certo. */
+  remembered = $state.raw<StudyView | null>(null);
+  /** O último lance novo que a pessoa acertou, nas aulas que não têm "Assistir". */
+  learned = $state<number | null>(null);
   flipped = $state(false);
   thinking = $state(false);
   error = $state.raw<CommandError | null>(null);
@@ -62,6 +70,11 @@ class GuidedStore {
   boardRevision = $state(0);
 
   guided = $derived<Guided | null>(this.lesson?.guided ?? null);
+  parts = $derived(
+    PARTS.filter((part) => (part !== 'review' || this.warmUps.length > 0) && (part !== 'watch' || this.guided?.watch !== false)),
+  );
+  /** O primeiro lance a assistir: os anteriores a pessoa já conhece. */
+  watchFrom = $derived((this.guided?.new_from ?? 0) + 1);
   /** O lance da linha que está no tabuleiro. */
   shown = $derived(this.guided?.moves[this.index - 1] ?? null);
   currentSurprise = $derived(this.guided?.surprises[this.surprise] ?? null);
@@ -70,6 +83,7 @@ class GuidedStore {
   base = $derived.by((): StudyView | null => {
     const { guided, currentSurprise } = this;
     if (!guided) return null;
+    if (this.part === 'review') return this.remembered ?? this.warmUps[this.warmUp] ?? null;
     if (this.part === 'goal' || this.part === 'play') return guided.moves.at(-1)!.view;
     if (this.part !== 'surprise') return this.shown?.view ?? guided.start;
     if (!currentSurprise) return null;
@@ -79,11 +93,12 @@ class GuidedStore {
   /** O lance que a pessoa precisa achar. */
   expected = $derived.by((): Move | null => {
     if (this.phase !== 'mine' && this.phase !== 'wrong') return null;
+    if (this.part === 'review') return this.warmUps[this.warmUp]?.next[0]?.move ?? null;
     const after = this.part === 'surprise' ? this.currentSurprise?.after : this.guided?.moves[this.index]?.view;
     return after?.moves.at(-1) ?? null;
   });
   /** O que o lance anterior mudou. Nos desvios, a própria pergunta já fala disso. */
-  hintText = $derived(this.part === 'surprise' ? null : (this.guided?.moves[this.index]?.hint ?? null));
+  hintText = $derived(this.part === 'surprise' || this.part === 'review' ? null : (this.guided?.moves[this.index]?.hint ?? null));
   canMove = $derived(!this.peek && (this.part === 'watch' || this.phase === 'mine'));
 
   #answers: TrainingAnswer[] = [];
@@ -92,11 +107,12 @@ class GuidedStore {
   /** Identifica o pedido mais recente; respostas de pedidos antigos são ignoradas. */
   #request = 0;
 
-  begin(lesson: Lesson, part: Part = 'goal'): void {
+  begin(lesson: Lesson, part?: Part, warmUps: StudyView[] = []): void {
     this.lesson = lesson;
+    this.warmUps = warmUps;
     this.flipped = lesson.side === 'black';
     this.revealed = 0;
-    this.goTo(part);
+    this.goTo(part ?? this.parts[0]!);
   }
 
   leave(): void {
@@ -112,10 +128,14 @@ class GuidedStore {
     this.right = false;
     this.missed = this.rejected = [];
     this.retrying = null;
-    this.surprise = 0;
+    this.surprise = this.warmUp = 0;
+    this.remembered = this.learned = null;
+    this.hint = 0;
+    this.#stumbled = false;
     this.#answers = [];
-    // Começar pelo primeiro lance: antes dele não há nada para ler.
-    if (part === 'watch') this.index = 1;
+    // Antes do primeiro lance não há nada para ler.
+    if (part === 'watch') this.index = this.watchFrom;
+    if (part === 'review') this.phase = 'mine';
     if (part === 'help') this.revealed = 0;
     if (part === 'help' || part === 'alone') void this.#guard(request, () => this.#advance(request));
     if (part === 'surprise') void this.#showSurprise(request);
@@ -133,7 +153,7 @@ class GuidedStore {
   watchPrevious(): void {
     if (this.part !== 'watch') return;
     this.#newRequest();
-    this.index = Math.max(this.index - 1, 1);
+    this.index = Math.max(this.index - 1, this.watchFrom);
   }
 
   // ---------- Jogar a linha ----------
@@ -191,6 +211,7 @@ class GuidedStore {
 
   async #accept(request: number): Promise<void> {
     this.right = true;
+    if (this.part === 'review') return this.#remember(request);
     if (this.part === 'surprise') {
       this.phase = 'done';
       return;
@@ -198,6 +219,8 @@ class GuidedStore {
     const answered = this.index;
     const line = this.base ? uciOf(this.base) : [];
     this.index++;
+    const { guided } = this;
+    this.learned = this.part === 'help' && guided && !guided.watch && answered >= guided.new_from ? answered : null;
     if (this.retrying !== null) return this.#retry(this.retrying + 1, request);
     if (this.part === 'alone') {
       if (answered >= (this.lesson?.start_ply ?? 0)) this.#answers.push({ line, first_try: !this.#stumbled });
@@ -235,6 +258,32 @@ class GuidedStore {
     this.right = false;
     this.hint = this.hint === 0 && !this.hintText ? HINT_PIECE : this.hint + 1;
     if (this.hint === HINT_MOVE && this.part === 'help') this.revealed++;
+  }
+
+  // ---------- Relembrar ----------
+
+  /** Mostra o lance certo e passa para a próxima posição, ou para a aula. */
+  async #remember(request: number): Promise<void> {
+    const { lesson, base, expected } = this;
+    if (!lesson || !base || !expected) return;
+    const line = uciOf(base);
+    this.#answers.push({ line, first_try: !this.#stumbled });
+    this.phase = 'theirs';
+    this.remembered = await api.studyPosition(lesson.opening, lesson.side, [...line, expected.uci]);
+    await pause(REPLY_DELAY);
+    if (request !== this.#request) return;
+    if (this.warmUp + 1 < this.warmUps.length) {
+      this.warmUp++;
+      this.remembered = null;
+      this.right = this.#stumbled = false;
+      this.hint = 0;
+      this.phase = 'mine';
+      return;
+    }
+    const answers = this.#answers;
+    this.goTo('goal');
+    // A aula já pode seguir: se não der para salvar, só aparece o aviso.
+    await this.#guard(this.#request, () => api.saveTraining(lesson.opening, lesson.side, 'beginner', true, answers));
   }
 
   // ---------- Saiu do roteiro ----------
@@ -300,7 +349,7 @@ class GuidedStore {
       if (this.part === 'help') this.hint = Math.max(this.hint, Math.min(this.hint + 1, HINT_PIECE));
     }
     const mistake =
-      this.part === 'surprise'
+      this.part !== 'help' && this.part !== 'alone'
         ? null
         : (this.guided?.mistakes.find((known) => known.ply === this.index && known.played === played.uci) ?? null);
     if (mistake && uciOf(mistake.view).length > uciOf(view).length) {

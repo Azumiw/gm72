@@ -7,11 +7,13 @@ use super::openings::find;
 use super::{AppState, CommandResult, now};
 use crate::analysis::MoveView;
 use crate::commands::error::CommandError;
-use crate::openings::{self, Level, Opening, Side, Text};
+use crate::openings::{self, Level, Opening, Side, StudyView, Text};
 use crate::progress::{self, Answer, TrainingResult, Trend, Weakness};
 
 /// Quantas posições sugerir de cada vez: uma lista longa desanima.
 const REVIEW_LIMIT: usize = 5;
+/// Poucas, para a aula nova não demorar a começar.
+const WARM_UP_SIZE: usize = 3;
 
 #[derive(Serialize)]
 pub struct ProgressView {
@@ -64,6 +66,45 @@ pub fn get_progress(state: State<'_, AppState>, opening: String, side: Side) -> 
                 .collect(),
         })
     })
+}
+
+/// Posições de aulas anteriores para abrir a primeira aula do dia: as que a
+/// pessoa errou e, se faltarem, as perguntas das aulas vistas há mais tempo.
+/// `today` é o começo do dia dela, porque só a tela sabe o fuso horário.
+#[tauri::command(async)]
+pub fn get_warm_up(
+    state: State<'_, AppState>,
+    opening: String,
+    side: Side,
+    today: i64,
+) -> CommandResult<Vec<StudyView>> {
+    let material = find(&opening)?;
+    state.with_progress(|progress| {
+        if progress.last_studied(&opening, side)?.is_none_or(|last| last >= today) {
+            return Ok(Vec::new());
+        }
+        let missed = progress.weaknesses(&opening, side)?.into_iter().map(|weakness| weakness.line);
+        let chapters = progress.lessons_by_age(&opening, side)?;
+        let asked = chapters.iter().flat_map(|chapter| openings::asked_lines(material, side, chapter));
+        Ok(warm_up(material, side, missed.chain(asked)))
+    })
+}
+
+fn warm_up(opening: &Opening, side: Side, lines: impl Iterator<Item = Vec<String>>) -> Vec<StudyView> {
+    let mut found: Vec<StudyView> = Vec::new();
+    for line in lines {
+        // Uma versão nova do material pode não ensinar mais a posição.
+        let Some(view) = openings::study(opening, side, &line) else { continue };
+        let taught = view.next.first().is_some_and(|choice| choice.mine);
+        // Dois caminhos podem chegar à mesma posição.
+        if taught && found.iter().all(|other| other.position.fen != view.position.fen) {
+            found.push(view);
+        }
+        if found.len() == WARM_UP_SIZE {
+            break;
+        }
+    }
+    found
 }
 
 /// `None` se uma versão nova do material não ensina mais esta posição.
@@ -127,5 +168,23 @@ mod tests {
         for line in ["e2e4 d7d5", "e2e4 d7d5 h2h4 h7h5", "e2e4 e2e4"] {
             assert!(review_item(opening, Side::Black, weakness(line)).is_none(), "{line}");
         }
+    }
+
+    #[test]
+    fn the_warm_up_starts_with_the_mistakes_and_never_repeats() {
+        let opening = &openings::openings()[0];
+        let asked = openings::asked_lines(opening, Side::Black, "main");
+        assert_eq!(asked.len(), 2);
+        let missed = openings::asked_lines(opening, Side::Black, "quiet").remove(1);
+        let unknown = vec!["a2a4".to_owned()];
+        let lines =
+            [unknown, missed.clone(), asked[0].clone(), asked[0].clone(), asked[1].clone(), missed.clone()];
+        let found = warm_up(opening, Side::Black, lines.into_iter());
+        let played =
+            |view: &StudyView| view.moves.iter().map(|played| played.uci.clone()).collect::<Vec<_>>();
+        assert_eq!(
+            found.iter().map(played).collect::<Vec<_>>(),
+            [missed, asked[0].clone(), asked[1].clone()]
+        );
     }
 }

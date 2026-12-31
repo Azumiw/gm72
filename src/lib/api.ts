@@ -277,6 +277,10 @@ export interface Guided {
   mistakes: GuidedMistake[];
   /** A opção sem `reply` é a certa. */
   why: { ply: number; question: LocalText; options: { text: LocalText; reply: LocalText | null }[]; right: LocalText };
+  /** Quantos lances a pessoa já conhece da aula principal. */
+  new_from: number;
+  /** Uma aula quase igual à principal não tem a parte de assistir. */
+  watch: boolean;
   surprises: { before: StudyView; asked: StudyView; answer: string; after: StudyView; question: LocalText; result: LocalText }[];
 }
 
@@ -399,6 +403,9 @@ export const gamePgn = (moves: string[], end: PlayEnd, white: string, black: str
 
 export const getProgress = (opening: string, side: Color) =>
   invoke<OpeningProgress>('get_progress', { opening, side });
+/** Posições de aulas anteriores, na primeira aula do dia. `today` é a meia-noite de hoje, em segundos. */
+export const getWarmUp = (opening: string, side: Color, today: number) =>
+  invoke<StudyView[]>('get_warm_up', { opening, side, today });
 export const finishLesson = (opening: string, side: Color, chapter: string) =>
   invoke<void>('finish_lesson', { opening, side, chapter });
 export const saveTraining = (

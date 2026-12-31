@@ -46,6 +46,7 @@ pub fn run() {
             commands::play::opponent_move,
             commands::play::game_pgn,
             commands::progress::get_progress,
+            commands::progress::get_warm_up,
             commands::progress::finish_lesson,
             commands::progress::save_training,
         ])

@@ -8,7 +8,8 @@
   import PieceIcon from './PieceIcon.svelte';
   import TrainingChart from './TrainingChart.svelte';
 
-  let { opening, lessonCount }: { opening: string; lessonCount: number } = $props();
+  /** `trail` são as aulas principais: as variações são opcionais e não entram na conta. */
+  let { opening, trail }: { opening: string; trail: string[] } = $props();
 
   const data = $derived(progress.of(opening, coach.side));
 </script>
@@ -39,7 +40,7 @@
   {/if}
 
   <p class="facts">
-    <span>{t('progress.lessons', { seen: data.lessons.length, total: lessonCount })}</span>
+    <span>{t('progress.lessons', { seen: trail.filter((id) => data.lessons.includes(id)).length, total: trail.length })}</span>
     <span>{t('progress.trainings', { count: data.training_count })}</span>
   </p>
 

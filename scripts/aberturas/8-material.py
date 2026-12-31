@@ -194,13 +194,17 @@ def two(pair):
     return dict(zip(("pt", "en"), pair, strict=True))
 
 
-def guided_lesson(source, moves, sans, start, engine):
+def guided_lesson(source, main, moves, sans, start, engine):
     """A aula em seis partes: ver uma vez, fazer com ajuda, fazer sozinho."""
     boards = [start.copy(stack=False)]
     for uci in moves:
         boards.append(boards[-1].copy(stack=False))
         boards[-1].push_uci(uci)
-    if [move["san"] for move in source["moves"]] != sans:
+    # Uma aula parecida com a principal só traz os textos do que muda.
+    new_from = sans.index(source["from"]) if "from" in source else 0
+    known = [{key: text for key, text in move.items() if key != "task"} for move in main["moves"][:new_from]]
+    moves_with_texts = known + source["moves"]
+    if [move["san"] for move in moves_with_texts] != sans:
         raise ValueError(f"os lances da aula guiada não são os da linha: {sans}")
 
     def branch(item):
@@ -216,7 +220,8 @@ def guided_lesson(source, moves, sans, start, engine):
         "goal": two(source["goal"]),
         "tasks": [{"name": two(task["name"]), "text": two(task["text"])} for task in source["tasks"]],
         # Os lances que definem a abertura também são vistos e jogados na aula.
-        "start": [{field: two(move[field]) for field in ("say", "hint") if field in move} for move in source["start"]],
+        "start": [{field: two(move[field]) for field in ("say", "hint") if field in move} for move in source.get("start", main["start"])],
+        "new_from": new_from, "watch": source.get("watch", True),
         "moves": [], "mistakes": [], "surprises": [],
         "why": {
             "ply": sans.index(source["why"]["after"]), "question": two(source["why"]["question"]),
@@ -226,7 +231,7 @@ def guided_lesson(source, moves, sans, start, engine):
             "right": two(source["why"]["right"]),
         },
     }
-    for move in source["moves"]:
+    for move in moves_with_texts:
         entry = {"say": two(move["say"])}
         if "task" in move:
             entry["task"] = move["task"] - 1             # no roteiro as tarefas contam a partir de 1
@@ -269,9 +274,10 @@ def chapters(source, side, start, table, comments, engine):
             "setup": two(chapter["setup"]), "plan": two(chapter["plan"]),
         })
         if "guided" in chapter:
-            result[-1]["guided"] = guided_lesson(chapter["guided"], moves, sans, start, engine)
+            result[-1]["guided"] = guided_lesson(chapter["guided"], source["sides"][side][0]["guided"], moves, sans, start, engine)
         print(f"  {side} {chapter['id']}: {len(moves)} lances, {len(asks)} perguntas, {len(detours)} desvios, fim {end.board_fen()}")
-    return result
+    # A trilha vem primeiro; o resto aparece no app como "Mais variações".
+    return sorted(result, key=lambda chapter: "guided" not in chapter)
 
 
 def names(tables):

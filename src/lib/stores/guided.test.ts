@@ -25,7 +25,7 @@ const after = (count: number) => [START, ...LINE.slice(0, count)].join(' ');
 const lesson = {
   opening: 'x', side: 'black', chapter: 'main', name: text, steps: [], start_ply: 0,
   guided: {
-    goal: text, tasks: [], start: view(START),
+    goal: text, tasks: [], new_from: 0, watch: true, start: view(START),
     moves: LINE.map((_, index) => ({ view: view(after(index + 1)), mine: index % 2 === 1, say: text, task: null, hint: index % 2 === 1 ? text : null })),
     mistakes: [{ ply: 3, played: 'd5c6', view: view(`${after(3)} d5c6 f1b5`), text, arrows: [], squares: [] }],
     why: { ply: 1, question: text, options: [{ text, reply: text }, { text, reply: null }], right: text },
@@ -115,6 +115,41 @@ test('um erro antes de a abertura estar definida volta, mas não vai para rever'
   await play('d5', 'a5');
   expect(vi.mocked(api.saveTraining).mock.calls[0]![4]).toEqual([{ line: after(3).split(' '), first_try: true }]);
   expect([guided.missed, guided.toReview, guided.retrying]).toEqual([[1], 0, 0]);
+});
+
+test('uma aula quase igual pula o "Assistir" e explica só os lances novos', async () => {
+  guided.begin({ ...lesson, guided: { ...lesson.guided!, watch: false, new_from: 2 } });
+  expect(guided.parts).toEqual(['goal', 'help', 'alone', 'surprise', 'play']);
+  guided.goTo('help');
+  await settle();
+  await play('d8', 'd5');
+  expect(guided.learned).toBeNull();
+  guided.answerWhy(1);
+  guided.resume();
+  await settle();
+  await play('d5', 'a5');
+  expect(guided.learned).toBe(3);
+});
+
+test('uma aula parecida começa a assistir de onde ela se separa', () => {
+  guided.begin({ ...lesson, guided: { ...lesson.guided!, new_from: 2 } }, 'watch');
+  expect(guided.index).toBe(3);
+  guided.watchPrevious();
+  expect(guided.index).toBe(3);
+});
+
+test('a primeira aula do dia abre relembrando, e as respostas são salvas como revisão', async () => {
+  const asked = (count: number, uci: string) => ({ ...view(after(count)), next: [{ mine: true, move: move(uci) }] }) as unknown as StudyView;
+  guided.begin(lesson, undefined, [asked(1, 'd8d5'), asked(3, 'd5a5')]);
+  expect([guided.part, guided.phase, line()]).toEqual(['review', 'mine', after(1)]);
+  await play('d8', 'd5');
+  expect(line()).toBe(after(3));
+  guided.showHint();
+  await play('d5', 'a5');
+  expect(guided.part).toBe('goal');
+  const answers = [{ line: after(1).split(' '), first_try: true }, { line: after(3).split(' '), first_try: false }];
+  expect(api.saveTraining).toHaveBeenCalledWith('x', 'black', 'beginner', true, answers);
+  expect(api.finishLesson).not.toHaveBeenCalled();
 });
 
 test('um lance bom fora da aula deixa tentar de novo e não é erro', async () => {

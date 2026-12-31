@@ -97,6 +97,15 @@ pub fn lesson(opening: &Opening, side: Side, chapter_id: &str) -> Option<LessonV
     })
 }
 
+/// As posições das perguntas de um capítulo: os lances mais importantes dele.
+pub fn asked_lines(opening: &Opening, side: Side, chapter_id: &str) -> Vec<Vec<String>> {
+    let chapter = opening.side(side).chapters.iter().find(|chapter| chapter.id == chapter_id);
+    let lines = |chapter: &Chapter| {
+        chapter.asks.iter().map(|ask| [&opening.start, &chapter.moves[..ask.ply]].concat()).collect()
+    };
+    chapter.map(lines).unwrap_or_default()
+}
+
 fn steps(opening: &Opening, side: Side, chapter: &Chapter) -> Option<Vec<Step>> {
     let mut path = opening.start.clone();
     let mut steps = vec![Step {

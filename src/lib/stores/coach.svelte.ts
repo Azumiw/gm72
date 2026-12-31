@@ -21,6 +21,9 @@ interface Branch {
 
 const uciOf = (view: StudyView): string[] => view.moves.map((move) => move.uci);
 
+/** Em segundos, como o banco guarda as datas. */
+const startOfToday = () => Math.floor(new Date().setHours(0, 0, 0, 0) / 1000);
+
 class CoachStore {
   openings = $state.raw<OpeningSummary[]>([]);
   side = $state<Color>('black');
@@ -68,10 +71,13 @@ class CoachStore {
     try {
       const lesson = await api.openLesson(opening, this.side, chapter);
       if (request !== this.#request) return;
+      // A revisão é um extra: se ela falhar, a aula abre do mesmo jeito.
+      const warmUp = lesson.guided && !part ? await api.getWarmUp(opening, lesson.side, startOfToday()).catch(() => []) : [];
+      if (request !== this.#request) return;
       this.lesson = lesson;
       this.step = 0;
       this.flipped = lesson.side === 'black';
-      if (lesson.guided) guided.begin(lesson, part);
+      if (lesson.guided) guided.begin(lesson, part, warmUp);
     } catch (thrown) {
       if (request === this.#request) this.error = toCommandError(thrown);
     }

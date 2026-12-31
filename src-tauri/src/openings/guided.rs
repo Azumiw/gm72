@@ -12,6 +12,10 @@ use super::study::{StudyView, study, study_with};
 pub struct GuidedView {
     pub goal: Text,
     pub tasks: Vec<Task>,
+    /// Quantos lances, contados do começo da partida, a pessoa já conhece da aula principal.
+    pub new_from: usize,
+    /// Se a aula tem a parte de assistir.
+    pub watch: bool,
     /// O tabuleiro inicial.
     pub start: StudyView,
     /// Todos os lances, desde os que definem a abertura.
@@ -119,6 +123,8 @@ pub fn guided(opening: &Opening, side: Side, chapter: &Chapter, script: &GuidedS
         start,
         moves,
         mistakes,
+        new_from: if script.new_from == 0 { 0 } else { first_ply + script.new_from },
+        watch: script.watch,
         why: Why { ply: first_ply + script.why.ply, ..script.why.clone() },
         surprises,
     })
@@ -157,6 +163,7 @@ mod tests {
                 for played in &lesson.moves {
                     assert!(words(&language(&played.say)) <= 15, "{}", language(&played.say));
                 }
+                assert!(words(&language(&lesson.why.right)) <= 20);
             }
         }
     }
@@ -172,6 +179,31 @@ mod tests {
                     assert!(!text.contains(&answer.to), "a dica entrega {}: {text}", answer.san);
                 }
             }
+        }
+    }
+
+    #[test]
+    fn lessons_without_watching_never_give_the_answer_away() {
+        for (_, lesson) in every_guided_lesson() {
+            assert!(lesson.new_from < lesson.moves.len());
+            if lesson.watch {
+                continue;
+            }
+            // Nelas a frase do lance do adversário aparece enquanto a pessoa pensa.
+            for pair in lesson.moves[lesson.new_from..].windows(2).filter(|pair| pair[1].mine) {
+                let answer = &pair[1].view.moves.last().unwrap().to;
+                assert!(!pair[0].say.pt.contains(answer.as_str()), "{}", pair[0].say.pt);
+            }
+        }
+    }
+
+    #[test]
+    fn the_trail_comes_before_the_other_chapters() {
+        for side in [Side::White, Side::Black] {
+            let trail: Vec<bool> =
+                openings()[0].side(side).chapters.iter().map(|chapter| chapter.guided.is_some()).collect();
+            assert_eq!(trail.iter().filter(|guided| **guided).count(), 4);
+            assert!(trail[..4].iter().all(|guided| *guided));
         }
     }
 
