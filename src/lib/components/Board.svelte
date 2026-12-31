@@ -4,14 +4,14 @@
   import type { DrawShape } from '@lichess-org/chessground/draw';
   import type { Key } from '@lichess-org/chessground/types';
   import { onMount, untrack } from 'svelte';
-  import type { Color, Position } from '../api';
+  import type { Color, Move, Position } from '../api';
   import { bendKnightArrows } from '../knightArrow';
   import { play, soundBetween } from '../sounds';
   import PromotionPicker from './PromotionPicker.svelte';
 
   interface Props {
     position: Position | null;
-    lastMove: { from: string; to: string } | null;
+    lastMove: Move | null;
     flipped: boolean;
     canMove: boolean;
     /** Setas e ícones desenhados sobre as casas. */
@@ -105,7 +105,7 @@
   let heard: string | null = null;
   $effect(() => {
     if (!position) return;
-    const sound = heard && soundBetween(heard, position.fen);
+    const sound = heard && soundBetween(heard, position.fen, lastMove);
     heard = position.fen;
     if (sound) play(sound);
   });

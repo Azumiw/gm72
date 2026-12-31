@@ -11,5 +11,10 @@ export default defineConfig({
     watch: { ignored: ['**/src-tauri/**'] },
   },
   // O WebView2 é baseado no Chromium e se atualiza sozinho.
-  build: { target: 'chrome111' },
+  build: {
+    target: 'chrome111',
+    // O Vite embute arquivos pequenos no código como `data:`, e a regra de segurança
+    // do app (`csp`) não deixa tocar áudio assim: só falharia na versão compilada.
+    assetsInlineLimit: (file) => (file.endsWith('.wav') ? false : undefined),
+  },
 });
